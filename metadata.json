@@ -1,0 +1,6 @@
+{
+  "name": "KathaBarta (କଥାବାର୍ତ୍ତା)",
+  "description": "Offline-first voice companion for ASHA and Anganwadi health workers in Ward 4, Khordha, Odisha.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": []
+}

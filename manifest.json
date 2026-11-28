@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "KathaBarta · କଥାବାର୍ତ୍ତା",
+  "short_name": "KathaBarta",
+  "description": "Offline-first voice companion for ASHA and Anganwadi health workers in Odisha.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F4EF",
+  "theme_color": "#0F766E",
+  "lang": "or-IN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='24' fill='%230F766E'/%3E%3Crect x='76' y='44' width='40' height='64' rx='20' fill='none' stroke='%23FFFFFF' stroke-width='10'/%3E%3Cpath d='M54 96a42 42 0 0 0 84 0M96 138v20M74 158h44' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='64' fill='%230F766E'/%3E%3Crect x='204' y='118' width='104' height='170' rx='52' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Cpath d='M146 256a110 110 0 0 0 220 0M256 366v54M198 420h116' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230F766E'/%3E%3Crect x='214' y='142' width='84' height='136' rx='42' fill='none' stroke='%23FFFFFF' stroke-width='22'/%3E%3Cpath d='M168 252a88 88 0 0 0 176 0M256 340v44M208 384h96' fill='none' stroke='%23FFFFFF' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
