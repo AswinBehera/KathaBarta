@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kathabarta-static-v1';
-const FONT_CACHE_NAME = 'kathabarta-fonts-v1';
+const CACHE_NAME = 'kathabarta-static-v2';
+const FONT_CACHE_NAME = 'kathabarta-fonts-v2';
 
 const APP_SHELL_FILES = [
   './',
@@ -31,7 +31,7 @@ async function precacheExternal(cache, url) {
         return opaqueRes;
       }
     } catch (_nestedErr) {
-      // Offline during install; will cache on next online request
+      // Offline during install; runtime cache will populate when online
     }
   }
   return null;
@@ -57,7 +57,7 @@ async function precacheGoogleFonts() {
       fontUrls.map((fontUrl) => precacheExternal(fontCache, fontUrl))
     );
   } catch (_err) {
-    // Ignore CSS parse failure; runtime caching will catch font files
+    // Ignore CSS parse failure; runtime cache-first handler covers fonts.gstatic.com
   }
 }
 
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Fonts: cache-first
+  // Runtime cache-first handler for Google Fonts CSS and fonts.gstatic.com (.woff2)
   if (
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com'
@@ -146,7 +146,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin app shell: cache-first with background refresh, offline fallback to index.html
+  // Same-origin app shell: cache-first with background refresh + offline fallback
   if (url.origin === self.location.origin) {
     event.respondWith(
       (async () => {

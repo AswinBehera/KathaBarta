@@ -35,110 +35,94 @@
   </head>
   <body>
     <div class="app-shell">
-      <!-- Top Header -->
+      <!-- Minimal, Uncluttered Header -->
       <header class="app-header">
         <div class="header-main">
           <div class="brand-block">
-            <div class="brand-row">
-              <h1 class="brand-odia" lang="or">କଥାବାର୍ତ୍ତା</h1>
-              <span class="brand-en" lang="en">KathaBarta</span>
-            </div>
-            <p class="worker-meta" lang="en">
-              Sunita Mohanty · ASHA-KHD-042 · Ward 4, Khordha
-            </p>
+            <h1 class="brand-odia" lang="or">କଥାବାର୍ତ୍ତା</h1>
+            <span class="brand-en" lang="en">KathaBarta</span>
           </div>
 
           <div class="header-actions">
+            <!-- Conditional Sync Pill: shown ONLY when offline clips are queued -->
+            <div
+              id="sync-pill"
+              class="sync-pill sync-offline hidden"
+              role="status"
+              aria-live="polite"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4L3 19h18L12 4z" />
+                <path d="M12 10v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span id="sync-pill-text">ଅଫଲାଇନ୍ · 0 ବାକି</span>
+            </div>
+
             <button
               type="button"
               id="privacy-btn"
-              class="btn-header-badge"
+              class="btn-header-compact"
               aria-haspopup="dialog"
               aria-controls="privacy-sheet"
+              aria-label="ଗୋପନୀୟତା · Privacy"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" />
                 <path d="M9.5 12.2l1.8 1.8 3.6-3.8" />
               </svg>
-              <span>Privacy-first</span>
+              <span lang="or">ଗୋପନୀୟତା</span>
             </button>
 
-            <div
-              id="sync-pill"
-              class="sync-pill sync-online"
-              role="status"
-              aria-live="polite"
+            <button
+              type="button"
+              id="demo-drawer-btn"
+              class="btn-demo-pill"
+              aria-haspopup="dialog"
+              aria-controls="demo-sheet"
             >
-              <svg
-                id="sync-icon-online"
-                class="icon"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M5 12.5l4.2 4.2L19 7" />
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16" />
+                <path d="M4 12h16" />
+                <path d="M4 17h10" />
               </svg>
-              <svg
-                id="sync-icon-offline"
-                class="icon hidden"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M12 4L3 19h18L12 4z" />
-                <path d="M12 10v4" />
-                <path d="M12 17h.01" />
-              </svg>
-              <span id="sync-pill-text">Online · Synced</span>
-            </div>
+              <span lang="or">ଡେମୋ · Demo</span>
+            </button>
 
             <button
               type="button"
               id="pwa-install-btn"
-              class="btn-header-badge hidden"
+              class="btn-header-compact hidden"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3v12" />
                 <path d="M8 11l4 4 4-4" />
                 <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
               </svg>
-              <span>Install app</span>
+              <span>Install</span>
             </button>
           </div>
         </div>
-
-        <!-- Demo Strip -->
-        <section class="demo-strip" aria-label="Demo controls">
-          <label class="toggle-control" for="toggle-demo-mode">
-            <input type="checkbox" id="toggle-demo-mode" checked />
-            <span class="toggle-track" aria-hidden="true"></span>
-            <span class="toggle-label">Demo Mode · Scripted demo</span>
-          </label>
-
-          <label class="toggle-control" for="toggle-offline">
-            <input type="checkbox" id="toggle-offline" />
-            <span class="toggle-track" aria-hidden="true"></span>
-            <span class="toggle-label">Simulate Offline</span>
-          </label>
-
-          <label class="toggle-control" for="toggle-midway">
-            <input type="checkbox" id="toggle-midway" />
-            <span class="toggle-track" aria-hidden="true"></span>
-            <span class="toggle-label"
-              >Simulated location: midway between both Sahis</span
-            >
-          </label>
-        </section>
       </header>
 
-      <!-- Main Content -->
-      <main class="app-main" id="app-main">
-        <!-- TAB 1: RECORD -->
+      <!-- =============================================================== -->
+      <!-- ROLE 1: ASHA WORKER WORKSPACE                                   -->
+      <!-- =============================================================== -->
+      <main class="app-main" id="asha-workspace">
+        <!-- TAB 1: RECORD (DEFAULT HOME SCREEN) -->
         <section
           id="panel-record"
           class="tab-panel"
           role="tabpanel"
           aria-labelledby="nav-record"
         >
-          <!-- Queue Status Banner -->
+          <!-- Welcoming Worker Greeting -->
+          <div class="worker-greeting">
+            <h2 class="greeting-odia" lang="or">ସ୍ୱାଗତ, ସୁନୀତା ମହାନ୍ତି</h2>
+            <p class="greeting-sub">ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା</p>
+          </div>
+
+          <!-- Offline / Ready Queue Banner (only shown when relevant) -->
           <div
             id="queue-banner"
             class="notice-bar hidden"
@@ -162,169 +146,23 @@
                 <path d="M5 12h14" />
                 <path d="M13 6l6 6-6 6" />
               </svg>
-              <span>Review</span>
+              <span>ଯାଞ୍ଚ କରନ୍ତୁ</span>
             </button>
           </div>
 
-          <!-- Sample Chips -->
-          <div class="section-block">
-            <div class="section-head-inline">
-              <div>
-                <h2 class="heading-odia" lang="or">ନମୁନା କଥାବାର୍ତ୍ତା</h2>
-                <p class="subtitle-en" lang="en">
-                  Tap a sample doorstep update to test
-                </p>
-              </div>
-              <div id="location-chip" class="location-chip" aria-live="polite">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"
-                  />
-                  <circle cx="12" cy="11" r="2.2" />
-                </svg>
-                <span id="location-chip-text"
-                  >Location · Simulated · ±15 m</span
-                >
-              </div>
-            </div>
-
-            <div id="v1-first-hint" class="first-run-hint">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 5v14" />
-                <path d="M7 14l5 5 5-5" />
-              </svg>
-              <span>Try this one first</span>
-            </div>
-
-            <div class="sample-chips-grid" id="sample-chips-bar">
-              <button
-                type="button"
-                class="sample-chip"
-                data-sample="v1"
-                id="sample-chip-v1"
-              >
-                <span class="sample-chip-head">
-                  <strong>V1</strong>
-                  <span>Odia-English · Ramesh Balia</span>
-                </span>
-                <span class="sample-chip-text"
-                  >Upar Sahi · Mili 8.5 kg, polio drop, Mamata 5m</span
-                >
-              </button>
-
-              <button
-                type="button"
-                class="sample-chip"
-                data-sample="v2"
-                id="sample-chip-v2"
-              >
-                <span class="sample-chip-head">
-                  <strong>V2</strong>
-                  <span>Self-correction · Sabita Nayak</span>
-                </span>
-                <span class="sample-chip-text"
-                  >Tala Sahi · Pinky 6… na na, 6.2 kg</span
-                >
-              </button>
-
-              <button
-                type="button"
-                class="sample-chip"
-                data-sample="v3"
-                id="sample-chip-v3"
-              >
-                <span class="sample-chip-head">
-                  <strong>V3</strong>
-                  <span>Odia script · Bijay Pradhan</span>
-                </span>
-                <span class="sample-chip-text" lang="or"
-                  >ଉପର ସାହି · ପୂଜା ୧୦ କିଲୋ, ବାହୁ ୩୦ ସେ.ମି.</span
-                >
-              </button>
-            </div>
-          </div>
-
-          <!-- Record Visit Workspace -->
+          <!-- Hero Record Card -->
           <div class="card record-card">
-            <div class="record-card-head">
-              <h2 class="heading-odia" lang="or">ଭେଟ ରେକର୍ଡ କରନ୍ତୁ</h2>
-              <p class="subtitle-en" lang="en">Record visit</p>
-            </div>
-
-            <!-- Live mode not set up notice -->
-            <div
-              id="live-disabled-note"
-              class="notice-inline notice-amber hidden"
-              role="status"
-            >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4L3 19h18L12 4z" />
-                <path d="M12 10v4" />
-                <path d="M12 17h.01" />
-              </svg>
-              <div>
-                <strong>Live mode not set up</strong>
-                <p>
-                  Demo Mode is off and no worker URL is configured. Turn on Demo
-                  Mode or use Type instead.
-                </p>
-              </div>
-            </div>
-
-            <!-- Pre-mic explanation -->
-            <div id="mic-explain-box" class="notice-inline hidden">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5 11a7 7 0 0 0 14 0" />
-                <path d="M12 18v3" />
-                <path d="M9 21h6" />
-              </svg>
-              <div class="mic-explain-body">
-                <p class="odia-body" lang="or">
-                  ଆପଣଙ୍କ କଥାକୁ ଲେଖାରେ ପରିଣତ କରିବା ପାଇଁ ମାଇକ୍ ଅନୁମତି ଦରକାର।
-                </p>
-                <p class="subtitle-en" lang="en">
-                  Microphone access is needed to capture your spoken doorstep
-                  update.
-                </p>
-                <div class="inline-btn-row">
-                  <button
-                    type="button"
-                    id="mic-allow-btn"
-                    class="btn-primary btn-compact"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M5 12.5l4.2 4.2L19 7" />
-                    </svg>
-                    <span>Allow mic</span>
-                  </button>
-                  <button
-                    type="button"
-                    id="mic-skip-type-btn"
-                    class="btn-secondary btn-compact"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 19h16" />
-                      <path d="M7 14l7-7 3 3-7 7H7v-3z" />
-                    </svg>
-                    <span>Type instead</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Big 84px Round Record Button -->
             <div class="record-cta-wrap">
               <button
                 type="button"
                 id="record-btn"
                 class="record-circle-btn"
                 aria-pressed="false"
-                aria-label="Tap to speak · କଥା କୁହନ୍ତୁ"
+                aria-label="କଥା କୁହନ୍ତୁ · Tap to speak"
               >
                 <svg
                   id="record-icon-mic"
-                  class="icon-lg"
+                  class="icon-xl"
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
@@ -335,24 +173,25 @@
                 </svg>
                 <svg
                   id="record-icon-stop"
-                  class="icon-lg hidden"
+                  class="icon-xl hidden"
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
                   <rect x="6" y="6" width="12" height="12" rx="2" />
                 </svg>
               </button>
+
               <div class="record-label-stack">
                 <span id="record-btn-odia" class="odia-primary" lang="or"
                   >କଥା କୁହନ୍ତୁ</span
                 >
                 <span id="record-btn-en" class="subtitle-en" lang="en"
-                  >Tap to speak · Record visit</span
+                  >Tap to speak</span
                 >
               </div>
             </div>
 
-            <!-- Waveform & Live Transcript -->
+            <!-- Compact Live Transcript Box -->
             <div id="recording-box" class="recording-box">
               <div class="recording-meta-row">
                 <span class="field-kicker" lang="or"
@@ -380,65 +219,173 @@
                 aria-live="polite"
                 data-empty="true"
               >
-                Tap a sample chip above or press the microphone button to speak
-                a doorstep update.
+                ଘରର ନାମ, ସାହି ଏବଂ ଓଜନ କିମ୍ବା ଟିକା ବିଷୟରେ କୁହନ୍ତୁ…
               </div>
 
-              <div class="recording-actions">
+              <div class="fallback-link-row">
                 <button
                   type="button"
-                  id="type-instead-btn"
-                  class="btn-secondary"
+                  id="open-fallback-btn"
+                  class="btn-link-discreet"
                 >
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 19h16" />
                     <path d="M7 14l7-7 3 3-7 7H7v-3z" />
                   </svg>
-                  <span>Type instead</span>
+                  <span lang="or">ଟାଇପ୍ / ଖାତା ଫଟୋ · Type or Note Photo</span>
                 </button>
               </div>
             </div>
 
-            <!-- Type Instead Form -->
-            <form id="type-panel" class="type-panel hidden" novalidate>
-              <label for="type-input" class="odia-label" lang="or">
-                ଭେଟ ତଥ୍ୟ ଲେଖନ୍ତୁ
-                <span class="subtitle-en" lang="en">Type visit update</span>
-              </label>
-              <textarea
-                id="type-input"
-                class="type-textarea"
-                rows="3"
-                placeholder="Example: Ramesh Balia ghara. Mili weight 8.5 kilo, polio drop."
-              ></textarea>
-              <div
-                id="type-error"
-                class="field-error hidden"
-                role="alert"
-              ></div>
-              <div class="inline-btn-row">
-                <button type="submit" class="btn-primary">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.2 4.2L19 7" />
-                  </svg>
-                  <span>Check these</span>
-                </button>
+            <!-- Dual Fallback Card: Write in Text + Snap Paper Note Photo -->
+            <div id="fallback-card" class="fallback-card hidden">
+              <div class="fallback-head">
+                <div>
+                  <p id="fallback-reason-odia" class="odia-body" lang="or">
+                    କଥା କହିବା ସମ୍ଭବ ନହେଲେ ଲେଖନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।
+                  </p>
+                  <p class="subtitle-en" lang="en">
+                    Choose text entry (100% offline) or snap a paper register note
+                  </p>
+                </div>
                 <button
                   type="button"
-                  id="type-cancel-btn"
-                  class="btn-secondary"
+                  id="fallback-close-btn"
+                  class="btn-secondary btn-compact"
+                  aria-label="Close fallback options"
                 >
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 6l12 12" />
                     <path d="M18 6l-12 12" />
                   </svg>
-                  <span>Cancel</span>
+                  <span>ବନ୍ଦ</span>
                 </button>
               </div>
-            </form>
+
+              <div class="fallback-mode-tabs" role="tablist">
+                <button
+                  type="button"
+                  id="fallback-tab-text"
+                  class="fallback-tab-btn active"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19h16" />
+                    <path d="M7 14l7-7 3 3-7 7H7v-3z" />
+                  </svg>
+                  <span lang="or">ଟାଇପ୍ କରନ୍ତୁ</span>
+                </button>
+                <button
+                  type="button"
+                  id="fallback-tab-photo"
+                  class="fallback-tab-btn"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8h4l2-3h4l2 3h4v11H4V8z" />
+                    <circle cx="12" cy="13.5" r="3" />
+                  </svg>
+                  <span lang="or">ଖାତା ଫଟୋ ଉଠାନ୍ତୁ</span>
+                </button>
+              </div>
+
+              <!-- Option 1: Write in Text -->
+              <form id="type-panel" class="type-panel" novalidate>
+                <label for="type-input" class="odia-label" lang="or">
+                  ଭେଟ ତଥ୍ୟ ଲେଖନ୍ତୁ
+                  <span class="subtitle-en" lang="en"
+                    >Odia, Romanised Odia or English (100% offline)</span
+                  >
+                </label>
+                <textarea
+                  id="type-input"
+                  class="type-textarea"
+                  rows="3"
+                  placeholder="ଉଦାହରଣ: ଉପର ସାହି, ରମେଶ ବଳିଆ ଘର। ମିଲିର ଓଜନ ୮.୫ କିଲୋ, ପୋଲିଓ ବୁନ୍ଦା।"
+                ></textarea>
+                <div
+                  id="type-error"
+                  class="field-error hidden"
+                  role="alert"
+                ></div>
+                <div class="inline-btn-row">
+                  <button type="submit" class="btn-primary">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12.5l4.2 4.2L19 7" />
+                    </svg>
+                    <span lang="or">ଯାଞ୍ଚ କରନ୍ତୁ · Check</span>
+                  </button>
+                </div>
+              </form>
+
+              <!-- Option 2: Snap Paper Note Photo -->
+              <div id="photo-panel" class="photo-panel hidden">
+                <div class="notice-inline notice-amber">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4L3 19h18L12 4z" />
+                    <path d="M12 10v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                  <div>
+                    <strong lang="or"
+                      >ଆଧାର କାର୍ଡ କିମ୍ବା ଫୋନ୍ ନମ୍ବର ଫଟୋ ଉଠାନ୍ତୁ ନାହିଁ</strong
+                    >
+                    <p>
+                      Do not photograph Aadhaar cards or phone numbers. Photo is
+                      compressed locally and deleted after you Save.
+                    </p>
+                  </div>
+                </div>
+
+                <label for="photo-hh-select" class="odia-label" lang="or">
+                  ଘର ବାଛନ୍ତୁ
+                  <span class="subtitle-en" lang="en"
+                    >Select household for this paper note</span
+                  >
+                </label>
+                <select id="photo-hh-select" class="select-input"></select>
+
+                <label class="photo-capture-label" for="paper-photo-input">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8h4l2-3h4l2 3h4v11H4V8z" />
+                    <circle cx="12" cy="13.5" r="3" />
+                  </svg>
+                  <span lang="or">ଖାତା ଫଟୋ ଉଠାନ୍ତୁ · Snap Paper Note</span>
+                </label>
+                <input
+                  type="file"
+                  id="paper-photo-input"
+                  class="sr-only"
+                  accept="image/*"
+                  capture="environment"
+                />
+
+                <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
+                  <img
+                    id="photo-preview-img"
+                    class="photo-preview-img"
+                    alt="Compressed paper note preview"
+                  />
+                  <p id="photo-preview-meta" class="subtitle-en"></p>
+                  <button
+                    type="button"
+                    id="photo-continue-btn"
+                    class="btn-primary"
+                  >
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="M13 6l6 6-6 6" />
+                    </svg>
+                    <span lang="or">ସଂଖ୍ୟା ଯାଞ୍ଚ କରନ୍ତୁ · Confirm Numbers</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Disambiguation Card (Ramesh Balia) -->
+          <!-- Odia Disambiguation Card (Ramesh Balia) -->
           <section
             id="disambig-card"
             class="card disambig-card hidden"
@@ -452,7 +399,7 @@
                     <path d="M12 10v4" />
                     <path d="M12 17h.01" />
                   </svg>
-                  <span>Check · Household match</span>
+                  <span lang="or">ଯାଞ୍ଚ କରନ୍ତୁ · ଘର ବାଛନ୍ତୁ</span>
                 </p>
                 <h2 class="heading-odia" lang="or" id="disambig-odia">
                   କେଉଁ ରମେଶ ବଳିଆ? ଉପର ସାହି ନା ତଳ ସାହି?
@@ -469,13 +416,37 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                   <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                  <path d="M18.5 5.5a9 9 0 0 1 0 13" />
                 </svg>
-                <span>Replay</span>
+                <span lang="or">ଶୁଣନ୍ତୁ</span>
               </button>
             </div>
             <p class="disambig-note" id="disambig-note"></p>
             <div id="disambig-options" class="disambig-options"></div>
+          </section>
+
+          <!-- Today's Priority Visits (Derived live from IndexedDB) -->
+          <section class="card priority-card" aria-labelledby="priority-heading">
+            <div class="priority-head">
+              <div>
+                <h3 id="priority-heading" class="heading-odia" lang="or">
+                  ଆଜିର ଜରୁରୀ ଭେଟ
+                </h3>
+                <p class="subtitle-en" lang="en">Today's priority visits</p>
+              </div>
+              <button
+                type="button"
+                id="listen-priority-btn"
+                class="btn-secondary btn-compact"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                  <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+                </svg>
+                <span lang="or">ଶୁଣନ୍ତୁ · Listen</span>
+              </button>
+            </div>
+            <div id="priority-visits-list" class="register-list"></div>
           </section>
         </section>
 
@@ -497,7 +468,11 @@
 
             <div class="search-filter-bar">
               <div class="search-input-wrap">
-                <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <svg
+                  class="icon search-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
                   <circle cx="11" cy="11" r="7" />
                   <path d="M20 20l-3.5-3.5" />
                 </svg>
@@ -508,35 +483,27 @@
                   type="search"
                   id="ward-search"
                   class="search-input"
-                  placeholder="Search name, HH-ID, Sahi or child..."
+                  placeholder="ନାମ, HH-ID, ସାହି କିମ୍ବା ଶିଶୁ ଖୋଜନ୍ତୁ..."
                 />
               </div>
 
-              <div
-                class="filter-row"
-                role="group"
-                aria-label="Filter by Sahi"
-              >
-                <button
-                  type="button"
-                  class="filter-btn active"
-                  data-sahi="all"
-                >
-                  All (12)
+              <div class="filter-row" role="group" aria-label="Filter by Sahi">
+                <button type="button" class="filter-btn active" data-sahi="all">
+                  ସବୁ (12)
                 </button>
                 <button
                   type="button"
                   class="filter-btn"
                   data-sahi="Upar Sahi"
                 >
-                  Upar Sahi
+                  ଉପର ସାହି
                 </button>
                 <button
                   type="button"
                   class="filter-btn"
                   data-sahi="Tala Sahi"
                 >
-                  Tala Sahi
+                  ତଳ ସାହି
                 </button>
               </div>
             </div>
@@ -544,51 +511,6 @@
             <div class="card register-list-card">
               <div id="household-list" class="register-list"></div>
             </div>
-
-            <!-- Ward Tab Footer: Reset Demo Data -->
-            <footer class="ward-footer">
-              <button
-                type="button"
-                id="reset-demo-btn"
-                class="btn-secondary"
-              >
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
-                <span>Reset Demo Data</span>
-              </button>
-
-              <div id="reset-confirm-bar" class="reset-confirm hidden">
-                <span
-                  >Restore original 12 households and clear saved demo
-                  visits?</span
-                >
-                <div class="inline-btn-row">
-                  <button
-                    type="button"
-                    id="reset-confirm-yes"
-                    class="btn-danger btn-compact"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M5 12.5l4.2 4.2L19 7" />
-                    </svg>
-                    <span>Yes, reset</span>
-                  </button>
-                  <button
-                    type="button"
-                    id="reset-confirm-no"
-                    class="btn-secondary btn-compact"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 6l12 12" />
-                      <path d="M18 6l-12 12" />
-                    </svg>
-                    <span>Cancel</span>
-                  </button>
-                </div>
-              </div>
-            </footer>
           </div>
 
           <!-- Household Card View -->
@@ -603,7 +525,7 @@
                   <path d="M19 12H5" />
                   <path d="M11 6l-6 6 6 6" />
                 </svg>
-                <span>Ward 4 list</span>
+                <span lang="or">ୱାର୍ଡ ୪ ତାଲିକା</span>
               </button>
               <span id="card-hh-id" class="hh-id-code"></span>
             </div>
@@ -619,7 +541,7 @@
               <p id="card-members-line" class="subtitle-en"></p>
             </div>
 
-            <!-- Sub-tabs: Confirm Update / Household History -->
+            <!-- Sub-tabs -->
             <div class="subtab-bar" role="tablist" aria-label="Household views">
               <button
                 type="button"
@@ -629,7 +551,7 @@
                 aria-selected="true"
                 aria-controls="subpanel-confirm"
               >
-                <span lang="or">ତଥ୍ୟ ଯାଞ୍ଚ</span>
+                <span lang="or">ଏଗୁଡ଼ିକୁ ଯାଞ୍ଚ କରନ୍ତୁ</span>
                 <span>Confirm Update</span>
               </button>
               <button
@@ -640,12 +562,12 @@
                 aria-selected="false"
                 aria-controls="subpanel-history"
               >
-                <span lang="or">ପୂର୍ବ ତଥ୍ୟ</span>
+                <span lang="or">ଇତିହାସ</span>
                 <span>Household History</span>
               </button>
             </div>
 
-            <!-- Subpanel 1: Confirm Update -->
+            <!-- Subpanel 1: Odia-First Verification Card -->
             <div
               id="subpanel-confirm"
               class="subpanel"
@@ -663,7 +585,9 @@
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 12.5l4.2 4.2L19 7" />
                   </svg>
-                  <span id="save-undo-text">Saved · voice clip deleted</span>
+                  <span id="save-undo-text" lang="or"
+                    >ସେଭ୍ ହୋଇଗଲା · ଅଡିଓ ଡିଲିଟ୍ ହୋଇଛି</span
+                  >
                 </div>
                 <button
                   type="button"
@@ -689,17 +613,20 @@
                   <path d="M12 8v4" />
                   <path d="M12 15h.01" />
                 </svg>
-                <span>Sensitive ID numbers are never stored</span>
+                <span
+                  >Sensitive ID numbers are never stored · ଆଧାର ବା ଫୋନ୍ ନମ୍ବର
+                  ରଖାଯାଏ ନାହିଁ</span
+                >
               </div>
 
-              <!-- Empty state when opened from Ward list with no active voice draft -->
+              <!-- Empty state when opened from Ward list with no active draft -->
               <div id="confirm-empty-state" class="card empty-confirm hidden">
                 <p class="odia-body" lang="or">
-                  ଏହି ଘର ପାଇଁ କୌଣସି ନୂଆ କଥାବାର୍ତ୍ତା ରେକର୍ଡ ହୋଇନାହିଁ।
+                  ଏହି ଘର ପାଇଁ କୌଣସି ନୂଆ ଭେଟ ରେକର୍ଡ ହୋଇନାହିଁ।
                 </p>
                 <p class="subtitle-en" lang="en">
-                  No pending update for this household yet. Record a doorstep
-                  visit or check Household History.
+                  No pending update for this household yet. Record a visit or
+                  view Household History.
                 </p>
                 <button
                   type="button"
@@ -711,24 +638,36 @@
                     <path d="M5 11a7 7 0 0 0 14 0" />
                     <path d="M12 18v3" />
                   </svg>
-                  <span>Record visit</span>
+                  <span lang="or">କଥା କୁହନ୍ତୁ · Record visit</span>
                 </button>
               </div>
 
               <!-- Active Draft Review Container -->
               <div id="confirm-draft-wrap">
-                <!-- Why it matched -->
-                <div class="match-reason-bar">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.2 4.2L19 7" />
-                  </svg>
-                  <span id="match-reason-text"></span>
+                <!-- Attached Paper Note Photo (if photo fallback used) -->
+                <div
+                  id="draft-photo-banner"
+                  class="card draft-photo-card hidden"
+                >
+                  <div class="draft-photo-row">
+                    <img
+                      id="draft-photo-thumb"
+                      class="draft-photo-thumb"
+                      alt="Attached paper note"
+                    />
+                    <div class="draft-photo-info">
+                      <strong lang="or">ଖାତା ଫଟୋ ଯୋଡ଼ାଯାଇଛି</strong>
+                      <p class="subtitle-en" lang="or">
+                        ସଂଖ୍ୟା ଟ୍ୟାପ୍ କରି ଯାଞ୍ଚ କରନ୍ତୁ · ସେଭ୍ କଲେ ଫଟୋ ଡିଲିଟ୍ ହେବ
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Odia Caption Banner + Replay -->
                 <div id="odia-caption-box" class="card caption-banner">
                   <div class="caption-top">
-                    <span class="field-kicker">Spoken summary · ଓଡ଼ିଆ ସାରାଂଶ</span>
+                    <span class="field-kicker" lang="or">ଓଡ଼ିଆ ସାରାଂଶ</span>
                     <button
                       type="button"
                       id="replay-confirm-speech-btn"
@@ -738,25 +677,25 @@
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                         <path d="M15.5 8.5a5 5 0 0 1 0 7" />
                       </svg>
-                      <span>Replay</span>
+                      <span lang="or">ପୁଣି ଶୁଣନ୍ତୁ</span>
                     </button>
                   </div>
                   <p id="odia-caption-text" class="odia-primary" lang="or"></p>
-                  <p id="en-caption-text" class="subtitle-en" lang="en"></p>
+                  <p id="match-reason-text" class="subtitle-en"></p>
                 </div>
 
-                <!-- Changed & Flagged Rows -->
+                <!-- Changed & Flagged Rows (Natural Odia) -->
                 <div class="card confirm-rows-card">
                   <div class="card-section-head">
-                    <h3 class="heading-odia" lang="or">ଏଗୁଡ଼ିକ ଯାଞ୍ଚ କରନ୍ତୁ</h3>
-                    <p class="subtitle-en" lang="en">
-                      Check these · Tap any value to edit with keypad
+                    <h3 class="heading-odia" lang="or">ଏଗୁଡ଼ିକୁ ଯାଞ୍ଚ କରନ୍ତୁ</h3>
+                    <p class="subtitle-en" lang="or">
+                      ସଂଖ୍ୟା ବଦଳାଇବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ
                     </p>
                   </div>
                   <div id="confirm-changes-list" class="register-list"></div>
                 </div>
 
-                <!-- Care Reminder from History -->
+                <!-- Care Reminder from History (Natural Odia) -->
                 <div id="care-reminder-box" class="card reminder-card hidden">
                   <div class="reminder-head">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -765,13 +704,12 @@
                       <path d="M16 3v4" />
                       <path d="M4 10h16" />
                     </svg>
-                    <span>Care reminder from history</span>
+                    <span lang="or">ମନେରଖନ୍ତୁ</span>
                   </div>
                   <p id="care-reminder-odia" class="odia-body" lang="or"></p>
-                  <p id="care-reminder-en" class="reminder-text" lang="en"></p>
                 </div>
 
-                <!-- Confirm Reply Chip + Save + Record Again -->
+                <!-- Confirmation Actions -->
                 <div class="confirm-actions-card card">
                   <button
                     type="button"
@@ -781,7 +719,7 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
-                    <span lang="or">ହଁ, ଠିକ୍ ଅଛି · Confirm</span>
+                    <span lang="or">ହଁ, ଠିକ୍ ଅଛି</span>
                   </button>
 
                   <div class="save-action-row">
@@ -797,7 +735,7 @@
                         <path d="M17 21v-8H7v8" />
                         <path d="M7 3v5h8" />
                       </svg>
-                      <span>Save · ସେଭ୍ କରନ୍ତୁ</span>
+                      <span lang="or">ସେଭ୍ କରନ୍ତୁ (Save)</span>
                     </button>
 
                     <button
@@ -810,7 +748,7 @@
                         <path d="M5 11a7 7 0 0 0 14 0" />
                         <path d="M12 18v3" />
                       </svg>
-                      <span>Record again</span>
+                      <span lang="or">ଆଉଥରେ କୁହନ୍ତୁ</span>
                     </button>
                   </div>
                 </div>
@@ -841,7 +779,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: HELPER & EXPORT -->
+        <!-- TAB 3: GUIDED PORTAL FORM-FILLER & WARD EXPORT -->
         <section
           id="panel-export"
           class="tab-panel hidden"
@@ -849,24 +787,66 @@
           aria-labelledby="nav-export"
         >
           <div class="export-layout">
-            <!-- Form-Filler Helper -->
+            <!-- Guided Portal Form-Filler -->
             <div class="card export-section" id="form-filler-section">
               <div class="card-section-head">
-                <h2 class="heading-odia" lang="or">ଫର୍ମ ପୂରଣ ସହାୟକ</h2>
+                <h2 class="heading-odia" lang="or">ପୋର୍ଟାଲ୍ ଫର୍ମ ସହାୟକ</h2>
                 <p class="subtitle-en" lang="en">
-                  Form-Filler Helper · Latest confirmed visit in portal order
+                  Guided manual copy bridge for POSHAN Tracker / ANMOL (no
+                  direct portal push)
                 </p>
               </div>
-              <p id="form-filler-source" class="source-meta"></p>
+
+              <!-- Today's Entry Queue Bar -->
+              <div class="portal-queue-bar">
+                <div class="portal-queue-top">
+                  <strong id="portal-progress-text" lang="or"
+                    >ଆଜିର ଏଣ୍ଟ୍ରି: 0/0 ସରିଛି</strong
+                  >
+                  <div class="queue-pager">
+                    <button
+                      type="button"
+                      id="portal-prev-btn"
+                      class="btn-pager"
+                      aria-label="Previous visit"
+                    >
+                      &lt; Prev
+                    </button>
+                    <button
+                      type="button"
+                      id="portal-next-btn"
+                      class="btn-pager"
+                      aria-label="Next visit"
+                    >
+                      Next &gt;
+                    </button>
+                  </div>
+                </div>
+                <p id="form-filler-source" class="source-meta"></p>
+              </div>
+
               <div id="form-filler-groups" class="form-filler-groups"></div>
+
+              <button
+                type="button"
+                id="mark-portal-entered-btn"
+                class="btn-primary btn-full"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7" />
+                </svg>
+                <span id="mark-portal-entered-label" lang="or"
+                  >ପୋର୍ଟାଲ୍ରେ ଲେଖିସାରିଲି ✓ (Marked Entered)</span
+                >
+              </button>
             </div>
 
-            <!-- Supervisor Register -->
+            <!-- Ward Register Export -->
             <div class="card export-section" id="supervisor-register-section">
               <div class="card-section-head">
-                <h2 class="heading-odia" lang="or">ସୁପରଭାଇଜର ରେଜିଷ୍ଟର</h2>
+                <h2 class="heading-odia" lang="or">ୱାର୍ଡ ରେଜିଷ୍ଟର ଏକ୍ସପୋର୍ଟ</h2>
                 <p class="subtitle-en" lang="en">
-                  Supervisor register · Ward 4 Excel export
+                  Ward 4 Excel register (.xlsx)
                 </p>
               </div>
 
@@ -936,8 +916,169 @@
         </section>
       </main>
 
-      <!-- Bottom Navigation -->
-      <nav class="bottom-nav" aria-label="Main navigation">
+      <!-- =============================================================== -->
+      <!-- ROLE 2: LIVE SUPERVISOR / ANM BLOCK DASHBOARD                   -->
+      <!-- =============================================================== -->
+      <main class="app-main supervisor-main hidden" id="supervisor-workspace">
+        <div class="sup-return-row">
+          <button
+            type="button"
+            id="return-to-asha-btn"
+            class="btn-secondary btn-compact"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+            <span lang="or">ASHA କର୍ମୀ ଭ୍ୟୁକୁ ଫେରନ୍ତୁ</span>
+          </button>
+        </div>
+
+        <div class="section-block">
+          <h2 class="greeting-odia" lang="or">
+            ଖୋର୍ଦ୍ଧା ବ୍ଲକ୍ · ସୁପରଭାଇଜର ଡ୍ୟାଶବୋର୍ଡ
+          </h2>
+          <p class="subtitle-en" lang="en">
+            ANM / ICDS Sector Summary · Live Ward Data
+          </p>
+        </div>
+
+        <!-- 4 Flat KPI Cards -->
+        <section class="kpi-grid" aria-label="Block summary metrics">
+          <div class="card kpi-card">
+            <span class="kpi-label">Active Workers</span>
+            <strong class="kpi-value" id="sup-kpi-workers">3 / 3</strong>
+            <span class="kpi-sub">Wards 2, 4, 5</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Visits Today</span>
+            <strong class="kpi-value" id="sup-kpi-visits">14</strong>
+            <span class="kpi-sub" id="sup-kpi-visits-sub">Ward 4 live + 14</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">High-Risk Alerts</span>
+            <strong class="kpi-value" id="sup-kpi-alerts">0</strong>
+            <span class="kpi-sub" id="sup-kpi-alerts-sub">Pending review</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Portal Entry Progress</span>
+            <strong class="kpi-value" id="sup-kpi-portal">0 / 0</strong>
+            <span class="kpi-sub">Today's visits entered</span>
+          </div>
+        </section>
+
+        <!-- Priority Referral & Alert Queue -->
+        <section class="card sup-section" aria-labelledby="sup-alerts-title">
+          <div class="card-section-head">
+            <h3 id="sup-alerts-title" class="heading-odia" lang="or">
+              ଜରୁରୀ ଧ୍ୟାନ ଦିଅନ୍ତୁ
+            </h3>
+            <p class="subtitle-en" lang="en">
+              Needs Follow-up · Live Red &amp; Amber alerts across 3 workers
+            </p>
+          </div>
+          <div id="sup-alerts-list" class="register-list"></div>
+        </section>
+
+        <!-- Worker Activity Register -->
+        <section class="card sup-section" aria-labelledby="sup-workers-title">
+          <div class="card-section-head">
+            <h3 id="sup-workers-title" class="heading-odia" lang="or">
+              କର୍ମୀ ରିପୋର୍ଟ
+            </h3>
+            <p class="subtitle-en" lang="en">Worker Activity Register</p>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr>
+                  <th>Worker</th>
+                  <th>Ward</th>
+                  <th>Visits Today</th>
+                  <th>Portal Entered</th>
+                  <th>Alerts</th>
+                </tr>
+              </thead>
+              <tbody id="sup-workers-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Consolidated Block Export -->
+        <section class="card sup-section" aria-labelledby="sup-export-title">
+          <div class="card-section-head">
+            <h3 id="sup-export-title" class="heading-odia" lang="or">
+              ବ୍ଲକ୍ ରେଜିଷ୍ଟର ଏକ୍ସପୋର୍ଟ
+            </h3>
+            <p class="subtitle-en" lang="en">
+              Consolidated Khordha Block Excel export (Wards 2, 4 &amp; 5)
+            </p>
+          </div>
+
+          <div
+            class="mask-toggle-group"
+            role="radiogroup"
+            aria-label="Block export privacy"
+          >
+            <button
+              type="button"
+              id="block-mask-include"
+              class="mask-opt-btn active"
+              role="radio"
+              aria-checked="true"
+            >
+              Include names
+            </button>
+            <button
+              type="button"
+              id="block-mask-hhid"
+              class="mask-opt-btn"
+              role="radio"
+              aria-checked="false"
+            >
+              Mask as HH-ID
+            </button>
+          </div>
+
+          <div class="inline-btn-row">
+            <button
+              type="button"
+              id="download-block-xlsx-btn"
+              class="btn-primary"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="M8 11l4 4 4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span>Download Block Excel (.xlsx)</span>
+            </button>
+
+            <button
+              type="button"
+              id="preview-block-register-btn"
+              class="btn-secondary"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 10h18" />
+                <path d="M9 4v16" />
+              </svg>
+              <span>Preview register</span>
+            </button>
+          </div>
+
+          <div
+            id="block-export-status"
+            class="export-status hidden"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation (ASHA Workspace only) -->
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
         <button
           type="button"
           id="nav-record"
@@ -965,8 +1106,8 @@
             <path d="M5 19V8l7-4 7 4v11" />
             <path d="M9 19v-6h6v6" />
           </svg>
-          <span class="nav-odia" lang="or">ୱାର୍ଡ ଓ କାର୍ଡ</span>
-          <span class="nav-en">Ward &amp; Card</span>
+          <span class="nav-odia" lang="or">ୱାର୍ଡ</span>
+          <span class="nav-en">Ward</span>
         </button>
 
         <button
@@ -982,9 +1123,187 @@
             <path d="M9 16h4" />
           </svg>
           <span class="nav-odia" lang="or">ସହାୟକ</span>
-          <span class="nav-en">Helper &amp; Export</span>
+          <span class="nav-en">Helper</span>
         </button>
       </nav>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- SLIDE-UP "ଡେମୋ · Demo" DRAWER (ROLE SWITCHER + TEST TOOLS)     -->
+    <!-- =============================================================== -->
+    <div
+      id="demo-sheet"
+      class="sheet-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="demo-sheet-title"
+    >
+      <div class="sheet-card demo-sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="demo-sheet-title" class="heading-odia" lang="or">
+              ଡେମୋ ଓ ଭୂମିକା
+            </h2>
+            <p class="subtitle-en" lang="en">
+              Role switcher, scripted samples &amp; field toggles
+            </p>
+          </div>
+          <button
+            type="button"
+            id="demo-close-btn"
+            class="btn-secondary btn-compact"
+            aria-label="Close demo drawer"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12" />
+              <path d="M18 6l-12 12" />
+            </svg>
+            <span>Close</span>
+          </button>
+        </div>
+
+        <!-- 1. Role Switcher -->
+        <div class="drawer-section">
+          <span class="drawer-section-label">Role Switcher · ଭୂମିକା</span>
+          <div class="role-switch-grid" role="radiogroup" aria-label="App role">
+            <button
+              type="button"
+              id="role-btn-asha"
+              class="role-opt-btn active"
+              role="radio"
+              aria-checked="true"
+            >
+              <strong lang="or">ASHA କର୍ମୀ</strong>
+              <span>Sunita · Ward 4</span>
+            </button>
+            <button
+              type="button"
+              id="role-btn-supervisor"
+              class="role-opt-btn"
+              role="radio"
+              aria-checked="false"
+            >
+              <strong lang="or">ସୁପରଭାଇଜର</strong>
+              <span>ANM · Khordha Block</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Sample Recordings -->
+        <div class="drawer-section">
+          <span class="drawer-section-label"
+            >Sample Recordings · ନମୁନା କଥାବାର୍ତ୍ତା</span
+          >
+          <div class="drawer-samples-list">
+            <button
+              type="button"
+              class="drawer-sample-btn"
+              data-sample="v1"
+              id="sample-chip-v1"
+            >
+              <strong lang="or">V1: ରମେଶ ବଳିଆ (ଓଡ଼ିଆ-English)</strong>
+              <span
+                >Mili 8.5 kg, polio drop, Mamata 5m (omits Sahi if Midway GPS is
+                on)</span
+              >
+            </button>
+
+            <button
+              type="button"
+              class="drawer-sample-btn"
+              data-sample="v2"
+              id="sample-chip-v2"
+            >
+              <strong lang="or">V2: ଓଜନ ସଂଶୋଧନ (6.2 kg)</strong>
+              <span>Sabita Nayak · Pinky 6… na na, 6.2 kg (still low)</span>
+            </button>
+
+            <button
+              type="button"
+              class="drawer-sample-btn"
+              data-sample="v3"
+              id="sample-chip-v3"
+            >
+              <strong lang="or">V3: ଓଡ଼ିଆ + MUAC ଯାଞ୍ଚ (30 cm)</strong>
+              <span>Bijay Pradhan · Puja 10 kg, MUAC 30 cm outlier check</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Field Condition Toggles -->
+        <div class="drawer-section">
+          <span class="drawer-section-label"
+            >Field Condition Toggles · ପରୀକ୍ଷା ବିକଳ୍ପ</span
+          >
+
+          <label class="toggle-control" for="toggle-offline">
+            <input type="checkbox" id="toggle-offline" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span class="toggle-label" lang="or"
+              >ଅଫଲାଇନ୍ ସିମୁଲେଟ୍ କରନ୍ତୁ (Simulate Offline)</span
+            >
+          </label>
+
+          <div class="toggle-with-help">
+            <label class="toggle-control" for="toggle-midway">
+              <input type="checkbox" id="toggle-midway" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span class="toggle-label" lang="or"
+                >ମଝି ରାସ୍ତା GPS (Midway between both Sahis)</span
+              >
+            </label>
+            <p class="toggle-helper-note">
+              Simulates standing on the border between Upar Sahi &amp; Tala Sahi
+              so GPS cannot tell which family you are visiting—triggering voice
+              disambiguation.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Drawer Footer: Reset Demo Data -->
+        <div class="drawer-footer">
+          <button
+            type="button"
+            id="reset-demo-btn"
+            class="btn-secondary btn-full"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span lang="or">ଡେମୋ ଡାଟା ରିସେଟ୍ (Reset Demo Data)</span>
+          </button>
+
+          <div id="reset-confirm-bar" class="reset-confirm hidden">
+            <span lang="or"
+              >ମୂଳ ୧୨ଟି ଘରର ଡାଟା ଫେରାଇ ଆଣିବେ ଏବଂ ସେଭ୍ ହୋଇଥିବା ଡେମୋ ଭେଟ ଲିଭାଇବେ?</span
+            >
+            <div class="inline-btn-row">
+              <button
+                type="button"
+                id="reset-confirm-yes"
+                class="btn-danger btn-compact"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7" />
+                </svg>
+                <span>Yes, reset</span>
+              </button>
+              <button
+                type="button"
+                id="reset-confirm-no"
+                class="btn-secondary btn-compact"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12" />
+                  <path d="M18 6l-12 12" />
+                </svg>
+                <span>Cancel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Privacy-first Bottom Sheet -->
@@ -1001,7 +1320,7 @@
             <h2 id="privacy-sheet-title" class="heading-odia" lang="or">
               ଗୋପନୀୟତା ପ୍ରଥମ
             </h2>
-            <p class="subtitle-en" lang="en">Privacy-first data handling</p>
+            <p class="subtitle-en" lang="en">Privacy-first field design</p>
           </div>
           <button
             type="button"
@@ -1019,27 +1338,31 @@
 
         <ul class="privacy-list">
           <li>
-            <strong>Voice clips are deleted after confirmation:</strong>
-            Voice clips are turned into text and deleted from the phone once you
-            confirm.
+            <strong>Ephemeral audio &amp; paper-note photos:</strong>
+            Voice clips and paper-note photos are deleted from this phone the
+            moment you tap Save.
           </li>
           <li>
-            <strong>No personal IDs saved:</strong>
-            Aadhaar and phone numbers are never stored.
+            <strong>Zero national ID or phone storage:</strong>
+            Aadhaar numbers and 10–12 digit phone numbers are stripped
+            automatically and never stored.
           </li>
           <li>
-            <strong>Ward-only storage:</strong>
-            Only this ward's households are on this phone.
+            <strong>Ward-scoped DPDP minimization:</strong>
+            Only your assigned ward's households stay on this phone (~200–250
+            families in full field deployment; 12 seeded Ward 4 families here).
           </li>
           <li>
-            <strong>Speech services in live mode:</strong>
-            In live mode the audio is sent to speech services to be processed.
+            <strong>Built for Odisha frontline teams:</strong>
+            Designed for Odisha's 49,500+ ASHA workers and 74,000+ Anganwadi
+            workers. In live relay mode, audio is sent to speech services solely
+            for text extraction.
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- Large Numeric Keypad Sheet -->
+    <!-- Large Standard-Digit Numeric Keypad Sheet -->
     <div
       id="keypad-sheet"
       class="sheet-backdrop hidden"
@@ -1094,11 +1417,7 @@
         </div>
 
         <div class="keypad-footer">
-          <button
-            type="button"
-            id="keypad-clear-btn"
-            class="btn-secondary"
-          >
+          <button type="button" id="keypad-clear-btn" class="btn-secondary">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 6h18" />
               <path d="M8 6V4h8v2" />
@@ -1106,11 +1425,7 @@
             </svg>
             <span>Clear</span>
           </button>
-          <button
-            type="button"
-            id="keypad-apply-btn"
-            class="btn-primary"
-          >
+          <button type="button" id="keypad-apply-btn" class="btn-primary">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12.5l4.2 4.2L19 7" />
             </svg>
@@ -1120,7 +1435,7 @@
       </div>
     </div>
 
-    <!-- Preview Register Modal -->
+    <!-- Preview Register Modal (shared by Ward & Block exports) -->
     <div
       id="register-modal"
       class="sheet-backdrop hidden"
@@ -1132,10 +1447,10 @@
         <div class="sheet-header">
           <div>
             <h2 id="register-modal-title" class="heading-odia" lang="or">
-              ସୁପରଭାଇଜର ରେଜିଷ୍ଟର
+              ରେଜିଷ୍ଟର ପ୍ରିଭ୍ୟୁ
             </h2>
             <p id="register-modal-subtitle" class="subtitle-en" lang="en">
-              Ward 4, Khordha · Visit register preview
+              Visit register preview
             </p>
           </div>
           <button
@@ -1156,6 +1471,7 @@
             <thead>
               <tr>
                 <th>Date</th>
+                <th>Ward</th>
                 <th>HH-ID</th>
                 <th>Household</th>
                 <th>Sahi</th>
