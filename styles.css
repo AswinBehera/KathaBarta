@@ -192,7 +192,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 6px 8px;
   padding: 8px 12px;
   min-height: 62px;
@@ -202,7 +202,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-width: 0;
 }
 
@@ -2407,7 +2407,7 @@ select:focus-visible {
   left: 50%;
   bottom: 76px;
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 45;
   width: calc(100% - 28px);
   max-width: 440px;
   padding: 12px 14px;
@@ -2663,6 +2663,522 @@ select:focus-visible {
   }
 }
 
+/* ========================================================================= */
+/* v3.0 MODULES: B2 OFFLINE ANCHOR, A1 PENDING REVIEW, A2 ANM HANDOFF, B1    */
+/* ========================================================================= */
+
+/* Clickable Sync Pill in Header */
+.sync-pill {
+  cursor: pointer;
+}
+
+/* Module B1: Pre-Anchored Context Pill above Konark Wheel */
+.context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 8px 6px 12px;
+  background-color: var(--primary-tint);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  color: var(--primary);
+  font-family: var(--font-odia);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.context-pill-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background-color: #ffffff;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Module B2: Offline Household Anchor & Instant Doorstep Snapshot */
+.offline-anchor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 4px solid var(--primary);
+}
+
+.offline-anchor-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.anchor-skip-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.anchor-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.anchor-pills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 184px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.anchor-hh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 12px;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-odia);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.anchor-hh-pill:hover {
+  border-color: var(--primary);
+  background-color: var(--primary-tint);
+}
+
+.anchor-hh-pill.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.doorstep-snapshot-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background-color: #f6f4ef;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.doorstep-snapshot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.snapshot-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.snapshot-member-row {
+  font-family: var(--font-odia);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-main);
+  padding: 6px 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-sm);
+}
+
+.snapshot-due-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.snapshot-due-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-odia);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.snapshot-due-chip.due-teal {
+  background-color: var(--primary-tint);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.snapshot-due-chip.due-amber {
+  background-color: var(--amber-bg);
+  color: var(--amber-text);
+  border: 1px solid var(--amber-border);
+}
+
+/* Module A1: Pending Review Tray */
+.pending-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: #ffffff;
+  border-left: 4px solid #b45309;
+}
+
+.pending-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pending-review-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-rule);
+}
+
+.pending-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.pending-review-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.pending-review-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pending-review-title {
+  font-family: var(--font-odia);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.pending-review-meta {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* Module A1: Original Recording Audio Player Strip inside Verification Card */
+.draft-voice-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background-color: #f6f4ef;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.draft-voice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.draft-audio-btn {
+  min-height: 48px;
+  font-family: var(--font-odia);
+  font-weight: 700;
+}
+
+.draft-audio-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.draft-audio-time {
+  font-family: var(--font-latin);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.draft-audio-sim-note {
+  font-family: var(--font-odia);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.draft-audio-track {
+  width: 100%;
+  height: 4px;
+  background-color: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.draft-audio-bar-fill {
+  width: 0%;
+  height: 100%;
+  background-color: #0f766e;
+  transition: width 150ms linear;
+}
+
+.photo-expand-btn {
+  margin-top: 4px;
+  padding-left: 0;
+  min-height: 36px;
+}
+
+.draft-photo-full {
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-page);
+}
+
+.recheck-discard-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.discard-draft-btn {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Module A2: ANM Referral Handoff Buttons, Pills & Tactile Glass Sheet */
+.priority-item-wrap {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.priority-item-wrap:last-child {
+  border-bottom: 0;
+}
+
+.priority-item-wrap .priority-row-btn {
+  border-bottom: 0;
+}
+
+.priority-anm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 12px 10px;
+}
+
+.btn-anm-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 14px;
+  background-color: #ffffff;
+  color: #b91c1c;
+  border: 1.5px solid #b91c1c;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-odia);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-anm-outline:hover {
+  background-color: var(--red-bg);
+}
+
+.anm-notified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--green-bg);
+  color: var(--green-text);
+  border: 1px solid var(--green-border);
+  font-family: var(--font-odia);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.post-save-referral-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: var(--red-border);
+  border-left: 4px solid #b91c1c;
+}
+
+.post-save-referral-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.helper-referral-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius-sm);
+}
+
+.anm-sheet-card {
+  gap: 14px;
+  transform: translateY(28px);
+  opacity: 0;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.demo-backdrop.is-open .anm-sheet-card {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .anm-sheet-card {
+    background-color: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+.anm-preview-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: #f6f4ef;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.anm-slip-preview {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-odia);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.anm-dpdp-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-rule);
+  font-family: var(--font-odia);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.anm-channel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anm-sms-link {
+  text-decoration: none;
+}
+
+/* Module B1: Post-Save "Another Member in This House?" Strip */
+.next-member-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-color: var(--primary);
+}
+
+.next-member-label {
+  margin: 0;
+  font-family: var(--font-odia);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.next-member-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.next-member-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 14px;
+  background-color: #ffffff;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-odia);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.next-member-pill-btn:hover {
+  background-color: var(--primary-tint);
+}
+
+@media (max-width: 340px) {
+  .recheck-discard-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .waveform[data-active="true"] span,
   .konark-wheel-wrap.is-recording .konark-halo {
@@ -2678,7 +3194,9 @@ select:focus-visible {
   .konark-spoke line,
   .konark-spoke circle,
   .demo-backdrop,
-  .demo-sheet-card {
+  .demo-sheet-card,
+  .anm-sheet-card,
+  .draft-audio-bar-fill {
     transition: none;
   }
 }

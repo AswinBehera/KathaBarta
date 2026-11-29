@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kathabarta-v2.6';
-const FONT_CACHE_NAME = 'kathabarta-fonts-v2.6';
+const CACHE_NAME = 'kathabarta-v3.0';
+const FONT_CACHE_NAME = 'kathabarta-fonts-v3.0';
 
 const APP_SHELL_FILES = [
   './',
@@ -62,11 +62,28 @@ async function precacheGoogleFonts() {
   }
 }
 
+async function precacheAppShell(appCache) {
+  await Promise.all(
+    APP_SHELL_FILES.map(async (assetPath) => {
+      const headers = {};
+      if (assetPath.endsWith('.css')) {
+        headers.Accept = 'text/css,*/*;q=0.1';
+      } else if (assetPath === './' || assetPath.endsWith('.html')) {
+        headers.Accept = 'text/html,application/xhtml+xml,*/*;q=0.8';
+      }
+      const response = await fetch(assetPath, { headers });
+      if (response && response.ok) {
+        await appCache.put(assetPath, response);
+      }
+    })
+  );
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const appCache = await caches.open(CACHE_NAME);
-      await appCache.addAll(APP_SHELL_FILES);
+      await precacheAppShell(appCache);
       await Promise.allSettled([
         precacheExternal(appCache, SHEETJS_URL),
         precacheGoogleFonts()
@@ -149,15 +166,32 @@ self.addEventListener('fetch', (event) => {
 
   // Same-origin app shell: cache-first with background refresh + offline fallback
   if (url.origin === self.location.origin) {
+    if (
+      url.pathname.startsWith('/@') ||
+      url.pathname.startsWith('/node_modules/')
+    ) {
+      return;
+    }
+    const expectsCss =
+      request.destination === 'style' || url.pathname.endsWith('.css');
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         const cached = await cache.match(request);
-        if (cached) {
+        const cachedType = cached
+          ? (cached.headers.get('content-type') || '').toLowerCase()
+          : '';
+        const cacheValid =
+          Boolean(cached) && (!expectsCss || cachedType.includes('text/css'));
+        if (cacheValid) {
           event.waitUntil(
             fetch(request)
               .then((res) => {
-                if (res && res.ok) {
+                const resType = (
+                  (res && res.headers && res.headers.get('content-type')) ||
+                  ''
+                ).toLowerCase();
+                if (res && res.ok && (!expectsCss || resType.includes('text/css'))) {
                   return cache.put(request, res.clone());
                 }
               })
@@ -167,7 +201,17 @@ self.addEventListener('fetch', (event) => {
         }
         try {
           const networkRes = await fetch(request);
-          if (networkRes && networkRes.ok) {
+          const netType = (
+            (networkRes &&
+              networkRes.headers &&
+              networkRes.headers.get('content-type')) ||
+            ''
+          ).toLowerCase();
+          if (
+            networkRes &&
+            networkRes.ok &&
+            (!expectsCss || netType.includes('text/css'))
+          ) {
             cache.put(request, networkRes.clone());
           }
           return networkRes;

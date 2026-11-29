@@ -253,7 +253,7 @@ const CONFIG = { WORKER_URL: "" };
   // =========================================================================
 
   const DB_NAME = "KathaBartaWard4DB";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
 
   const WARD4_CENTRE = { lat: 20.1824, lng: 85.6164 };
   const SAHI_POINTS = [
@@ -475,6 +475,17 @@ const CONFIG = { WORKER_URL: "" };
             muacCm: 12.1,
             underweightWatch: true,
             statusNote: "Underweight — watch"
+          },
+          {
+            id: "m-031-2",
+            name: "Sabita Nayak",
+            odia: "ସବିତା",
+            namePair: { or: "ସବିତା", en: "Sabita" },
+            shortName: "Sabita",
+            relation: "Mother",
+            ageLabel: "24y",
+            ageMonths: 288,
+            statusNote: "Counselling & IFA check"
           }
         ]
       },
@@ -569,10 +580,10 @@ const CONFIG = { WORKER_URL: "" };
           en: "Upar Sahi · Pratima · CHC delivery plan"
         },
         aliases: ["kanhei sahu", "କହ୍ନେଇ ସାହୁ", "pratima", "ପ୍ରତିମା"],
-        summaryNote: "Wife 8m pregnant · Low Hb noted · Delivery plan at CHC",
-        careReminderEn: "Pratima (8 months pregnant): low Hb noted — confirm CHC delivery plan",
+        summaryNote: "Wife 8m pregnant · Severe anemia Hb 6.4 g/dL · Refer to CHC",
+        careReminderEn: "Pratima (8 months pregnant): Severe anemia Hb 6.4 g/dL — refer to ANM & CHC immediately",
         careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ପ୍ରତିମା (୮ ମାସ ଗର୍ଭବତୀ) — କମ୍ Hb ଅଛି, CHC ପ୍ରସବ ଯୋଜନା ଯାଞ୍ଚ କରନ୍ତୁ।",
+          "ମନେରଖନ୍ତୁ: ପ୍ରତିମା (୮ ମାସ ଗର୍ଭବତୀ) — Hb ୬.୪ g/dL (ଗୁରୁତର ରକ୍ତହୀନତା), ତୁରନ୍ତ ANM ଓ CHC ରେଫର୍ କରନ୍ତୁ।",
         members: [
           {
             id: "m-011-1",
@@ -584,8 +595,19 @@ const CONFIG = { WORKER_URL: "" };
             ageLabel: "24y",
             ageMonths: 288,
             pregnantMonths: 8,
-            hbGdl: 8.9,
-            ancStatus: "Low Hb (8.9 g/dL) · Delivery plan at CHC"
+            hbGdl: 6.4,
+            ancStatus: "Severe anemia (Hb 6.4 g/dL) · Refer to CHC"
+          },
+          {
+            id: "m-011-2",
+            name: "Kanhei Sahu",
+            odia: "କହ୍ନେଇ",
+            namePair: { or: "କହ୍ନେଇ", en: "Kanhei Sahu" },
+            shortName: "Kanhei",
+            relation: "Husband",
+            ageLabel: "28y",
+            ageMonths: 336,
+            statusNote: "108/102 transport readiness"
           }
         ]
       },
@@ -975,16 +997,20 @@ const CONFIG = { WORKER_URL: "" };
       {
         id: "seed-011-1",
         hhId: "HH-UPAR-011",
-        daysAgo: 9,
+        daysAgo: 2,
         memberName: "Pratima Sahu",
         weightKg: null,
         muacCm: null,
+        hbGdl: 6.4,
         immunisation: "IFA double dose",
-        ancInfo: "8 months pregnant · Hb 8.9 g/dL · CHC delivery plan",
-        summary: "Low haemoglobin (8.9 g/dL) noted; delivery plan confirmed for CHC",
-        note: "108 ambulance number shared with family",
-        flagLabel: "Low Hb · CHC plan",
-        flagSeverity: "amber"
+        ancInfo: "8 months pregnant · Hb 6.4 g/dL · CHC delivery plan",
+        summary: "Severe anemia (Hb 6.4 g/dL) noted; urgent ANM review & CHC referral needed",
+        note: "108/102 transport readiness briefed to family",
+        flagLabel: "Severe Anemia (Hb 6.4 g/dL) · Refer Now",
+        flagSeverity: "red",
+        odiaAlertTitle: "ପ୍ରତିମା (୮ ମାସ ଗର୍ଭବତୀ) · Hb ୬.୪ g/dL (ରେଫର୍ କରନ୍ତୁ)",
+        enAlertTitle: "Pratima Sahu (ANC 8m) · Hb 6.4 g/dL (Severe Anemia <7.0)",
+        anmNotifiedAt: null
       },
       {
         id: "seed-011-2",
@@ -2105,7 +2131,12 @@ const CONFIG = { WORKER_URL: "" };
     return members.find((m) => m.pregnantMonths !== undefined) || null;
   }
 
-  function parseVisitForHousehold(rawTranscript, household, visitsList) {
+  function parseVisitForHousehold(
+    rawTranscript,
+    household,
+    visitsList,
+    anchoredMemberId
+  ) {
     const scrubbed = scrubSensitiveIds(rawTranscript);
     const corrected = applySelfCorrection(scrubbed.text);
     const parseSource = corrected.correctedText;
@@ -2113,13 +2144,34 @@ const CONFIG = { WORKER_URL: "" };
     const cleanClauses = splitClauses(parseSource);
 
     const changes = [];
+    const anchoredMember = anchoredMemberId
+      ? (household.members || []).find((m) => m.id === anchoredMemberId) || null
+      : null;
 
     // 1. Weight
     const weightRegex = /(?:weight|ojana|ଓଜନ|kilo|କିଲୋ|\bkg\b)/i;
     const weightClauseClean = cleanClauses.find((c) => weightRegex.test(c)) || "";
     const weightClauseOriginal =
       rawClauses.find((c) => weightRegex.test(c)) || scrubbed.text;
-    const targetChild = resolveTargetChild(household, parseSource, weightClauseClean);
+    const explicitWeightMember = resolveTargetChild(
+      household,
+      parseSource,
+      weightClauseClean
+    );
+    const targetChild =
+      anchoredMember &&
+      !(
+        explicitWeightMember &&
+        explicitWeightMember.id !== anchoredMember.id &&
+        ((explicitWeightMember.shortName &&
+          parseSource
+            .toLowerCase()
+            .includes(explicitWeightMember.shortName.toLowerCase())) ||
+          (explicitWeightMember.odia &&
+            parseSource.includes(explicitWeightMember.odia)))
+      )
+        ? anchoredMember
+        : explicitWeightMember;
 
     if (weightClauseClean) {
       const weightMatch = weightClauseClean.match(
@@ -2228,7 +2280,11 @@ const CONFIG = { WORKER_URL: "" };
       );
       const hbVal = parseNumberExpression(hbSegMatch ? hbSegMatch[0] : hbClauseClean);
       const pregMember =
+        (anchoredMember && anchoredMember.pregnantMonths !== undefined
+          ? anchoredMember
+          : null) ||
         resolvePregnantMember(household, parseSource) ||
+        anchoredMember ||
         (household.members && household.members[0]) ||
         null;
       if (hbVal !== null && hbVal > 0 && pregMember) {
@@ -2275,7 +2331,11 @@ const CONFIG = { WORKER_URL: "" };
       const sys = parseInt(bpMatch[1], 10);
       const dia = parseInt(bpMatch[2], 10);
       const pregMember =
+        (anchoredMember && anchoredMember.pregnantMonths !== undefined
+          ? anchoredMember
+          : null) ||
         resolvePregnantMember(household, parseSource) ||
+        anchoredMember ||
         (household.members && household.members[0]) ||
         null;
       if (pregMember && Number.isFinite(sys) && Number.isFinite(dia)) {
@@ -2498,7 +2558,7 @@ const CONFIG = { WORKER_URL: "" };
   }
 
   // =========================================================================
-  // INDEXEDDB LAYER (households, visits, audioQueue for audio & photo Blobs)
+  // INDEXEDDB LAYER (households, visits, unified pendingQueue for audio/photo)
   // =========================================================================
 
   let dbInstance = null;
@@ -2516,8 +2576,12 @@ const CONFIG = { WORKER_URL: "" };
           const visitStore = db.createObjectStore("visits", { keyPath: "id" });
           visitStore.createIndex("hhId", "hhId", { unique: false });
         }
-        if (!db.objectStoreNames.contains("audioQueue")) {
-          db.createObjectStore("audioQueue", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("pendingQueue")) {
+          const pqStore = db.createObjectStore("pendingQueue", {
+            keyPath: "id"
+          });
+          pqStore.createIndex("by_status", "status", { unique: false });
+          pqStore.createIndex("by_createdAt", "createdAt", { unique: false });
         }
       };
       req.onsuccess = (event) => {
@@ -2578,16 +2642,48 @@ const CONFIG = { WORKER_URL: "" };
         pinkyHh.members &&
         pinkyHh.members[0] &&
         pinkyHh.members[0].weightKg === 6.0;
-      const needsUpgrade =
+      const needsFullReset =
         !existing.some((h) => h.namePair) || Boolean(oldPinky);
-      if (!needsUpgrade) return;
+      if (!needsFullReset) {
+        // Non-destructive v2.6 -> v3.0 data upgrade (adds Sabita mother member & Pratima Hb 6.4 red alert)
+        const needsV3Patch =
+          (pinkyHh && !(pinkyHh.members || []).some((m) => m.id === "m-031-2")) ||
+          existing.some(
+            (h) =>
+              h.hhId === "HH-UPAR-011" &&
+              !(h.members || []).some((m) => m.id === "m-011-2")
+          );
+        if (needsV3Patch) {
+          const fresh = buildSeedData();
+          const freshPinky = fresh.households.find((h) => h.hhId === "HH-TALA-031");
+          const freshPratima = fresh.households.find((h) => h.hhId === "HH-UPAR-011");
+          const freshRedVisit = fresh.visits.find((v) => v.id === "seed-011-1");
+          if (pinkyHh && freshPinky && !(pinkyHh.members || []).some((m) => m.id === "m-031-2")) {
+            const sabitaMember = freshPinky.members.find((m) => m.id === "m-031-2");
+            if (sabitaMember) {
+              pinkyHh.members = [...(pinkyHh.members || []), sabitaMember];
+              await dbPut("households", pinkyHh);
+            }
+          }
+          const curPratima = existing.find((h) => h.hhId === "HH-UPAR-011");
+          if (curPratima && freshPratima && !(curPratima.members || []).some((m) => m.id === "m-011-2")) {
+            await dbPut("households", freshPratima);
+            if (freshRedVisit) await dbPut("visits", freshRedVisit);
+          }
+        }
+        return;
+      }
       forceReset = true;
     }
     const { households, visits } = buildSeedData();
     if (forceReset) {
+      const dbForReset = await openDB();
       await dbClear("households");
       await dbClear("visits");
-      await dbClear("audioQueue");
+      await dbClear("pendingQueue");
+      if (dbForReset.objectStoreNames.contains("audioQueue")) {
+        await dbClear("audioQueue");
+      }
     }
     const db = await openDB();
     await new Promise((resolve, reject) => {
@@ -3063,11 +3159,12 @@ const CONFIG = { WORKER_URL: "" };
     blockMaskNames: false,
     households: [],
     visits: [],
-    audioQueue: [],
+    pendingQueue: [],
     seededBlock: buildSeededBlockData(),
     searchQuery: "",
     sahiFilter: "all",
     selectedHhId: null,
+    activeHouseContext: null,
     isRecording: false,
     recordSecondsLeft: MAX_RECORD_SECONDS,
     recordTimerId: null,
@@ -3080,7 +3177,13 @@ const CONFIG = { WORKER_URL: "" };
     recordingBlob: null,
     recordingSampleKey: null,
     pendingPhotoCapture: null, // { blob, dataUrl, width, height, sizeKb }
-    activeDraft: null, // { hhId, queueId, photoQueueId, photoDataUrl, matchReason, parsed, rawTranscript }
+    activeDraft: null, // { hhId, queueId, photoQueueId, photoDataUrl, matchReason, parsed, rawTranscript, anchoredMemberId }
+    activeOfflineAnchorId: null,
+    offlineAnchorSearch: "",
+    lastSavedVisit: null, // { visitId, hhId, updatedMemberIds, flagSeverity }
+    activeAnmTarget: null, // { visitId, hhId, slipText }
+    anmCloseTimerId: null,
+    isSharingAnm: false,
     pendingDisambig: null,
     lastUndoRecord: null,
     keypadTarget: null,
@@ -3090,6 +3193,136 @@ const CONFIG = { WORKER_URL: "" };
     demoCloseTimerId: null,
     fallbackReasonKey: "manual"
   };
+
+  // Single module-level audio & photo ObjectURL tracker (strict memory hygiene)
+  const activeDraftAudio = {
+    url: null,
+    audioEl: null,
+    photoUrl: null,
+    simTimerId: null,
+    isPlaying: false,
+    durationSec: 1,
+    elapsedSec: 0,
+    queueId: null
+  };
+
+  function makePendingQueueId() {
+    return (
+      "pq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)
+    );
+  }
+
+  function createPendingQueueRecord(fields) {
+    const f = fields || {};
+    const captureType = f.captureType === "photo" ? "photo" : "audio";
+    const status =
+      f.status === "pending_review" ? "pending_review" : "queued_offline";
+    const defaultMime =
+      captureType === "photo" ? "image/jpeg" : "audio/webm;codecs=opus";
+    const ctxHhId =
+      state.activeHouseContext &&
+      (state.activeHouseContext.householdId || state.activeHouseContext.hhId);
+    const ctxMemberId =
+      state.activeHouseContext && state.activeHouseContext.memberId;
+    return {
+      id: f.id || makePendingQueueId(),
+      createdAt: typeof f.createdAt === "number" ? f.createdAt : Date.now(),
+      status,
+      captureType,
+      mimeType: f.mimeType || defaultMime,
+      durationSec: Math.max(1, Math.round(Number(f.durationSec) || 1)),
+      audioBlob: f.audioBlob || null,
+      photoBlob: f.photoBlob || null,
+      isSimulatedAudio: Boolean(f.isSimulatedAudio),
+      rawTranscript: typeof f.rawTranscript === "string" ? f.rawTranscript : "",
+      anchoredHouseholdId: f.anchoredHouseholdId || ctxHhId || null,
+      anchoredMemberId: f.anchoredMemberId || ctxMemberId || null,
+      extractedDraft: f.extractedDraft || null
+    };
+  }
+
+  function formatClockSec(totalSeconds) {
+    const clamped = Math.max(0, Math.round(Number(totalSeconds) || 0));
+    const mins = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+  }
+
+  function syncDraftAudioUI() {
+    const isEn = state.lang === "en";
+    const playIcon = el("draft-audio-icon-play");
+    const pauseIcon = el("draft-audio-icon-pause");
+    const btnLabel = el("draft-audio-btn-label");
+    const timeEl = el("draft-audio-time");
+    const barFill = el("draft-audio-bar-fill");
+
+    if (playIcon) playIcon.classList.toggle("hidden", activeDraftAudio.isPlaying);
+    if (pauseIcon) pauseIcon.classList.toggle("hidden", !activeDraftAudio.isPlaying);
+    if (btnLabel) {
+      btnLabel.textContent = activeDraftAudio.isPlaying
+        ? isEn
+          ? "Pause"
+          : "ବନ୍ଦ କରନ୍ତୁ"
+        : isEn
+        ? "Play My Voice"
+        : "ନିଜ ସ୍ୱର ଶୁଣନ୍ତୁ";
+      btnLabel.setAttribute("lang", isEn ? "en" : "or");
+    }
+    if (timeEl) {
+      timeEl.textContent = `${formatClockSec(activeDraftAudio.elapsedSec)} / ${formatClockSec(activeDraftAudio.durationSec)}`;
+    }
+    if (barFill) {
+      const pct =
+        activeDraftAudio.durationSec > 0
+          ? Math.min(
+              100,
+              Math.max(
+                0,
+                (activeDraftAudio.elapsedSec / activeDraftAudio.durationSec) * 100
+              )
+            )
+          : 0;
+      barFill.style.width = `${pct.toFixed(1)}%`;
+    }
+  }
+
+  function cleanupDraftAudio() {
+    if (activeDraftAudio.simTimerId) {
+      clearInterval(activeDraftAudio.simTimerId);
+      activeDraftAudio.simTimerId = null;
+    }
+    if (activeDraftAudio.audioEl) {
+      try {
+        activeDraftAudio.audioEl.pause();
+        activeDraftAudio.audioEl.onended = null;
+        activeDraftAudio.audioEl.ontimeupdate = null;
+        activeDraftAudio.audioEl.onerror = null;
+        activeDraftAudio.audioEl.src = "";
+      } catch (_e) {}
+      activeDraftAudio.audioEl = null;
+    }
+    if (activeDraftAudio.url) {
+      try {
+        URL.revokeObjectURL(activeDraftAudio.url);
+      } catch (_e) {}
+      activeDraftAudio.url = null;
+    }
+    if (activeDraftAudio.photoUrl) {
+      try {
+        URL.revokeObjectURL(activeDraftAudio.photoUrl);
+      } catch (_e) {}
+      activeDraftAudio.photoUrl = null;
+    }
+    if (activeDraftAudio.isPlaying && typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_e) {}
+    }
+    activeDraftAudio.isPlaying = false;
+    activeDraftAudio.elapsedSec = 0;
+    activeDraftAudio.queueId = null;
+    syncDraftAudioUI();
+  }
 
   function loadFlags() {
     try {
@@ -3191,21 +3424,21 @@ const CONFIG = { WORKER_URL: "" };
   }
 
   async function refreshDataFromDB() {
-    const [households, visits, audioQueue] = await Promise.all([
+    const [households, visits, pendingQueue] = await Promise.all([
       dbGetAll("households"),
       dbGetAll("visits"),
-      dbGetAll("audioQueue")
+      dbGetAll("pendingQueue")
     ]);
     const seedOrder = buildSeedData().households.map((h) => h.hhId);
     households.sort(
       (a, b) => seedOrder.indexOf(a.hhId) - seedOrder.indexOf(b.hhId)
     );
     visits.sort((a, b) => resolveVisitTimestamp(b) - resolveVisitTimestamp(a));
-    audioQueue.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    pendingQueue.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
     state.households = households;
     state.visits = visits;
-    state.audioQueue = audioQueue;
+    state.pendingQueue = pendingQueue;
   }
 
   // =========================================================================
@@ -3379,6 +3612,7 @@ const CONFIG = { WORKER_URL: "" };
       "recheck-next-visit-label",
       isEn ? "Check Next Visit" : "ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ"
     );
+    setText("discard-draft-label", isEn ? "Discard" : "ବାତିଲ୍");
     setText("save-anyway-label", isEn ? "Save anyway" : "ତଥାପି ସେଭ୍ କରନ୍ତୁ");
     setText(
       "save-anyway-confirm-prompt",
@@ -3388,6 +3622,48 @@ const CONFIG = { WORKER_URL: "" };
     );
     setText("save-anyway-yes-label", isEn ? "Yes, save" : "ହଁ, ସେଭ୍ କରନ୍ତୁ");
     setText("save-anyway-no-label", isEn ? "Cancel" : "ବାତିଲ୍");
+    setText(
+      "offline-anchor-title",
+      isEn ? "Saved Offline · Tag Household" : "ଅଫ୍ଲାଇନ୍ ସେଭ୍ ହେଲା · ଘର ବାଛନ୍ତୁ"
+    );
+    setText(
+      "offline-anchor-sub",
+      isEn
+        ? "Pick the household to view its local doorstep snapshot right now"
+        : "ଏହି ରେକର୍ଡିଂ କେଉଁ ଘର ପାଇଁ? ତୁରନ୍ତ ପୂର୍ବ ସୂଚନା ଦେଖନ୍ତୁ"
+    );
+    setText("offline-anchor-skip-label", isEn ? "Tag later" : "ପରେ ବାଛନ୍ତୁ");
+    const anchorSearch = el("offline-anchor-search");
+    if (anchorSearch) {
+      anchorSearch.placeholder = isEn
+        ? "Filter household or Sahi..."
+        : "ଘର ବା ସାହି ଖୋଜନ୍ତୁ...";
+    }
+    setText("offline-snapshot-title", isEn ? "Household Snapshot" : "ଏହି ଘରର ସୂଚନା");
+    setText("offline-anchor-done-label", isEn ? "Done" : "ଠିକ୍ ଅଛି · Done");
+    setText(
+      "pending-review-sub",
+      isEn
+        ? "Listen to your recording and verify before saving"
+        : "ସେଭ୍ କରିବା ପୂର୍ବରୁ ନିଜ ସ୍ୱର ଶୁଣି ଯାଞ୍ଚ କରନ୍ତୁ"
+    );
+    setText(
+      "next-member-label",
+      isEn ? "Another member in this house?" : "ଏହି ଘରର ଅନ୍ୟ ସଦସ୍ୟ?"
+    );
+    setText("anm-sheet-title", isEn ? "Notify ANM · Urgent Referral" : "ANMଙ୍କୁ ଜରୁରୀ ଖବର ପଠାନ୍ତୁ");
+    setText("anm-sheet-subtitle", isEn ? "NHM / E-PMSMA handover slip" : "NHM / E-PMSMA ଶୈଳୀ ରେଫରାଲ୍ ସନ୍ଦେଶ");
+    setText("anm-close-label", isEn ? "× Close" : "× ବନ୍ଦ");
+    setText(
+      "anm-dpdp-label",
+      isEn
+        ? "Zero phone or ID numbers included (DPDP-safe)"
+        : "କୌଣସି ଫୋନ୍ ବା ଆଧାର ନମ୍ବର ନାହିଁ (DPDP ସୁରକ୍ଷିତ)"
+    );
+    setText("anm-share-label", isEn ? "Share via WhatsApp / Apps" : "ସେୟାର୍ କରନ୍ତୁ");
+    setText("anm-sms-label", isEn ? "Send via Offline SMS" : "SMS ପଠାନ୍ତୁ");
+    setText("anm-copy-label", isEn ? "Copy Slip" : "କପି କରନ୍ତୁ");
+    syncDraftAudioUI();
 
     // History Subpanel headings
     const histMembersTitle = document.querySelector(".history-members-card .heading-odia");
@@ -3666,13 +3942,13 @@ const CONFIG = { WORKER_URL: "" };
       listEl.setAttribute("lang", langAttr);
       const bullets = isEn
         ? [
-            "<strong>Ephemeral audio &amp; paper-note photos:</strong> Voice clips and paper-note photos are deleted from this phone the moment you tap Save or Check Next Visit.",
+            "<strong>Online &amp; offline audio/photos:</strong> Online recordings and paper-note photos are permanently deleted immediately upon Save. Offline recordings and photos stay strictly on-device in IndexedDB only until review, and are permanently deleted immediately upon Save, Discard, or Next-Visit Recheck.",
             "<strong>Zero national ID or phone storage:</strong> Aadhaar numbers and 10–12 digit phone numbers are stripped automatically and never stored.",
             "<strong>Ward-scoped DPDP minimization:</strong> Only your assigned ward's households stay on this phone (~200–250 families in full field deployment; 12 seeded Ward 4 families here).",
             "<strong>Built for Odisha frontline teams:</strong> Designed for Odisha's 49,500+ ASHA workers and 74,000+ Anganwadi workers. In live relay mode, audio is sent to speech services solely for text extraction."
           ]
         : [
-            "<strong>ଅସ୍ଥାୟୀ ଅଡିଓ ଏବଂ ଖାତା ଫଟୋ:</strong> ଆପଣ ସେଭ୍ କିମ୍ବା ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ ଟ୍ୟାପ୍ କରିବା ମାତ୍ରେ ଭଏସ୍ କ୍ଲିପ୍ ଏବଂ ଖାତା ଫଟୋ ଏହି ଫୋନ୍ରୁ ସମ୍ପୂର୍ଣ୍ଣ ଡିଲିଟ୍ ହୋଇଯାଏ।",
+            "<strong>ଅନ୍ଲାଇନ୍ ଓ ଅଫ୍ଲାଇନ୍ ଅଡିଓ/ଫଟୋ:</strong> ଅନ୍ଲାଇନ୍ ରେକର୍ଡିଂ ଓ ଖାତା ଫଟୋ ସେଭ୍ କରିବା ମାତ୍ରେ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ ହୋଇଯାଏ। ଅଫ୍ଲାଇନ୍ ରେକର୍ଡିଂ/ଫଟୋ କେବଳ ଯାଞ୍ଚ ପର୍ଯ୍ୟନ୍ତ ଏହି ଫୋନ୍ର IndexedDB ରେ ସୁରକ୍ଷିତ ରହେ ଏବଂ ସେଭ୍, ବାତିଲ୍ କିମ୍ବା ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ କଲେ ତୁରନ୍ତ ଡିଲିଟ୍ ହୋଇଯାଏ।",
             "<strong>କୌଣସି ID କିମ୍ବା ଫୋନ୍ ନମ୍ବର ସେଭ୍ ହୁଏ ନାହିଁ:</strong> ଆଧାର ନମ୍ବର ଏବଂ ୧୦–୧୨ ଅଙ୍କ ବିଶିଷ୍ଟ ଫୋନ୍ ନମ୍ବର ଆପେ ଆପେ ହଟିଯାଏ ଏବଂ କେବେ ବି ସେଭ୍ ହୁଏ ନାହିଁ।",
             "<strong>କେବଳ ନିଜ ୱାର୍ଡର ତଥ୍ୟ (DPDP ସୁରକ୍ଷିତ):</strong> ଏହି ଫୋନ୍ରେ କେବଳ ଆପଣଙ୍କ ଦାୟିତ୍ୱରେ ଥିବା ୱାର୍ଡର ପରିବାର ତଥ୍ୟ ରହେ (କ୍ଷେତ୍ରରେ ~୨୦୦–୨୫୦ ପରିବାର; ଏଠାରେ ୱାର୍ଡ ୪ର ୧୨ଟି ପରିବାର)।",
             "<strong>ଓଡ଼ିଶାର ASHA ଓ ଅଙ୍ଗନୱାଡ଼ି କର୍ମୀଙ୍କ ପାଇଁ:</strong> ଓଡ଼ିଶାର ୪୯,୫୦୦+ ASHA ଏବଂ ୭୪,୦୦୦+ ଅଙ୍ଗନୱାଡ଼ି କର୍ମୀଙ୍କ ପାଇଁ ନିର୍ମିତ। ଲାଇଭ୍ ମୋଡ୍ରେ ଅଡିଓ କେବଳ ଲେଖା ପ୍ରସ୍ତୁତ କରିବା ପାଇଁ ବ୍ୟବହୃତ ହୁଏ।"
@@ -3694,6 +3970,7 @@ const CONFIG = { WORKER_URL: "" };
   // =========================================================================
 
   function switchRole(newRole) {
+    cleanupDraftAudio();
     state.role = newRole === "supervisor" ? "supervisor" : "asha";
     saveFlag(LS_KEYS.role, state.role);
     renderRoleViews();
@@ -3720,6 +3997,9 @@ const CONFIG = { WORKER_URL: "" };
   }
 
   function switchTab(tabName) {
+    if (state.activeTab !== tabName) {
+      cleanupDraftAudio();
+    }
     state.activeTab = tabName;
     const panels = {
       record: el("panel-record"),
@@ -3750,7 +4030,9 @@ const CONFIG = { WORKER_URL: "" };
     el("toggle-midway").checked = state.simMidway;
 
     // Header sync pill ONLY shows when offline clips are actually queued
-    const queuedItems = state.audioQueue.filter((q) => q.status === "queued");
+    const queuedItems = state.pendingQueue.filter(
+      (q) => q.status === "queued_offline"
+    );
     const syncPill = el("sync-pill");
     const syncText = el("sync-pill-text");
 
@@ -3758,8 +4040,8 @@ const CONFIG = { WORKER_URL: "" };
       syncPill.classList.remove("hidden");
       syncText.textContent =
         state.lang === "en"
-          ? `Offline · ${queuedItems.length} queued`
-          : `ଅଫଲାଇନ୍ · ${toOdiaDigits(queuedItems.length)} ବାକି`;
+          ? `${queuedItems.length} Offline`
+          : `${toOdiaDigits(queuedItems.length)} ଅଫ୍ଲାଇନ୍`;
     } else {
       syncPill.classList.add("hidden");
     }
@@ -3769,28 +4051,988 @@ const CONFIG = { WORKER_URL: "" };
   // TAB 1: RECORD SCREEN, PRIORITY VISITS & DUAL FALLBACK
   // =========================================================================
 
+  // =========================================================================
+  // MODULE B1: ACTIVE HOUSEHOLD CONTEXT PILL ("SAME HOUSE, NEXT MEMBER")
+  // =========================================================================
+
+  function setActiveHouseContext(hh, member) {
+    if (!hh || !member) return;
+    state.activeHouseContext = {
+      householdId: hh.hhId,
+      memberId: member.id,
+      hh,
+      member
+    };
+    state.selectedHhId = null;
+    switchTab("record");
+    const wheel = el("konark-wheel-wrap");
+    if (wheel && wheel.scrollIntoView) {
+      wheel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function clearActiveHouseContext() {
+    state.activeHouseContext = null;
+    renderActiveHouseContextPill();
+  }
+
+  function renderActiveHouseContextPill() {
+    const pill = el("active-context-pill");
+    const textEl = el("active-context-text");
+    if (!pill || !textEl) return;
+
+    const ctx = state.activeHouseContext;
+    if (!ctx) {
+      pill.classList.add("hidden");
+      return;
+    }
+
+    const isEn = state.lang === "en";
+    const hh =
+      state.households.find((h) => h.hhId === ctx.householdId) || ctx.hh;
+    const member =
+      (hh && (hh.members || []).find((m) => m.id === ctx.memberId)) ||
+      ctx.member;
+    if (!hh || !member) {
+      state.activeHouseContext = null;
+      pill.classList.add("hidden");
+      return;
+    }
+
+    const hhLabel = tName(
+      hh.namePair || (isEn ? hh.headName : hh.headOdia),
+      state.lang
+    );
+    const memberLabel = tName(
+      member.namePair || (isEn ? member.shortName || member.name : member.odia || member.name),
+      state.lang
+    );
+
+    textEl.setAttribute("lang", isEn ? "en" : "or");
+    textEl.textContent = isEn
+      ? `House: ${hhLabel} · Member: ${memberLabel}`
+      : `ଘର: ${hhLabel} · ସଦସ୍ୟ: ${memberLabel}`;
+    pill.classList.remove("hidden");
+  }
+
+  function getLocalizedRelationLabel(member, lang) {
+    const rel = String((member && member.relation) || "").toLowerCase();
+    const isEn = lang === "en";
+    if (rel.includes("twin")) return isEn ? "Twin" : "ଯମଜ";
+    if (rel.includes("wife") || rel.includes("mother") || rel.includes("pregnant")) {
+      return isEn ? "Mother" : "ମାଆ";
+    }
+    if (rel.includes("daughter")) return isEn ? "Daughter" : "ଝିଅ";
+    if (rel.includes("son")) return isEn ? "Son" : "ପୁଅ";
+    if (rel.includes("husband") || rel.includes("head") || rel.includes("father")) {
+      return isEn ? "Head" : "ମୁଖ୍ୟ";
+    }
+    return member && member.relation ? member.relation : isEn ? "Member" : "ସଦସ୍ୟ";
+  }
+
+  // =========================================================================
+  // MODULE B2: OFFLINE HOUSEHOLD ANCHOR & INSTANT DOORSTEP SNAPSHOT
+  // =========================================================================
+
+  function formatDaysAgoLabel(ts, lang) {
+    if (!ts) return "";
+    const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+    if (lang === "en") {
+      if (days === 0) return "today";
+      if (days === 1) return "1d ago";
+      return `${days}d ago`;
+    }
+    if (days === 0) return "ଆଜି";
+    if (days === 1) return "୧ ଦିନ ପୂର୍ବେ";
+    return `${toOdiaDigits(days)} ଦିନ ପୂର୍ବେ`;
+  }
+
+  function buildHouseholdSnapshot(hh, lang) {
+    const isEn = lang === "en";
+    const hhVisits = state.visits
+      .filter((v) => v.hhId === hh.hhId)
+      .sort((a, b) => resolveVisitTimestamp(b) - resolveVisitTimestamp(a));
+    const latestVisitTs = hhVisits[0] ? resolveVisitTimestamp(hhVisits[0]) : null;
+
+    const memberLines = (hh.members || []).map((m) => {
+      const mName = tName(
+        m.namePair || (isEn ? m.shortName || m.name : m.odia || m.name),
+        lang
+      );
+      // Find latest visit for this specific member if available
+      const mVisit = hhVisits.find((v) => {
+        const vn = String(v.memberName || "").toLowerCase();
+        const mn = String(m.name || "").toLowerCase();
+        const ms = String(m.shortName || "").toLowerCase();
+        return (vn && (vn.includes(ms) || mn.includes(vn))) || false;
+      });
+      const refTs = mVisit ? resolveVisitTimestamp(mVisit) : latestVisitTs;
+      const agoStr = refTs ? formatDaysAgoLabel(refTs, lang) : "";
+
+      const metrics = [];
+      if (typeof m.weightKg === "number") {
+        metrics.push(
+          isEn
+            ? `Last wt: ${m.weightKg} kg`
+            : `ଶେଷ ଓଜନ: ${formatCardNumber(m.weightKg, !Number.isInteger(m.weightKg), "or")} kg`
+        );
+      }
+      if (typeof m.muacCm === "number") {
+        metrics.push(
+          isEn
+            ? `MUAC: ${m.muacCm} cm`
+            : `MUAC: ${formatCardNumber(m.muacCm, !Number.isInteger(m.muacCm), "or")} cm`
+        );
+      }
+      if (typeof m.hbGdl === "number") {
+        metrics.push(
+          isEn
+            ? `Hb: ${m.hbGdl} g/dL`
+            : `Hb: ${formatCardNumber(m.hbGdl, true, "or")} g/dL`
+        );
+      }
+      if (m.bpReading) {
+        metrics.push(`BP: ${m.bpReading}`);
+      }
+      if (m.pregnantMonths) {
+        metrics.push(
+          isEn
+            ? `${m.pregnantMonths}m pregnant`
+            : `${toOdiaDigits(m.pregnantMonths)} ମାସ ଗର୍ଭବତୀ`
+        );
+      }
+      if (metrics.length === 0) {
+        metrics.push(
+          isEn
+            ? m.ageLabel || m.relation || "Registered member"
+            : `${getLocalizedRelationLabel(m, "or")} · ${m.ageLabel || ""}`.replace(/\s*·\s*$/, "")
+        );
+      }
+
+      const suffix = agoStr ? ` (${agoStr})` : "";
+      return `${mName} · ${metrics.slice(0, 2).join(", ")}${suffix}`;
+    });
+
+    // Compute Due Now / Overdue Care chips locally from IndexedDB state
+    const dueChips = [];
+    if (hh.recheckPinnedAt) {
+      dueChips.push({
+        tone: "amber",
+        text: isEn
+          ? `Needs Re-measure (${hh.recheckMetric || "Check"})`
+          : `ପୁଣି ମାପିବାକୁ ଅଛି (${hh.recheckMetric || "ଯାଞ୍ଚ"})`
+      });
+    }
+    for (const m of hh.members || []) {
+      if (typeof m.hbGdl === "number" && m.hbGdl < 7) {
+        dueChips.push({
+          tone: "amber",
+          text: isEn
+            ? `Urgent ANM referral · Hb ${m.hbGdl} g/dL`
+            : `ଜରୁରୀ ANM ରେଫର୍ · Hb ${formatCardNumber(m.hbGdl, true, "or")} g/dL`
+        });
+      }
+      if (m.underweightWatch) {
+        dueChips.push({
+          tone: "amber",
+          text: isEn
+            ? `${m.shortName || m.name}: Weight drop watch`
+            : `${m.odia || m.shortName || m.name}: ଓଜନ କମିବା ଉପରେ ନଜର`
+        });
+      }
+      if (m.ancStatus && /due|ifa|tt|check/i.test(m.ancStatus)) {
+        dueChips.push({
+          tone: "teal",
+          text: isEn ? m.ancStatus : `${m.odia || m.shortName || m.name}: ${m.ancStatus}`
+        });
+      }
+      if (m.immunisation && /due|mr|dpt|penta|polio|vitamin/i.test(m.immunisation)) {
+        dueChips.push({
+          tone: "teal",
+          text: isEn
+            ? `${m.shortName || m.name}: ${m.immunisation}`
+            : `${m.odia || m.shortName || m.name}: ${m.immunisation}`
+        });
+      }
+    }
+    if (dueChips.length === 0) {
+      const reminder = isEn ? hh.careReminderEn : hh.careReminderOdia;
+      if (reminder) {
+        dueChips.push({ tone: "teal", text: reminder });
+      }
+    }
+
+    return {
+      memberLines,
+      dueChips: dueChips.slice(0, 3)
+    };
+  }
+
+  function renderOfflineAnchorCard() {
+    const card = el("offline-anchor-card");
+    if (!card) return;
+
+    const item = state.activeOfflineAnchorId
+      ? state.pendingQueue.find(
+          (q) => q.id === state.activeOfflineAnchorId && q.status === "queued_offline"
+        )
+      : null;
+
+    if (!item) {
+      state.activeOfflineAnchorId = null;
+      card.classList.add("hidden");
+      return;
+    }
+
+    card.classList.remove("hidden");
+    const isEn = state.lang === "en";
+    const q = fromOdiaDigits(state.offlineAnchorSearch || "").trim().toLowerCase();
+
+    const searchInput = el("offline-anchor-search");
+    if (searchInput && searchInput.value !== (state.offlineAnchorSearch || "")) {
+      searchInput.value = state.offlineAnchorSearch || "";
+    }
+
+    const filtered = state.households.filter((hh) => {
+      if (!q) return true;
+      const hay = [
+        hh.hhId,
+        hh.headName,
+        hh.headOdia,
+        hh.sahi,
+        hh.sahiOdia,
+        ...(hh.members || []).map((m) => `${m.name} ${m.odia || ""}`)
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+
+    const pillsEl = el("offline-anchor-pills");
+    if (pillsEl) {
+      pillsEl.innerHTML = filtered
+        .map((hh) => {
+          const isSelected = item.anchoredHouseholdId === hh.hhId;
+          const headLbl = tName(
+            hh.namePair || (isEn ? hh.headName : hh.headOdia),
+            state.lang
+          );
+          const sahiLbl = tName(
+            hh.sahiPair || (isEn ? hh.sahi : hh.sahiOdia),
+            state.lang
+          );
+          return `
+            <button
+              type="button"
+              class="anchor-hh-pill${isSelected ? " active" : ""}"
+              data-anchor-hh="${escapeHtml(hh.hhId)}"
+              aria-pressed="${String(isSelected)}"
+            >
+              <span lang="${isEn ? "en" : "or"}">${escapeHtml(headLbl)} · ${escapeHtml(sahiLbl)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      pillsEl.querySelectorAll("[data-anchor-hh]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectOfflineAnchorHousehold(btn.getAttribute("data-anchor-hh"));
+        });
+      });
+    }
+
+    // Instant Local Doorstep Snapshot if household is anchored
+    const snapBox = el("offline-snapshot-box");
+    const anchoredHh = item.anchoredHouseholdId
+      ? state.households.find((h) => h.hhId === item.anchoredHouseholdId)
+      : null;
+
+    if (snapBox && anchoredHh) {
+      const snap = buildHouseholdSnapshot(anchoredHh, state.lang);
+      el("offline-snapshot-hh").textContent = anchoredHh.hhId;
+      el("offline-snapshot-members").innerHTML = snap.memberLines
+        .map(
+          (line) =>
+            `<div class="snapshot-member-row" lang="${isEn ? "en" : "or"}">${escapeHtml(line)}</div>`
+        )
+        .join("");
+
+      const dueEl = el("offline-snapshot-due");
+      if (snap.dueChips.length > 0) {
+        dueEl.classList.remove("hidden");
+        dueEl.innerHTML = snap.dueChips
+          .map(
+            (chip) =>
+              `<span class="snapshot-due-chip ${chip.tone === "amber" ? "due-amber" : "due-teal"}" lang="${isEn ? "en" : "or"}">${escapeHtml(chip.text)}</span>`
+          )
+          .join("");
+      } else {
+        dueEl.classList.add("hidden");
+        dueEl.innerHTML = "";
+      }
+      snapBox.classList.remove("hidden");
+    } else if (snapBox) {
+      snapBox.classList.add("hidden");
+    }
+  }
+
+  async function selectOfflineAnchorHousehold(hhId) {
+    if (!state.activeOfflineAnchorId) return;
+    const item = state.pendingQueue.find(
+      (q) => q.id === state.activeOfflineAnchorId
+    );
+    if (!item) return;
+
+    item.anchoredHouseholdId = hhId;
+    await dbPut("pendingQueue", item);
+    await refreshDataFromDB();
+    renderHeaderAndDrawer();
+    renderOfflineAnchorCard();
+  }
+
+  // =========================================================================
+  // MODULE A1: PENDING REVIEW QUEUE & OWN-VOICE REPLAY
+  // =========================================================================
+
+  function buildExtractedDraftForQueueItem(item) {
+    if (!item) return null;
+    if (item.captureType === "photo") {
+      const hh =
+        state.households.find((h) => h.hhId === item.anchoredHouseholdId) || null;
+      return {
+        captureType: "photo",
+        hhId: hh ? hh.hhId : null,
+        rawTranscript: item.rawTranscript || "",
+        preparedAt: Date.now()
+      };
+    }
+
+    const rawText = String(item.rawTranscript || "").trim();
+    let matchedHh = item.anchoredHouseholdId
+      ? state.households.find((h) => h.hhId === item.anchoredHouseholdId) || null
+      : null;
+
+    if (!matchedHh && rawText) {
+      const locHint = getSimulatedLocationHint(state.simMidway);
+      const candidates = selectCandidateHouseholds(state.households, {
+        text: rawText,
+        locationHint: locHint
+      });
+      const match = matchHousehold(rawText, candidates, locHint);
+      if (match.status === "matched" && match.household) {
+        matchedHh = match.household;
+      }
+    }
+
+    const parsed = matchedHh
+      ? parseVisitForHousehold(
+          rawText,
+          matchedHh,
+          state.visits,
+          item.anchoredMemberId || null
+        )
+      : null;
+
+    return {
+      captureType: "audio",
+      hhId: matchedHh ? matchedHh.hhId : null,
+      anchoredMemberId: item.anchoredMemberId || null,
+      rawTranscript: rawText,
+      summaryPreview:
+        parsed && parsed.changes && parsed.changes.length > 0
+          ? parsed.odiaCaption
+          : rawText.slice(0, 60),
+      preparedAt: Date.now()
+    };
+  }
+
+  async function processQueuedOfflineToPendingReview() {
+    const queued = state.pendingQueue.filter(
+      (q) => q.status === "queued_offline"
+    );
+    if (queued.length === 0) return 0;
+
+    for (const item of queued) {
+      item.extractedDraft = buildExtractedDraftForQueueItem(item);
+      item.status = "pending_review";
+      await dbPut("pendingQueue", item);
+    }
+
+    state.activeOfflineAnchorId = null;
+    state.offlineAnchorSearch = "";
+    await refreshDataFromDB();
+    renderHeaderAndDrawer();
+    if (state.role === "asha" && state.activeTab === "record") {
+      renderRecordTab();
+    }
+    return queued.length;
+  }
+
+  function formatQueueCaptureTime(ts, lang) {
+    if (!ts) return "";
+    try {
+      const d = new Date(ts);
+      const str = d.toLocaleTimeString(lang === "en" ? "en-IN" : "en-IN", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+      return lang === "en" ? str : toOdiaDigits(str);
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function renderPendingReviewTray() {
+    const tray = el("pending-review-tray");
+    const heading = el("pending-review-heading");
+    const listEl = el("pending-review-list");
+    if (!tray || !heading || !listEl) return;
+
+    const activeIds = new Set(
+      state.activeDraft
+        ? [state.activeDraft.queueId, state.activeDraft.photoQueueId].filter(Boolean)
+        : []
+    );
+    const readyItems = state.pendingQueue
+      .filter((q) => q.status === "pending_review" && !activeIds.has(q.id))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    if (readyItems.length === 0) {
+      tray.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    const isEn = state.lang === "en";
+    heading.setAttribute("lang", isEn ? "en" : "or");
+    heading.textContent = isEn
+      ? `Pending Review (${readyItems.length})`
+      : `ଯାଞ୍ଚ ବାକି ଅଛି (${toOdiaDigits(readyItems.length)})`;
+
+    listEl.innerHTML = readyItems
+      .map((item) => {
+        const hhId =
+          item.anchoredHouseholdId ||
+          (item.extractedDraft && item.extractedDraft.hhId) ||
+          null;
+        const hh = hhId
+          ? state.households.find((h) => h.hhId === hhId)
+          : null;
+        const title = hh
+          ? `${tName(hh.namePair || (isEn ? hh.headName : hh.headOdia), state.lang)} · ${tName(hh.sahiPair || (isEn ? hh.sahi : hh.sahiOdia), state.lang)}`
+          : isEn
+          ? "Untagged · Offline capture"
+          : "ଅଜଣା ଘର · ଅଫ୍ଲାଇନ୍ କ୍ଲିପ୍";
+        const typeLabel =
+          item.captureType === "photo"
+            ? isEn
+              ? "Paper note photo"
+              : "ଖାତା ଫଟୋ"
+            : isEn
+            ? `Voice clip (${item.durationSec || 1}s)`
+            : `ସ୍ୱର କ୍ଲିପ୍ (${toOdiaDigits(item.durationSec || 1)} ସେ.)`;
+        const timeStr = formatQueueCaptureTime(item.createdAt, state.lang);
+        const meta = timeStr ? `${timeStr} · ${typeLabel}` : typeLabel;
+        const btnText = isEn ? "Review" : "ଯାଞ୍ଚ କରନ୍ତୁ";
+        return `
+          <div class="pending-review-row">
+            <div class="pending-review-info">
+              <span class="pending-review-title" lang="${isEn ? "en" : "or"}">${escapeHtml(title)}</span>
+              <span class="pending-review-meta" lang="${isEn ? "en" : "or"}">${escapeHtml(meta)}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-primary btn-compact"
+              data-review-pq="${escapeHtml(item.id)}"
+            >
+              <span lang="${isEn ? "en" : "or"}">${escapeHtml(btnText)}</span>
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-review-pq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPendingReviewItem(btn.getAttribute("data-review-pq"));
+      });
+    });
+
+    tray.classList.remove("hidden");
+  }
+
+  async function openPendingReviewItem(queueId) {
+    const item = state.pendingQueue.find((q) => q.id === queueId);
+    if (!item) return;
+
+    cleanupDraftAudio();
+
+    if (item.captureType === "photo") {
+      const hh =
+        state.households.find((h) => h.hhId === item.anchoredHouseholdId) ||
+        state.households[0];
+      if (!hh) return;
+      let photoUrl = null;
+      if (item.photoBlob) {
+        try {
+          photoUrl = URL.createObjectURL(item.photoBlob);
+          activeDraftAudio.photoUrl = photoUrl;
+        } catch (_e) {
+          photoUrl = null;
+        }
+      }
+      openDraftForHousehold(
+        hh,
+        item.rawTranscript || "",
+        null,
+        `${hh.headOdia} · ${hh.sahiOdia} (ଖାତା ଫଟୋ · ${hh.hhId})`,
+        { queueId: item.id, dataUrl: photoUrl },
+        item.anchoredMemberId || null
+      );
+      return;
+    }
+
+    const transcript =
+      (item.extractedDraft && item.extractedDraft.rawTranscript) ||
+      item.rawTranscript ||
+      "";
+    const resolvedHhId =
+      item.anchoredHouseholdId ||
+      (item.extractedDraft && item.extractedDraft.hhId) ||
+      null;
+
+    if (resolvedHhId) {
+      const anchoredHh = state.households.find((h) => h.hhId === resolvedHhId);
+      if (anchoredHh) {
+        openDraftForHousehold(
+          anchoredHh,
+          transcript,
+          item.id,
+          `${anchoredHh.headOdia} · ${anchoredHh.sahiOdia} (${anchoredHh.hhId})`,
+          null,
+          item.anchoredMemberId || null
+        );
+        return;
+      }
+    }
+
+    if (transcript) {
+      await processTranscriptToReview(
+        transcript,
+        item.id,
+        getSimulatedLocationHint(state.simMidway),
+        item.anchoredHouseholdId
+          ? {
+              householdId: item.anchoredHouseholdId,
+              memberId: item.anchoredMemberId || null
+            }
+          : null
+      );
+      return;
+    }
+
+    // Fallback: let worker pick household via disambiguation
+    state.pendingDisambig = {
+      rawTranscript: "",
+      queueId: item.id,
+      candidates: state.households.slice(0, 4),
+      promptOdia: "ଏହି ଭେଟ କେଉଁ ଘର ପାଇଁ?",
+      promptEn: "Which household is this visit for?",
+      locationNote: ""
+    };
+    renderRecordTab();
+  }
+
+  function toggleDraftAudioPlayback() {
+    const draft = state.activeDraft;
+    if (!draft || !draft.queueId) return;
+    const item = state.pendingQueue.find(
+      (q) => q.id === draft.queueId && q.captureType === "audio"
+    );
+    if (!item) return;
+
+    // If currently playing this draft, pause cleanly
+    if (activeDraftAudio.isPlaying && activeDraftAudio.queueId === item.id) {
+      if (activeDraftAudio.audioEl) {
+        try {
+          activeDraftAudio.audioEl.pause();
+        } catch (_e) {}
+      }
+      if (activeDraftAudio.simTimerId) {
+        clearInterval(activeDraftAudio.simTimerId);
+        activeDraftAudio.simTimerId = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_e) {}
+      }
+      activeDraftAudio.isPlaying = false;
+      syncDraftAudioUI();
+      return;
+    }
+
+    // Resume or start real HTMLAudioElement playback
+    const canPlayRealBlob =
+      !item.isSimulatedAudio &&
+      item.audioBlob &&
+      item.audioBlob.size > 0;
+
+    if (canPlayRealBlob) {
+      if (activeDraftAudio.queueId !== item.id || !activeDraftAudio.audioEl) {
+        if (activeDraftAudio.audioEl) {
+          try {
+            activeDraftAudio.audioEl.pause();
+          } catch (_e) {}
+        }
+        if (activeDraftAudio.url) {
+          try {
+            URL.revokeObjectURL(activeDraftAudio.url);
+          } catch (_e) {}
+        }
+        const objUrl = URL.createObjectURL(item.audioBlob);
+        const audio = new Audio(objUrl);
+        activeDraftAudio.url = objUrl;
+        activeDraftAudio.audioEl = audio;
+        activeDraftAudio.queueId = item.id;
+        activeDraftAudio.durationSec = item.durationSec || 1;
+        activeDraftAudio.elapsedSec = 0;
+
+        audio.addEventListener("loadedmetadata", () => {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            activeDraftAudio.durationSec = audio.duration;
+            syncDraftAudioUI();
+          }
+        });
+        audio.addEventListener("timeupdate", () => {
+          activeDraftAudio.elapsedSec = audio.currentTime || 0;
+          syncDraftAudioUI();
+        });
+        audio.addEventListener("ended", () => {
+          activeDraftAudio.isPlaying = false;
+          activeDraftAudio.elapsedSec = 0;
+          syncDraftAudioUI();
+        });
+      }
+
+      activeDraftAudio.isPlaying = true;
+      syncDraftAudioUI();
+      activeDraftAudio.audioEl.play().catch(() => {
+        activeDraftAudio.isPlaying = false;
+        syncDraftAudioUI();
+      });
+      return;
+    }
+
+    // Simulated Demo audio clip: animate progress bar & replay spoken transcript via speakText()
+    const totalSec = Math.max(2, Number(item.durationSec) || 6);
+    if (activeDraftAudio.queueId !== item.id) {
+      activeDraftAudio.queueId = item.id;
+      activeDraftAudio.elapsedSec = 0;
+      activeDraftAudio.durationSec = totalSec;
+    } else if (activeDraftAudio.elapsedSec >= totalSec) {
+      activeDraftAudio.elapsedSec = 0;
+    }
+    activeDraftAudio.isPlaying = true;
+    syncDraftAudioUI();
+
+    if (item.rawTranscript) {
+      speakText(item.rawTranscript, "or-IN");
+    }
+
+    if (activeDraftAudio.simTimerId) {
+      clearInterval(activeDraftAudio.simTimerId);
+    }
+    activeDraftAudio.simTimerId = setInterval(() => {
+      if (!activeDraftAudio.isPlaying) {
+        clearInterval(activeDraftAudio.simTimerId);
+        activeDraftAudio.simTimerId = null;
+        return;
+      }
+      activeDraftAudio.elapsedSec = Math.min(
+        activeDraftAudio.durationSec,
+        activeDraftAudio.elapsedSec + 0.2
+      );
+      if (activeDraftAudio.elapsedSec >= activeDraftAudio.durationSec) {
+        clearInterval(activeDraftAudio.simTimerId);
+        activeDraftAudio.simTimerId = null;
+        activeDraftAudio.isPlaying = false;
+        activeDraftAudio.elapsedSec = 0;
+      }
+      syncDraftAudioUI();
+    }, 200);
+  }
+
+  async function discardActiveDraft() {
+    const draft = state.activeDraft;
+    if (!draft) return;
+
+    cleanupDraftAudio();
+    for (const qid of [draft.queueId, draft.photoQueueId]) {
+      if (qid) {
+        await dbDelete("pendingQueue", qid);
+      }
+    }
+
+    state.activeDraft = null;
+    state.selectedHhId = null;
+    await refreshDataFromDB();
+    renderHeaderAndDrawer();
+    switchTab("record");
+
+    showAppToast(
+      state.lang === "en"
+        ? "Draft discarded · audio deleted"
+        : "ଡ୍ରାଫ୍ଟ ବାତିଲ୍ ହେଲା · ଅଡିଓ ଡିଲିଟ୍ ହେଲା"
+    );
+  }
+
+  // =========================================================================
+  // MODULE A2: 1-TAP ZERO-PII ANM REFERRAL HANDOFF
+  // =========================================================================
+
+  function buildAnmReferralSlip(visit, household, lang) {
+    const useLang = lang === "en" ? "en" : "or";
+    const hh = household || {};
+    const dateStr = formatIsoDate(visit);
+    const sahiStr = tName(
+      hh.sahiPair || (useLang === "en" ? hh.sahi : hh.sahiOdia) || "Upar Sahi",
+      useLang
+    );
+
+    // Resolve first name + age/status ONLY (zero full history, zero Aadhaar/phone)
+    const memberObj = (hh.members || []).find(
+      (m) =>
+        m.name === visit.memberName ||
+        m.shortName === visit.memberName ||
+        (visit.memberName &&
+          m.name &&
+          m.name.toLowerCase().includes(String(visit.memberName).toLowerCase()))
+    );
+    const firstName = memberObj
+      ? useLang === "en"
+        ? memberObj.shortName || String(memberObj.name).split(" ")[0]
+        : memberObj.odia || memberObj.shortName || memberObj.name
+      : String(visit.memberName || hh.headName || hh.hhId || "Patient").split(" ")[0];
+
+    let ageStatus = "";
+    if (memberObj && memberObj.pregnantMonths) {
+      ageStatus =
+        useLang === "en"
+          ? `${memberObj.pregnantMonths}m pregnant`
+          : `${toOdiaDigits(memberObj.pregnantMonths)} ମାସ ଗର୍ଭବତୀ`;
+    } else if (memberObj && memberObj.ageLabel) {
+      ageStatus =
+        useLang === "en"
+          ? memberObj.ageLabel
+          : toOdiaDigits(memberObj.ageLabel);
+    }
+
+    // Single critical metric alert string
+    let alertText = "";
+    if (typeof visit.hbGdl === "number" && visit.hbGdl < 7) {
+      alertText =
+        useLang === "en"
+          ? `Severe anemia — Hb ${visit.hbGdl} g/dL`
+          : `ଗୁରୁତର ରକ୍ତହୀନତା — Hb ${formatCardNumber(visit.hbGdl, true, "or")} g/dL`;
+    } else if (typeof visit.muacCm === "number" && visit.muacCm < 11.5) {
+      alertText =
+        useLang === "en"
+          ? `Severe wasting (SAM) — MUAC ${visit.muacCm} cm`
+          : `ଅତି କମ୍ ବାହୁର ମାପ (SAM) — MUAC ${formatCardNumber(visit.muacCm, true, "or")} cm`;
+    } else if (visit.bpReading) {
+      alertText =
+        useLang === "en"
+          ? `High blood pressure — BP ${visit.bpReading} mmHg`
+          : `ଉଚ୍ଚ ରକ୍ତଚାପ — BP ${toOdiaDigits(visit.bpReading)} mmHg`;
+    } else if (typeof visit.weightKg === "number" && visit.flagLabel) {
+      alertText =
+        useLang === "en"
+          ? `${visit.flagLabel} — Weight ${visit.weightKg} kg`
+          : `${visit.odiaAlertTitle || visit.flagLabel} (${formatCardNumber(visit.weightKg, true, "or")} kg)`;
+    } else {
+      alertText =
+        useLang === "en"
+          ? visit.enAlertTitle || visit.flagLabel || "Urgent Red clinical flag"
+          : visit.odiaAlertTitle || visit.flagLabel || "ଜରୁରୀ ଲାଲ୍ ସତର୍କତା";
+    }
+
+    const hhIdStr = visit.hhId || hh.hhId || "Ward-4";
+    const personPart = ageStatus ? `${firstName} (${ageStatus})` : firstName;
+
+    const slipLines =
+      useLang === "en"
+        ? [
+            "KathaBarta Referral Alert",
+            `Date: ${dateStr} · Ward 4, ${sahiStr}`,
+            `HH-ID: ${hhIdStr} · ${personPart}`,
+            `Alert: ${alertText}`,
+            "Action: Urgent ANM / PHC referral needed",
+            "From: Sunita Mohanty (ASHA)"
+          ]
+        : [
+            "କଥାବାର୍ତ୍ତା ରେଫରାଲ୍ ସୂଚନା",
+            `ତାରିଖ: ${toOdiaDigits(dateStr)} · ୱାର୍ଡ ୪, ${sahiStr}`,
+            `ଘର ID: ${hhIdStr} · ${personPart}`,
+            `ସତର୍କତା: ${alertText}`,
+            "ପଦକ୍ଷେପ: ତୁରନ୍ତ ANM / PHC ରେଫର୍ କରନ୍ତୁ",
+            "ପ୍ରେରକ: ସୁନୀତା ମହାନ୍ତି (ASHA)"
+          ];
+
+    // Mandatory DPDP PII strip line-by-line (preserves newlines & Odia digits while redacting any 10-12 digit phone/Aadhaar)
+    return slipLines
+      .map((line) => {
+        const res = scrubSensitiveIds(line);
+        return res.sensitiveIdRemoved ? res.text : line;
+      })
+      .join("\n");
+  }
+
+  function getRedVisitForHousehold(hhId) {
+    return (
+      state.visits
+        .filter((v) => v.hhId === hhId && v.flagSeverity === "red")
+        .sort((a, b) => resolveVisitTimestamp(b) - resolveVisitTimestamp(a))[0] ||
+      null
+    );
+  }
+
+  function openAnmHandoverSheet(visitId) {
+    const visit = state.visits.find((v) => v.id === visitId);
+    if (!visit) return;
+    const hh = state.households.find((h) => h.hhId === visit.hhId) || {};
+    const slipText = buildAnmReferralSlip(visit, hh, state.lang);
+
+    state.activeAnmTarget = {
+      visitId: visit.id,
+      hhId: visit.hhId,
+      slipText
+    };
+
+    const previewEl = el("anm-slip-preview");
+    if (previewEl) {
+      previewEl.textContent = slipText;
+      previewEl.setAttribute("lang", state.lang === "en" ? "en" : "or");
+    }
+
+    // Channel 1: Native OS Share Sheet (shown ONLY when navigator.share is available)
+    const shareBtn = el("anm-share-btn");
+    if (shareBtn) {
+      shareBtn.classList.toggle("hidden", typeof navigator.share !== "function");
+    }
+
+    // Channel 2: RFC 5724 iOS (&) vs Android (?) SMS deep link
+    const smsLink = el("anm-sms-link");
+    if (smsLink) {
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const smsHref = `sms:${isIOS ? "&" : "?"}body=${encodeURIComponent(slipText)}`;
+      smsLink.setAttribute("href", smsHref);
+    }
+
+    // Reset Channel 3 Copy button label
+    const copyLbl = el("anm-copy-label");
+    if (copyLbl) {
+      copyLbl.textContent = state.lang === "en" ? "Copy Slip" : "କପି କରନ୍ତୁ";
+    }
+
+    const sheet = el("anm-sheet");
+    if (!sheet) return;
+    if (state.anmCloseTimerId) {
+      clearTimeout(state.anmCloseTimerId);
+      state.anmCloseTimerId = null;
+    }
+    sheet.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        sheet.classList.add("is-open");
+      });
+    });
+  }
+
+  function closeAnmHandoverSheet() {
+    const sheet = el("anm-sheet");
+    if (!sheet || sheet.classList.contains("hidden")) return;
+    sheet.classList.remove("is-open");
+    if (state.anmCloseTimerId) clearTimeout(state.anmCloseTimerId);
+    state.anmCloseTimerId = setTimeout(() => {
+      sheet.classList.add("hidden");
+      state.anmCloseTimerId = null;
+      state.activeAnmTarget = null;
+    }, 260);
+  }
+
+  async function markVisitAnmNotified(visitId) {
+    const visit = state.visits.find((v) => v.id === visitId);
+    if (!visit) return;
+    visit.anmNotifiedAt = Date.now();
+    await dbPut("visits", visit);
+    await refreshDataFromDB();
+
+    if (state.role === "supervisor") {
+      renderSupervisorDashboard();
+    } else if (state.activeTab === "record") {
+      renderPriorityVisits();
+    } else if (state.activeTab === "ward" && state.selectedHhId) {
+      renderHouseholdCard();
+    } else if (state.activeTab === "export") {
+      renderGuidedPortalHelper();
+    }
+  }
+
+  function renderAnmActionControlHtml(visit, lang) {
+    const isEn = lang === "en";
+    if (!visit) return "";
+    if (visit.anmNotifiedAt) {
+      return `
+        <span class="anm-notified-pill" lang="${isEn ? "en" : "or"}">
+          ${iconSvg("tick")}
+          <span>${isEn ? "ANM Notified ✓" : "ANMଙ୍କୁ ଖବର ଦିଆଗଲା ✓"}</span>
+        </span>
+      `;
+    }
+    return `
+      <button
+        type="button"
+        class="btn-anm-outline"
+        data-notify-anm="${escapeHtml(visit.id)}"
+      >
+        ${iconSvg("flag")}
+        <span lang="${isEn ? "en" : "or"}">${isEn ? "Notify ANM" : "ANMଙ୍କୁ ଖବର ଦିଅନ୍ତୁ"}</span>
+      </button>
+    `;
+  }
+
   function renderRecordTab() {
     const isEn = state.lang === "en";
 
-    // Queue status banner
-    const queuedItems = state.audioQueue.filter((q) => q.status === "queued");
-    const readyItems = state.audioQueue.filter((q) => q.status === "ready");
+    // Module B1: Active Pre-Anchored House Context Pill
+    renderActiveHouseContextPill();
+
+    // Module B2: Offline Household Anchor & Doorstep Snapshot Card
+    renderOfflineAnchorCard();
+
+    // Module A1: Pending Review Queue Tray
+    renderPendingReviewTray();
+
+    // Queue status banner (only shown when offline with queued clips and anchor card is closed)
+    const queuedItems = state.pendingQueue.filter(
+      (q) => q.status === "queued_offline"
+    );
     const banner = el("queue-banner");
     const bannerText = el("queue-banner-text");
     const reviewBtn = el("queue-review-btn");
 
-    if ((state.simOffline || !navigator.onLine) && queuedItems.length > 0) {
+    if (
+      (state.simOffline || !navigator.onLine) &&
+      queuedItems.length > 0 &&
+      !state.activeOfflineAnchorId
+    ) {
       banner.classList.remove("hidden");
       bannerText.textContent = isEn
         ? `Saved offline · Will review when network returns (${queuedItems.length} queued)`
         : `ଅଫଲାଇନ୍ରେ ସେଭ୍ ହେଲା · ନେଟୱାର୍କ ଆସିଲେ ଯାଞ୍ଚ ହେବ (${toOdiaDigits(queuedItems.length)} ବାକି)`;
       reviewBtn.classList.add("hidden");
-    } else if (!state.simOffline && readyItems.length > 0) {
-      banner.classList.remove("hidden");
-      bannerText.textContent = isEn
-        ? `${readyItems.length} visit(s) ready to review`
-        : `${toOdiaDigits(readyItems.length)}ଟି ଭେଟ ଯାଞ୍ଚ ପାଇଁ ପ୍ରସ୍ତୁତ`;
-      reviewBtn.classList.remove("hidden");
     } else {
       banner.classList.add("hidden");
     }
@@ -3869,6 +5111,7 @@ const CONFIG = { WORKER_URL: "" };
     listEl.innerHTML = priorities
       .map((hh) => {
         const isRecheck = Boolean(hh.recheckPinnedAt);
+        const redVisit = getRedVisitForHousehold(hh.hhId);
         const title = isRecheck
           ? `${tName(hh.namePair || (isEn ? hh.headName : hh.headOdia), state.lang)} · ${tName(hh.sahiPair || (isEn ? hh.sahi : hh.sahiOdia), state.lang)}`
           : tName(hh.priorityPair || (isEn ? hh.headName : hh.priorityOdia || hh.headOdia), state.lang);
@@ -3886,15 +5129,21 @@ const CONFIG = { WORKER_URL: "" };
                ${hh.recheckMetric ? `<span class="priority-metric-chip">${escapeHtml(hh.recheckMetric)}</span>` : ""}
              </div>`
           : "";
+        const anmBarHtml = redVisit
+          ? `<div class="priority-anm-bar">${renderAnmActionControlHtml(redVisit, state.lang)}</div>`
+          : "";
         return `
-          <button type="button" class="priority-row-btn${isRecheck ? " is-recheck-pinned" : ""}" data-priority-hh="${escapeHtml(hh.hhId)}">
-            <div class="priority-row-main">
-              ${badgeHtml}
-              <span class="priority-row-title" lang="${isEn ? "en" : "or"}">${escapeHtml(title)}</span>
-              <span class="priority-row-desc" lang="${isEn ? "en" : "or"}">${escapeHtml(desc)}</span>
-            </div>
-            ${iconSvg("arrow")}
-          </button>
+          <div class="priority-item-wrap">
+            <button type="button" class="priority-row-btn${isRecheck ? " is-recheck-pinned" : ""}" data-priority-hh="${escapeHtml(hh.hhId)}">
+              <div class="priority-row-main">
+                ${badgeHtml}
+                <span class="priority-row-title" lang="${isEn ? "en" : "or"}">${escapeHtml(title)}</span>
+                <span class="priority-row-desc" lang="${isEn ? "en" : "or"}">${escapeHtml(desc)}</span>
+              </div>
+              ${iconSvg("arrow")}
+            </button>
+            ${anmBarHtml}
+          </div>
         `;
       })
       .join("");
@@ -3902,6 +5151,13 @@ const CONFIG = { WORKER_URL: "" };
     listEl.querySelectorAll(".priority-row-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         openHouseholdCard(btn.getAttribute("data-priority-hh"), "history");
+      });
+    });
+
+    listEl.querySelectorAll("[data-notify-anm]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openAnmHandoverSheet(btn.getAttribute("data-notify-anm"));
       });
     });
   }
@@ -4243,44 +5499,56 @@ const CONFIG = { WORKER_URL: "" };
       state.activeMediaStream = null;
     }
 
+    const capturedDurationSec = Math.max(
+      1,
+      MAX_RECORD_SECONDS - state.recordSecondsLeft
+    );
     playCue("stop");
     await releaseWakeLock();
     setRecordingUI(false);
 
-    const finalBlob =
-      recordedBlob && recordedBlob.size > 0
-        ? recordedBlob
-        : createDemoAudioBlob(state.liveRecognizedText || "");
+    const hasRealAudio = Boolean(recordedBlob && recordedBlob.size > 0);
+    const finalBlob = hasRealAudio
+      ? recordedBlob
+      : createDemoAudioBlob(state.liveRecognizedText || "");
     const detectedMime =
-      finalBlob.type || state.activeAudioMimeType || "audio/webm";
+      finalBlob.type || state.activeAudioMimeType || "audio/webm;codecs=opus";
     const isOfflineNow = state.simOffline || !navigator.onLine;
     const locHint = state.simMidway
       ? getSimulatedLocationHint(true)
       : await getLocationHint();
 
-    const queueId = `clip-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const transcript = state.liveRecognizedText.trim();
-
-    await dbPut("audioQueue", {
-      id: queueId,
-      kind: "audio",
-      blob: finalBlob,
+    const pqRecord = createPendingQueueRecord({
+      status: isOfflineNow ? "queued_offline" : "pending_review",
+      captureType: "audio",
       mimeType: detectedMime,
-      transcriptHint: transcript,
-      locationHint: locHint,
-      status: isOfflineNow ? "queued" : "pending",
-      createdAt: Date.now()
+      durationSec: capturedDurationSec,
+      audioBlob: finalBlob,
+      photoBlob: null,
+      isSimulatedAudio: !hasRealAudio,
+      rawTranscript: transcript
     });
+    const queueId = pqRecord.id;
+
+    await dbPut("pendingQueue", pqRecord);
     await refreshDataFromDB();
     renderHeaderAndDrawer();
 
     if (isOfflineNow) {
+      state.activeOfflineAnchorId = queueId;
+      state.offlineAnchorSearch = "";
+      state.activeHouseContext = null;
       const box = el("live-transcript");
       box.setAttribute("data-empty", "false");
       box.textContent = isEn
-        ? "Saved offline · Will review when network returns"
-        : "ଅଫଲାଇନ୍ରେ ସେଭ୍ ହେଲା · ନେଟୱାର୍କ ଆସିଲେ ଯାଞ୍ଚ ହେବ";
+        ? "Saved offline · Tag household below"
+        : "ଅଫ୍‌ଲାଇନ୍ ସେଭ୍ ହେଲା · ତଳେ ଘର ବାଛନ୍ତୁ";
       renderRecordTab();
+      const anchorEl = el("offline-anchor-card");
+      if (anchorEl && anchorEl.scrollIntoView) {
+        anchorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       return;
     }
 
@@ -4343,19 +5611,26 @@ const CONFIG = { WORKER_URL: "" };
 
     const locationHint = getSimulatedLocationHint(state.simMidway);
     const isOfflineNow = state.simOffline || !navigator.onLine;
-    const queueId = `clip-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-
-    await dbPut("audioQueue", {
-      id: queueId,
-      kind: "audio",
-      blob: audioBlob,
-      mimeType: audioBlob.type,
-      sampleKey: resolvedKey,
-      transcriptHint: sample.text,
-      locationHint,
-      status: isOfflineNow ? "queued" : "pending",
-      createdAt: Date.now()
+    const estDurationSec = Math.max(
+      3,
+      Math.min(
+        MAX_RECORD_SECONDS,
+        Math.round(sample.text.split(/\s+/).length * 0.45)
+      )
+    );
+    const pqRecord = createPendingQueueRecord({
+      status: isOfflineNow ? "queued_offline" : "pending_review",
+      captureType: "audio",
+      mimeType: audioBlob.type || "audio/wav",
+      durationSec: estDurationSec,
+      audioBlob,
+      photoBlob: null,
+      isSimulatedAudio: true,
+      rawTranscript: sample.text
     });
+    const queueId = pqRecord.id;
+
+    await dbPut("pendingQueue", pqRecord);
     await refreshDataFromDB();
     renderHeaderAndDrawer();
 
@@ -4393,15 +5668,49 @@ const CONFIG = { WORKER_URL: "" };
     }
 
     if (isOfflineNow) {
+      state.activeOfflineAnchorId = queueId;
+      state.offlineAnchorSearch = "";
+      state.activeHouseContext = null;
       renderHeaderAndDrawer();
       renderRecordTab();
+      const anchorEl = el("offline-anchor-card");
+      if (anchorEl && anchorEl.scrollIntoView) {
+        anchorEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       return;
     }
 
     await processTranscriptToReview(transcript, queueId, locationHint);
   }
 
-  async function processTranscriptToReview(rawTranscript, queueId, locationHint) {
+  async function processTranscriptToReview(
+    rawTranscript,
+    queueId,
+    locationHint,
+    anchoredOverride
+  ) {
+    // Module B1: Bypass household disambiguation when pre-anchored from "Same House, Next Member"
+    const activeCtx = anchoredOverride || state.activeHouseContext;
+    if (activeCtx && activeCtx.householdId) {
+      const anchoredHh = state.households.find(
+        (h) => h.hhId === activeCtx.householdId
+      );
+      const anchoredMemberId = activeCtx.memberId || null;
+      state.activeHouseContext = null;
+      renderActiveHouseContextPill();
+      if (anchoredHh) {
+        openDraftForHousehold(
+          anchoredHh,
+          rawTranscript,
+          queueId,
+          `${anchoredHh.headOdia} · ${anchoredHh.sahiOdia} (${anchoredHh.hhId})`,
+          null,
+          anchoredMemberId
+        );
+        return;
+      }
+    }
+
     const candidates = selectCandidateHouseholds(state.households, {
       text: rawTranscript,
       locationHint
@@ -4459,9 +5768,26 @@ const CONFIG = { WORKER_URL: "" };
     rawTranscript,
     queueId,
     matchReason,
-    photoInfo
+    photoInfo,
+    anchoredMemberId
   ) {
-    const parsed = parseVisitForHousehold(rawTranscript, hh, state.visits);
+    // Always revoke any previous draft audio/photo URLs unless photoInfo is reusing the freshly created URL
+    const keepPhotoUrl =
+      photoInfo &&
+      photoInfo.dataUrl &&
+      activeDraftAudio.photoUrl === photoInfo.dataUrl
+        ? activeDraftAudio.photoUrl
+        : null;
+    if (keepPhotoUrl) activeDraftAudio.photoUrl = null;
+    cleanupDraftAudio();
+    if (keepPhotoUrl) activeDraftAudio.photoUrl = keepPhotoUrl;
+
+    const parsed = parseVisitForHousehold(
+      rawTranscript,
+      hh,
+      state.visits,
+      anchoredMemberId || null
+    );
 
     // If coming from Paper Note Photo fallback with no spoken text, pre-populate
     // editable weight/MUAC rows for the household's child so worker can confirm via keypad
@@ -4542,6 +5868,7 @@ const CONFIG = { WORKER_URL: "" };
       queueId: queueId || null,
       photoQueueId: photoInfo ? photoInfo.queueId : null,
       photoDataUrl: photoInfo ? photoInfo.dataUrl : null,
+      anchoredMemberId: anchoredMemberId || null,
       matchReason,
       parsed,
       rawTranscript
@@ -4565,12 +5892,7 @@ const CONFIG = { WORKER_URL: "" };
     saveFlag(LS_KEYS.simOffline, isOffline);
 
     if (!isOffline) {
-      const queued = state.audioQueue.filter((q) => q.status === "queued");
-      for (const item of queued) {
-        item.status = "ready";
-        await dbPut("audioQueue", item);
-      }
-      await refreshDataFromDB();
+      await processQueuedOfflineToPendingReview();
     }
 
     renderHeaderAndDrawer();
@@ -4578,27 +5900,11 @@ const CONFIG = { WORKER_URL: "" };
   }
 
   async function reviewNextQueuedVisit() {
-    const readyItem = state.audioQueue.find((q) => q.status === "ready");
-    if (!readyItem) return;
-
-    const blob =
-      readyItem.blob ||
-      createDemoAudioBlob(readyItem.transcriptHint || DEMO_SAMPLES.v1.text);
-    if (readyItem.transcriptHint) {
-      demoBlobTexts.set(blob, readyItem.transcriptHint);
-    }
-
-    const transcript = await transcribe(blob, "or-IN", (partial) => {
-      const box = el("live-transcript");
-      box.setAttribute("data-empty", "false");
-      box.textContent = partial;
-    });
-
-    await processTranscriptToReview(
-      transcript,
-      readyItem.id,
-      readyItem.locationHint || getSimulatedLocationHint(state.simMidway)
+    const readyItem = state.pendingQueue.find(
+      (q) => q.status === "pending_review"
     );
+    if (!readyItem) return;
+    await openPendingReviewItem(readyItem.id);
   }
 
   // =========================================================================
@@ -4750,7 +6056,94 @@ const CONFIG = { WORKER_URL: "" };
 
   function renderConfirmSubpanel(hh) {
     const isEn = state.lang === "en";
-    const hasDraft = state.activeDraft && state.activeDraft.hhId === hh.hhId;
+    const hasDraft = Boolean(state.activeDraft && state.activeDraft.hhId === hh.hhId);
+    const savedForThisHh =
+      !hasDraft &&
+      state.lastSavedVisit &&
+      state.lastSavedVisit.hhId === hh.hhId
+        ? state.lastSavedVisit
+        : null;
+
+    // Module A2: Post-save Red Referral Card
+    const refCard = el("post-save-referral-card");
+    if (refCard) {
+      const savedVisitObj = savedForThisHh
+        ? state.visits.find((v) => v.id === savedForThisHh.visitId)
+        : null;
+      if (savedVisitObj && savedVisitObj.flagSeverity === "red") {
+        refCard.classList.remove("hidden");
+        const refText = el("post-save-referral-text");
+        if (refText) {
+          refText.setAttribute("lang", isEn ? "en" : "or");
+          refText.textContent = isEn
+            ? savedVisitObj.enAlertTitle ||
+              savedVisitObj.flagLabel ||
+              "Urgent referral alert saved. Notify ANM now."
+            : savedVisitObj.odiaAlertTitle ||
+              savedVisitObj.flagLabel ||
+              "ଜରୁରୀ ରେଫରାଲ୍ ସେଭ୍ ହେଲା। ANMଙ୍କୁ ଖବର ଦିଅନ୍ତୁ।";
+        }
+        const actionWrap = el("post-save-referral-action");
+        if (actionWrap) {
+          actionWrap.innerHTML = renderAnmActionControlHtml(
+            savedVisitObj,
+            state.lang
+          );
+          actionWrap.querySelectorAll("[data-notify-anm]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              openAnmHandoverSheet(btn.getAttribute("data-notify-anm"));
+            });
+          });
+        }
+      } else {
+        refCard.classList.add("hidden");
+      }
+    }
+
+    // Module B1: Post-save "Another member in this house?" Strip
+    const nextStrip = el("next-member-strip");
+    if (nextStrip) {
+      if (savedForThisHh && (hh.members || []).length > 1) {
+        const updatedSet = new Set(savedForThisHh.updatedMemberIds || []);
+        const remaining = (hh.members || []).filter((m) => !updatedSet.has(m.id));
+        if (remaining.length > 0) {
+          nextStrip.classList.remove("hidden");
+          const pillsWrap = el("next-member-pills");
+          pillsWrap.innerHTML = remaining
+            .map((m) => {
+              const mName = tName(
+                m.namePair || (isEn ? m.shortName || m.name : m.odia || m.name),
+                state.lang
+              );
+              const relLbl = getLocalizedRelationLabel(m, state.lang);
+              return `
+                <button
+                  type="button"
+                  class="next-member-pill-btn"
+                  data-next-member-id="${escapeHtml(m.id)}"
+                >
+                  <span lang="${isEn ? "en" : "or"}">+ ${escapeHtml(mName)} (${escapeHtml(relLbl)})</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          pillsWrap.querySelectorAll("[data-next-member-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const targetMember = (hh.members || []).find(
+                (m) => m.id === btn.getAttribute("data-next-member-id")
+              );
+              if (targetMember) setActiveHouseContext(hh, targetMember);
+            });
+          });
+        } else {
+          nextStrip.classList.add("hidden");
+        }
+      } else {
+        nextStrip.classList.add("hidden");
+      }
+    }
+
     el("confirm-empty-state").classList.toggle("hidden", hasDraft);
     el("confirm-draft-wrap").classList.toggle("hidden", !hasDraft);
 
@@ -4767,11 +6160,50 @@ const CONFIG = { WORKER_URL: "" };
       !parsed.sensitiveIdRemoved
     );
 
-    // Optional attached Paper Note photo thumbnail
+    // Module A1: Original Recording Audio Player Strip (when pendingQueue has audio for this draft)
+    const voiceStrip = el("draft-voice-strip");
+    if (voiceStrip) {
+      const audioRec = draft.queueId
+        ? state.pendingQueue.find(
+            (q) => q.id === draft.queueId && q.captureType === "audio"
+          )
+        : null;
+      if (audioRec) {
+        voiceStrip.classList.remove("hidden");
+        if (activeDraftAudio.queueId !== audioRec.id) {
+          activeDraftAudio.durationSec = Math.max(
+            1,
+            Number(audioRec.durationSec) || 6
+          );
+          activeDraftAudio.elapsedSec = 0;
+          activeDraftAudio.isPlaying = false;
+        }
+        const simNote = el("draft-audio-sim-note");
+        if (simNote) {
+          simNote.classList.toggle("hidden", !audioRec.isSimulatedAudio);
+        }
+        syncDraftAudioUI();
+      } else {
+        voiceStrip.classList.add("hidden");
+      }
+    }
+
+    // Optional attached Paper Note photo thumbnail + expandable preview
     const photoBanner = el("draft-photo-banner");
+    const photoFull = el("draft-photo-full");
     if (draft.photoDataUrl) {
       photoBanner.classList.remove("hidden");
       el("draft-photo-thumb").src = draft.photoDataUrl;
+      if (photoFull) {
+        photoFull.src = draft.photoDataUrl;
+        photoFull.classList.add("hidden");
+      }
+      const expBtn = el("draft-photo-expand-btn");
+      const expLbl = el("draft-photo-expand-label");
+      if (expBtn) expBtn.setAttribute("aria-expanded", "false");
+      if (expLbl) {
+        expLbl.textContent = isEn ? "View Paper Note" : "ଖାତା ଫଟୋ ଦେଖନ୍ତୁ";
+      }
     } else {
       photoBanner.classList.add("hidden");
     }
@@ -5089,6 +6521,7 @@ const CONFIG = { WORKER_URL: "" };
       confirmed: true,
       portalEntered: false,
       supervisorReviewed: false,
+      anmNotifiedAt: null,
       memberName: primaryMemberName,
       weightKg: visitWeight,
       muacCm: visitMuac,
@@ -5111,15 +6544,28 @@ const CONFIG = { WORKER_URL: "" };
       updatedHousehold.summaryNote = summaryParts.join(" · ");
     }
 
-    // Delete transient audio AND/OR paper-note photo Blobs from IndexedDB upon Save
+    // Track updated member IDs for Module B1 ("Same House, Next Member" strip)
+    const updatedMemberIds = Array.from(
+      new Set(
+        (draft.parsed.changes || [])
+          .map((c) => c.memberId)
+          .filter(Boolean)
+      )
+    );
+    if (updatedMemberIds.length === 0 && draft.anchoredMemberId) {
+      updatedMemberIds.push(draft.anchoredMemberId);
+    }
+
+    // Delete transient audio AND/OR paper-note photo Blobs from pendingQueue upon Save
     const deletedQueueRecords = [];
     for (const qid of [draft.queueId, draft.photoQueueId]) {
       if (qid) {
-        const rec = state.audioQueue.find((q) => q.id === qid);
+        const rec = state.pendingQueue.find((q) => q.id === qid);
         if (rec) deletedQueueRecords.push(rec);
-        await dbDelete("audioQueue", qid);
+        await dbDelete("pendingQueue", qid);
       }
     }
+    cleanupDraftAudio();
 
     await dbPut("visits", newVisit);
     await dbPut("households", updatedHousehold);
@@ -5128,6 +6574,12 @@ const CONFIG = { WORKER_URL: "" };
     const savedDraftCopy = draft;
     state.activeDraft = null;
     state.portalQueueIndex = 0;
+    state.lastSavedVisit = {
+      visitId: newVisit.id,
+      hhId: updatedHousehold.hhId,
+      updatedMemberIds,
+      flagSeverity: highestSeverity
+    };
 
     if (state.lastUndoRecord && state.lastUndoRecord.timerId) {
       clearInterval(state.lastUndoRecord.timerId);
@@ -5173,12 +6625,13 @@ const CONFIG = { WORKER_URL: "" };
     const hh = state.households.find((h) => h.hhId === draft.hhId);
     if (!hh) return;
 
-    // Delete transient audio/photo blobs immediately
+    // Delete transient audio/photo blobs immediately from pendingQueue
     for (const qid of [draft.queueId, draft.photoQueueId]) {
       if (qid) {
-        await dbDelete("audioQueue", qid);
+        await dbDelete("pendingQueue", qid);
       }
     }
+    cleanupDraftAudio();
 
     const changes = (draft.parsed && draft.parsed.changes) || [];
     const flagged =
@@ -5232,11 +6685,12 @@ const CONFIG = { WORKER_URL: "" };
     await dbDelete("visits", rec.visitId);
     await dbPut("households", rec.prevHousehold);
     for (const qRec of rec.deletedQueueRecords || []) {
-      await dbPut("audioQueue", qRec);
+      await dbPut("pendingQueue", qRec);
     }
 
     state.activeDraft = rec.prevDraft;
     state.lastUndoRecord = null;
+    state.lastSavedVisit = null;
     await refreshDataFromDB();
     renderHeaderAndDrawer();
     renderHouseholdCard();
@@ -5403,10 +6857,12 @@ const CONFIG = { WORKER_URL: "" };
     const markBtn = el("mark-portal-entered-btn");
     const markLabel = el("mark-portal-entered-label");
 
+    const helperRefBar = el("helper-referral-bar");
     if (!currentVisit) {
       sourceEl.textContent = "No visits available yet.";
       groupsEl.innerHTML = "";
       markBtn.classList.add("hidden");
+      if (helperRefBar) helperRefBar.classList.add("hidden");
       return;
     }
 
@@ -5427,6 +6883,28 @@ const CONFIG = { WORKER_URL: "" };
         ? `Visit ${state.portalQueueIndex + 1} of ${todayVisits.length} today · `
         : "Latest Ward 4 visit · ";
     sourceEl.textContent = `${queuePos}${hh.hhId || currentVisit.hhId} · ${hh.headName || ""} · ${formatIsoDate(currentVisit)}`;
+
+    // Module A2: Show Notify ANM / ANM Notified bar inside Helper when active visit is Red
+    if (helperRefBar) {
+      if (currentVisit.flagSeverity === "red") {
+        helperRefBar.classList.remove("hidden");
+        helperRefBar.innerHTML = `
+          <span class="status-tag status-red">
+            ${iconSvg("flag")}
+            <span lang="${isEn ? "en" : "or"}">${escapeHtml(isEn ? currentVisit.flagLabel || "Urgent Referral" : currentVisit.odiaAlertTitle || "ଜରୁରୀ ରେଫରାଲ୍")}</span>
+          </span>
+          ${renderAnmActionControlHtml(currentVisit, state.lang)}
+        `;
+        helperRefBar.querySelectorAll("[data-notify-anm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openAnmHandoverSheet(btn.getAttribute("data-notify-anm"));
+          });
+        });
+      } else {
+        helperRefBar.classList.add("hidden");
+        helperRefBar.innerHTML = "";
+      }
+    }
 
     const portalGroups = [
       {
@@ -5734,7 +7212,8 @@ const CONFIG = { WORKER_URL: "" };
           weightKg: v.weightKg !== null && v.weightKg !== undefined ? v.weightKg : "",
           muacCm: v.muacCm !== null && v.muacCm !== undefined ? v.muacCm : "",
           immAnc: [v.immunisation, v.ancInfo].filter(Boolean).join(" | ") || "—",
-          reviewed: Boolean(v.supervisorReviewed)
+          reviewed: Boolean(v.supervisorReviewed),
+          anmNotifiedAt: v.anmNotifiedAt || null
         };
       });
 
@@ -5811,10 +7290,16 @@ const CONFIG = { WORKER_URL: "" };
             : a.reviewed
             ? "ଫଲୋ-ଅପ୍ ସରିଛି ✓"
             : "ଫଲୋ-ଅପ୍ ହେଲା ✓ (Reviewed)";
+          const anmNotifiedBadge = a.anmNotifiedAt
+            ? `<span class="anm-notified-pill" lang="${isEn ? "en" : "or"}">${iconSvg("tick")}<span>${isEn ? "ANM Notified ✓" : "ANMଙ୍କୁ ଖବର ଦିଆଗଲା ✓"}</span></span>`
+            : "";
           return `
             <div class="sup-alert-row ${rowCls}">
               <div class="sup-alert-body">
-                <span class="status-tag ${tagCls}">${tagIcon}<span lang="${isEn ? "en" : "or"}">${escapeHtml(a.badgeOdia)}</span></span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  <span class="status-tag ${tagCls}">${tagIcon}<span lang="${isEn ? "en" : "or"}">${escapeHtml(a.badgeOdia)}</span></span>
+                  ${anmNotifiedBadge}
+                </div>
                 <div class="sup-alert-title" lang="${isEn ? "en" : "or"}">${escapeHtml(a.titleOdia)}</div>
                 <div class="sup-alert-meta">${escapeHtml(a.workerName)} · ${escapeHtml(a.hhId)} · ${escapeHtml(a.detailEn)}</div>
               </div>
@@ -5951,21 +7436,21 @@ const CONFIG = { WORKER_URL: "" };
           });
         }
         if (partialBlob) {
-          dbPut("audioQueue", {
-            id: `partial-${Date.now()}`,
-            kind: "audio",
-            blob: partialBlob,
-            mimeType: partialBlob.type || "audio/wav",
-            sampleKey: state.recordingSampleKey || "live",
-            transcriptHint:
+          const partialRec = createPendingQueueRecord({
+            status: "queued_offline",
+            captureType: "audio",
+            mimeType: partialBlob.type || "audio/webm;codecs=opus",
+            durationSec: Math.max(1, MAX_RECORD_SECONDS - state.recordSecondsLeft),
+            audioBlob: partialBlob,
+            photoBlob: null,
+            isSimulatedAudio: Boolean(state.recordingSampleKey),
+            rawTranscript:
               state.liveRecognizedText ||
               (DEMO_SAMPLES[state.recordingSampleKey] &&
                 DEMO_SAMPLES[state.recordingSampleKey].text) ||
-              "",
-            locationHint: getSimulatedLocationHint(state.simMidway),
-            status: "queued",
-            createdAt: Date.now()
-          }).catch(() => {});
+              ""
+          });
+          dbPut("pendingQueue", partialRec).catch(() => {});
         }
         releaseWakeLock();
       }
@@ -6065,8 +7550,61 @@ const CONFIG = { WORKER_URL: "" };
       renderRecordTab();
     });
 
-    window.addEventListener("online", renderHeaderAndDrawer);
-    window.addEventListener("offline", renderHeaderAndDrawer);
+    window.addEventListener("online", async () => {
+      if (!state.simOffline) {
+        await processQueuedOfflineToPendingReview();
+      } else {
+        renderHeaderAndDrawer();
+      }
+    });
+    window.addEventListener("offline", () => {
+      renderHeaderAndDrawer();
+      if (state.role === "asha" && state.activeTab === "record") {
+        renderRecordTab();
+      }
+    });
+
+    // Tapping header sync pill while online triggers pending review transition
+    el("sync-pill").addEventListener("click", async () => {
+      if (!state.simOffline && navigator.onLine) {
+        const moved = await processQueuedOfflineToPendingReview();
+        if (moved > 0) {
+          showAppToast(
+            state.lang === "en"
+              ? `${moved} visit(s) ready for review`
+              : `${toOdiaDigits(moved)}ଟି ଭେଟ ଯାଞ୍ଚ ପାଇଁ ପ୍ରସ୍ତୁତ`
+          );
+        }
+      } else {
+        showAppToast(
+          state.lang === "en"
+            ? "Offline · Clips stay safely on this phone"
+            : "ଅଫ୍ଲାଇନ୍ · କ୍ଲିପ୍ ଫୋନ୍ରେ ସୁରକ୍ଷିତ ଅଛି"
+        );
+      }
+    });
+
+    // Module B1: Clear pre-anchored house context pill
+    el("active-context-clear-btn").addEventListener(
+      "click",
+      clearActiveHouseContext
+    );
+
+    // Module B2: Offline Household Anchor Card controls
+    el("offline-anchor-search").addEventListener("input", (e) => {
+      state.offlineAnchorSearch = e.target.value;
+      renderOfflineAnchorCard();
+    });
+    el("offline-anchor-skip-btn").addEventListener("click", () => {
+      state.activeOfflineAnchorId = null;
+      state.offlineAnchorSearch = "";
+      renderRecordTab();
+    });
+    el("offline-anchor-done-btn").addEventListener("click", () => {
+      state.activeOfflineAnchorId = null;
+      state.offlineAnchorSearch = "";
+      renderRecordTab();
+    });
 
     // Reset Demo Data inside Drawer (two-step inline confirmation)
     el("reset-demo-btn").addEventListener("click", () => {
@@ -6078,9 +7616,15 @@ const CONFIG = { WORKER_URL: "" };
     el("reset-confirm-yes").addEventListener("click", async () => {
       el("reset-confirm-bar").classList.add("hidden");
       closeDemoDrawer();
+      closeAnmHandoverSheet();
+      cleanupDraftAudio();
       await seedDatabaseIfEmpty(true);
       state.seededBlock = buildSeededBlockData();
       state.activeDraft = null;
+      state.activeHouseContext = null;
+      state.activeOfflineAnchorId = null;
+      state.offlineAnchorSearch = "";
+      state.lastSavedVisit = null;
       state.pendingDisambig = null;
       state.lastUndoRecord = null;
       state.selectedHhId = null;
@@ -6132,20 +7676,22 @@ const CONFIG = { WORKER_URL: "" };
       box.textContent = val;
 
       const locHint = getSimulatedLocationHint(state.simMidway);
-      if (state.simOffline) {
-        const queueId = `typed-${Date.now()}`;
-        await dbPut("audioQueue", {
-          id: queueId,
-          kind: "audio",
-          blob: createDemoAudioBlob(val),
+      if (state.simOffline || !navigator.onLine) {
+        const typedRec = createPendingQueueRecord({
+          status: "queued_offline",
+          captureType: "audio",
           mimeType: "audio/wav",
-          sampleKey: "typed",
-          transcriptHint: val,
-          locationHint: locHint,
-          status: "queued",
-          createdAt: Date.now()
+          durationSec: 1,
+          audioBlob: createDemoAudioBlob(val),
+          photoBlob: null,
+          isSimulatedAudio: true,
+          rawTranscript: val
         });
+        await dbPut("pendingQueue", typedRec);
         await refreshDataFromDB();
+        state.activeOfflineAnchorId = typedRec.id;
+        state.offlineAnchorSearch = "";
+        state.activeHouseContext = null;
         renderHeaderAndDrawer();
         renderRecordTab();
         return;
@@ -6184,16 +7730,35 @@ const CONFIG = { WORKER_URL: "" };
       const hh = state.households.find((h) => h.hhId === hhId);
       if (!hh) return;
 
-      const photoQueueId = `photo-${Date.now()}`;
-      await dbPut("audioQueue", {
-        id: photoQueueId,
-        kind: "photo",
-        blob: state.pendingPhotoCapture.blob,
+      const isOfflineNow = state.simOffline || !navigator.onLine;
+      const photoRec = createPendingQueueRecord({
+        status: isOfflineNow ? "queued_offline" : "pending_review",
+        captureType: "photo",
         mimeType: "image/jpeg",
-        hhId: hh.hhId,
-        status: "pending",
-        createdAt: Date.now()
+        durationSec: 1,
+        audioBlob: null,
+        photoBlob: state.pendingPhotoCapture.blob,
+        isSimulatedAudio: false,
+        rawTranscript: "",
+        anchoredHouseholdId: hh.hhId
       });
+      const photoQueueId = photoRec.id;
+      await dbPut("pendingQueue", photoRec);
+
+      if (isOfflineNow) {
+        state.pendingPhotoCapture = null;
+        el("photo-preview-wrap").classList.add("hidden");
+        el("paper-photo-input").value = "";
+        el("fallback-card").classList.add("hidden");
+        state.activeOfflineAnchorId = photoQueueId;
+        state.offlineAnchorSearch = "";
+        state.activeHouseContext = null;
+        await refreshDataFromDB();
+        renderHeaderAndDrawer();
+        renderRecordTab();
+        return;
+      }
+
       await extractFromCapture(state.pendingPhotoCapture.blob, "image", {
         wardHouseholds: state.households,
         text: hh.headName
@@ -6248,6 +7813,7 @@ const CONFIG = { WORKER_URL: "" };
 
     // Household Card & Verification Controls
     el("back-to-ward-btn").addEventListener("click", () => {
+      cleanupDraftAudio();
       state.selectedHhId = null;
       renderWardTab();
     });
@@ -6256,11 +7822,34 @@ const CONFIG = { WORKER_URL: "" };
       renderHouseholdCard();
     });
     el("subtab-history").addEventListener("click", () => {
+      cleanupDraftAudio();
       state.activeSubtab = "history";
       renderHouseholdCard();
     });
     el("empty-record-btn").addEventListener("click", () => {
       switchTab("record");
+    });
+    el("draft-audio-toggle-btn").addEventListener(
+      "click",
+      toggleDraftAudioPlayback
+    );
+    el("draft-photo-expand-btn").addEventListener("click", () => {
+      const fullImg = el("draft-photo-full");
+      const expBtn = el("draft-photo-expand-btn");
+      const expLbl = el("draft-photo-expand-label");
+      if (!fullImg) return;
+      const isNowVisible = fullImg.classList.toggle("hidden") === false;
+      if (expBtn) expBtn.setAttribute("aria-expanded", String(isNowVisible));
+      if (expLbl) {
+        expLbl.textContent =
+          state.lang === "en"
+            ? isNowVisible
+              ? "Hide Paper Note"
+              : "View Paper Note"
+            : isNowVisible
+            ? "ଫଟୋ ଲୁଚାନ୍ତୁ"
+            : "ଖାତା ଫଟୋ ଦେଖନ୍ତୁ";
+      }
     });
     el("replay-confirm-speech-btn").addEventListener("click", () => {
       if (!state.activeDraft) return;
@@ -6280,6 +7869,7 @@ const CONFIG = { WORKER_URL: "" };
     el("confirm-reply-chip").addEventListener("click", () => saveActiveDraft(false));
     el("save-visit-btn").addEventListener("click", () => saveActiveDraft(false));
     el("record-again-btn").addEventListener("click", () => {
+      cleanupDraftAudio();
       state.activeDraft = null;
       switchTab("record");
     });
@@ -6287,6 +7877,7 @@ const CONFIG = { WORKER_URL: "" };
       "click",
       scheduleRecheckNextVisit
     );
+    el("discard-draft-btn").addEventListener("click", discardActiveDraft);
     el("save-anyway-btn").addEventListener("click", () => {
       el("save-anyway-confirm-row").classList.remove("hidden");
     });
@@ -6409,11 +8000,67 @@ const CONFIG = { WORKER_URL: "" };
       }
     });
 
+    // Module A2: ANM Referral Handoff Sheet Controls
+    el("anm-close-btn").addEventListener("click", closeAnmHandoverSheet);
+    el("anm-sheet").addEventListener("click", (e) => {
+      if (e.target === el("anm-sheet")) closeAnmHandoverSheet();
+    });
+    el("anm-share-btn").addEventListener("click", async () => {
+      const target = state.activeAnmTarget;
+      if (!target || state.isSharingAnm) return;
+      const slipText = target.slipText;
+      const title =
+        state.lang === "en"
+          ? "KathaBarta Referral Alert"
+          : "କଥାବାର୍ତ୍ତା ରେଫରାଲ୍ ସୂଚନା";
+      state.isSharingAnm = true;
+      try {
+        // Call navigator.share synchronously before any await to preserve user-activation gesture
+        await navigator.share({ title, text: slipText });
+        await markVisitAnmNotified(target.visitId);
+        closeAnmHandoverSheet();
+      } catch (err) {
+        if (!err || err.name !== "AbortError") {
+          await copyTextWithFallback(slipText);
+          await markVisitAnmNotified(target.visitId);
+          showAppToast(
+            state.lang === "en"
+              ? "Slip copied · ANM notified"
+              : "ସ୍ଲିପ୍ କପି ହେଲା · ANMଙ୍କୁ ଖବର ଦିଆଗଲା"
+          );
+        }
+      } finally {
+        state.isSharingAnm = false;
+      }
+    });
+    el("anm-sms-link").addEventListener("click", () => {
+      const target = state.activeAnmTarget;
+      if (target) {
+        markVisitAnmNotified(target.visitId);
+      }
+    });
+    el("anm-copy-btn").addEventListener("click", async () => {
+      const target = state.activeAnmTarget;
+      if (!target) return;
+      await copyTextWithFallback(target.slipText);
+      const copyLbl = el("anm-copy-label");
+      if (copyLbl) {
+        copyLbl.textContent = state.lang === "en" ? "Copied ✓" : "କପି ହେଲା ✓";
+      }
+      await markVisitAnmNotified(target.visitId);
+      showAppToast(
+        state.lang === "en"
+          ? "Referral slip copied"
+          : "ରେଫରାଲ୍ ସ୍ଲିପ୍ କପି ହେଲା"
+      );
+    });
+
     // Escape closes active dialog/sheet
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         el("privacy-sheet").classList.add("hidden");
         closeDemoDrawer();
+        closeAnmHandoverSheet();
         el("register-modal").classList.add("hidden");
         closeKeypad();
       }
@@ -6456,6 +8103,8 @@ const CONFIG = { WORKER_URL: "" };
       parseVisitForHousehold,
       buildCaption,
       buildSpokenVerificationSummary,
+      buildAnmReferralSlip,
+      buildHouseholdSnapshot,
       speakText,
       getLocationHint
     };

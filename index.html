@@ -61,10 +61,10 @@
 
           <div class="header-actions">
             <!-- Conditional Sync Pill: shown ONLY when offline clips are queued -->
-            <div
+            <button
+              type="button"
               id="sync-pill"
               class="sync-pill sync-offline hidden"
-              role="status"
               aria-live="polite"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -73,7 +73,7 @@
                 <path d="M12 17h.01" />
               </svg>
               <span id="sync-pill-text">ଅଫଲାଇନ୍ · 0 ବାକି</span>
-            </div>
+            </button>
 
             <!-- Asymmetric Language Segmented Pill -->
             <div
@@ -209,6 +209,19 @@
           <!-- Hero Record Card with 24-Spoke Konark Chakra Wheel -->
           <div class="card record-card">
             <div class="record-cta-wrap">
+              <!-- Module B1: Pre-Anchored Same-House Next Member Pill -->
+              <div id="active-context-pill" class="context-pill hidden" role="status">
+                <span id="active-context-text" lang="or"></span>
+                <button
+                  type="button"
+                  id="active-context-clear-btn"
+                  class="context-pill-close"
+                  aria-label="Clear anchored household"
+                >
+                  ×
+                </button>
+              </div>
+
               <div class="konark-wheel-wrap" id="konark-wheel-wrap">
                 <div class="konark-halo" aria-hidden="true"></div>
                 <svg
@@ -496,6 +509,68 @@
             </div>
           </div>
 
+          <!-- Module B2: Offline Household Anchor & Instant Local Doorstep Snapshot -->
+          <section
+            id="offline-anchor-card"
+            class="card offline-anchor-card hidden"
+            aria-labelledby="offline-anchor-title"
+          >
+            <div class="offline-anchor-head">
+              <div>
+                <h3 id="offline-anchor-title" class="heading-odia" lang="or">
+                  ଅଫ୍ଲାଇନ୍ ସେଭ୍ ହେଲା · ଘର ବାଛନ୍ତୁ
+                </h3>
+                <p id="offline-anchor-sub" class="subtitle-en" lang="or">
+                  ଏହି ରେକର୍ଡିଂ କେଉଁ ଘର ପାଇଁ? ତୁରନ୍ତ ପୂର୍ବ ସୂଚନା ଦେଖନ୍ତୁ
+                </p>
+              </div>
+              <button
+                type="button"
+                id="offline-anchor-skip-btn"
+                class="btn-link-muted anchor-skip-btn"
+              >
+                <span id="offline-anchor-skip-label" lang="or">ପରେ ବାଛନ୍ତୁ</span>
+              </button>
+            </div>
+
+            <div class="anchor-search-wrap">
+              <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <label for="offline-anchor-search" class="sr-only">Filter households</label>
+              <input
+                type="search"
+                id="offline-anchor-search"
+                class="search-input"
+                placeholder="ଘର ବା ସାହି ଖୋଜନ୍ତୁ..."
+              />
+            </div>
+
+            <div id="offline-anchor-pills" class="anchor-pills-grid"></div>
+
+            <div id="offline-snapshot-box" class="doorstep-snapshot-box hidden">
+              <div class="doorstep-snapshot-head">
+                <span id="offline-snapshot-title" class="field-kicker" lang="or"
+                  >ଏହି ଘରର ସୂଚନା</span
+                >
+                <span id="offline-snapshot-hh" class="hh-id-code"></span>
+              </div>
+              <div id="offline-snapshot-members" class="snapshot-member-list"></div>
+              <div id="offline-snapshot-due" class="snapshot-due-list hidden"></div>
+              <button
+                type="button"
+                id="offline-anchor-done-btn"
+                class="btn-primary btn-full"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7" />
+                </svg>
+                <span id="offline-anchor-done-label" lang="or">ଠିକ୍ ଅଛି · Done</span>
+              </button>
+            </div>
+          </section>
+
           <!-- Odia Disambiguation Card (Ramesh Balia) -->
           <section
             id="disambig-card"
@@ -533,6 +608,23 @@
             </div>
             <p class="disambig-note" id="disambig-note"></p>
             <div id="disambig-options" class="disambig-options"></div>
+          </section>
+
+          <!-- Module A1: Pending Review Tray (Amber Left Border) -->
+          <section
+            id="pending-review-tray"
+            class="card pending-review-card hidden"
+            aria-labelledby="pending-review-heading"
+          >
+            <div class="pending-review-head">
+              <h3 id="pending-review-heading" class="heading-odia" lang="or">
+                ଯାଞ୍ଚ ବାକି ଅଛି (0)
+              </h3>
+              <p id="pending-review-sub" class="subtitle-en" lang="or">
+                ସେଭ୍ କରିବା ପୂର୍ବରୁ ନିଜ ସ୍ୱର ଶୁଣି ଯାଞ୍ଚ କରନ୍ତୁ
+              </p>
+            </div>
+            <div id="pending-review-list" class="pending-review-list"></div>
           </section>
 
           <!-- Today's Priority Visits (Derived live from IndexedDB) -->
@@ -718,6 +810,38 @@
                 </button>
               </div>
 
+              <!-- Module A2: Post-Save Red Referral ANM Handoff Banner -->
+              <div
+                id="post-save-referral-card"
+                class="card post-save-referral-card hidden"
+                role="region"
+                aria-live="polite"
+              >
+                <div class="post-save-referral-body">
+                  <span class="status-tag status-red">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 4v17" />
+                      <path d="M5 5h12l-2.5 4.5L17 14H5" />
+                    </svg>
+                    <span id="post-save-referral-tag" lang="or">ରେଫର୍ କରନ୍ତୁ</span>
+                  </span>
+                  <p id="post-save-referral-text" class="odia-body" lang="or"></p>
+                </div>
+                <div id="post-save-referral-action"></div>
+              </div>
+
+              <!-- Module B1: Same House, Next Member Strip -->
+              <div
+                id="next-member-strip"
+                class="card next-member-strip hidden"
+                role="region"
+              >
+                <p id="next-member-label" class="next-member-label" lang="or">
+                  ଏହି ଘରର ଅନ୍ୟ ସଦସ୍ୟ?
+                </p>
+                <div id="next-member-pills" class="next-member-pills"></div>
+              </div>
+
               <!-- Sensitive ID Scrubbed Notice -->
               <div
                 id="sensitive-id-notice"
@@ -762,6 +886,48 @@
 
               <!-- Active Draft Review Container -->
               <div id="confirm-draft-wrap">
+                <!-- Module A1: Original Voice Recording Player Strip -->
+                <div
+                  id="draft-voice-strip"
+                  class="draft-voice-strip hidden"
+                  role="region"
+                  aria-label="Original voice recording"
+                >
+                  <div class="draft-voice-top">
+                    <button
+                      type="button"
+                      id="draft-audio-toggle-btn"
+                      class="btn-secondary btn-compact draft-audio-btn"
+                    >
+                      <svg
+                        id="draft-audio-icon-play"
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <polygon points="6 4 20 12 6 20 6 4" />
+                      </svg>
+                      <svg
+                        id="draft-audio-icon-pause"
+                        class="icon hidden"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <rect x="6" y="4" width="4" height="16" />
+                        <rect x="14" y="4" width="4" height="16" />
+                      </svg>
+                      <span id="draft-audio-btn-label" lang="or">ନିଜ ସ୍ୱର ଶୁଣନ୍ତୁ</span>
+                    </button>
+                    <div class="draft-audio-meta">
+                      <span id="draft-audio-time" class="draft-audio-time">0:00 / 0:08</span>
+                      <span id="draft-audio-sim-note" class="draft-audio-sim-note hidden" lang="or">ଡେମୋ କ୍ଲିପ୍</span>
+                    </div>
+                  </div>
+                  <div class="draft-audio-track" aria-hidden="true">
+                    <div id="draft-audio-bar-fill" class="draft-audio-bar-fill"></div>
+                  </div>
+                </div>
+
                 <!-- Attached Paper Note Photo (if photo fallback used) -->
                 <div
                   id="draft-photo-banner"
@@ -780,8 +946,20 @@
                       <p id="draft-photo-sub" class="subtitle-en" lang="or">
                         ସଂଖ୍ୟା ଟ୍ୟାପ୍ କରି ଯାଞ୍ଚ କରନ୍ତୁ · ସେଭ୍ କଲେ ଫଟୋ ଡିଲିଟ୍ ହେବ
                       </p>
+                      <button
+                        type="button"
+                        id="draft-photo-expand-btn"
+                        class="btn-link-discreet photo-expand-btn"
+                      >
+                        <span id="draft-photo-expand-label" lang="or">ଖାତା ଫଟୋ ଦେଖନ୍ତୁ</span>
+                      </button>
                     </div>
                   </div>
+                  <img
+                    id="draft-photo-full"
+                    class="draft-photo-full hidden"
+                    alt="Expanded paper note"
+                  />
                 </div>
 
                 <!-- Verification Card: Header with 48px Listen Button + Summary + Verbatim Provenance + Diff Rows -->
@@ -904,20 +1082,34 @@
                     </button>
                   </div>
 
-                  <!-- Zero-Pressure Recheck Scheduler -->
-                  <button
-                    type="button"
-                    id="recheck-next-visit-btn"
-                    class="btn-secondary btn-full recheck-btn"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                    <span id="recheck-next-visit-label" lang="or"
-                      >ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ</span
+                  <!-- Zero-Pressure Recheck Scheduler + Subtle Discard Action -->
+                  <div class="recheck-discard-row">
+                    <button
+                      type="button"
+                      id="recheck-next-visit-btn"
+                      class="btn-secondary recheck-btn"
                     >
-                  </button>
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      <span id="recheck-next-visit-label" lang="or"
+                        >ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ</span
+                      >
+                    </button>
+
+                    <button
+                      type="button"
+                      id="discard-draft-btn"
+                      class="btn-secondary discard-draft-btn"
+                    >
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 6l12 12" />
+                        <path d="M18 6l-12 12" />
+                      </svg>
+                      <span id="discard-draft-label" lang="or">ବାତିଲ୍</span>
+                    </button>
+                  </div>
 
                   <!-- Muted 2-Tap Override Link (only shown when Implausible Save Gate is active) -->
                   <div id="save-anyway-wrap" class="save-anyway-wrap hidden">
@@ -1026,6 +1218,9 @@
                 </div>
                 <p id="form-filler-source" class="source-meta"></p>
               </div>
+
+              <!-- Module A2: Red Referral ANM Handoff inside Helper -->
+              <div id="helper-referral-bar" class="helper-referral-bar hidden"></div>
 
               <div id="form-filler-groups" class="form-filler-groups"></div>
 
@@ -1541,7 +1736,7 @@
 
         <ul id="privacy-list" class="privacy-list" lang="or">
           <li>
-            <strong>ଅସ୍ଥାୟୀ ଅଡିଓ ଏବଂ ଖାତା ଫଟୋ:</strong> ଆପଣ ସେଭ୍ କିମ୍ବା ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ ଟ୍ୟାପ୍ କରିବା ମାତ୍ରେ ଭଏସ୍ କ୍ଲିପ୍ ଏବଂ ଖାତା ଫଟୋ ଏହି ଫୋନ୍ରୁ ସମ୍ପୂର୍ଣ୍ଣ ଡିଲିଟ୍ ହୋଇଯାଏ।
+            <strong>ଅନ୍ଲାଇନ୍ ଓ ଅଫ୍ଲାଇନ୍ ଅଡିଓ/ଫଟୋ:</strong> ଅନ୍ଲାଇନ୍ ରେକର୍ଡିଂ ଓ ଖାତା ଫଟୋ ସେଭ୍ କରିବା ମାତ୍ରେ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ ହୋଇଯାଏ। ଅଫ୍ଲାଇନ୍ ରେକର୍ଡିଂ/ଫଟୋ କେବଳ ଯାଞ୍ଚ ପର୍ଯ୍ୟନ୍ତ ଏହି ଫୋନ୍ର IndexedDB ରେ ସୁରକ୍ଷିତ ରହେ ଏବଂ ସେଭ୍, ବାତିଲ୍ କିମ୍ବା ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ କଲେ ତୁରନ୍ତ ଡିଲିଟ୍ ହୋଇଯାଏ।
           </li>
           <li>
             <strong>କୌଣସି ID କିମ୍ବା ଫୋନ୍ ନମ୍ବର ସେଭ୍ ହୁଏ ନାହିଁ:</strong> ଆଧାର ନମ୍ବର ଏବଂ ୧୦–୧୨ ଅଙ୍କ ବିଶିଷ୍ଟ ଫୋନ୍ ନମ୍ବର ଆପେ ଆପେ ହଟିଯାଏ ଏବଂ କେବେ ବି ସେଭ୍ ହୁଏ ନାହିଁ।
@@ -1556,6 +1751,89 @@
         <p id="privacy-mohfw-note" class="privacy-disclaimer" lang="or">
           ସ୍କ୍ରିନିଂ ସୂଚନା MoHFW ନିର୍ଦ୍ଦେଶିକା ଅନୁସାରେ — ଏହା ANM କିମ୍ବା ଡାକ୍ତରଙ୍କ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।
         </p>
+      </div>
+    </div>
+
+    <!-- Module A2: Tactile Floating Glass ANM Referral Handover Sheet -->
+    <div
+      id="anm-sheet"
+      class="sheet-backdrop demo-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="anm-sheet-title"
+    >
+      <div class="sheet-card anm-sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="anm-sheet-title" class="heading-odia" lang="or">
+              ANMଙ୍କୁ ଜରୁରୀ ଖବର ପଠାନ୍ତୁ
+            </h2>
+            <p id="anm-sheet-subtitle" class="subtitle-en" lang="or">
+              NHM / E-PMSMA ଶୈଳୀ ରେଫରାଲ୍ ସନ୍ଦେଶ
+            </p>
+          </div>
+          <button
+            type="button"
+            id="anm-close-btn"
+            class="btn-secondary btn-compact"
+            aria-label="ବନ୍ଦ · Close"
+          >
+            <span id="anm-close-label" lang="or">× ବନ୍ଦ</span>
+          </button>
+        </div>
+
+        <div class="anm-preview-box">
+          <pre id="anm-slip-preview" class="anm-slip-preview"></pre>
+          <div class="anm-dpdp-note">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <span id="anm-dpdp-label" lang="or"
+              >କୌଣସି ଫୋନ୍ ବା ଆଧାର ନମ୍ବର ନାହିଁ (DPDP ସୁରକ୍ଷିତ)</span
+            >
+          </div>
+        </div>
+
+        <div class="anm-channel-actions">
+          <button
+            type="button"
+            id="anm-share-btn"
+            class="btn-primary btn-full hidden"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="M8.6 13.5l6.8 4" />
+              <path d="M15.4 6.5l-6.8 4" />
+            </svg>
+            <span id="anm-share-label" lang="or">ସେୟାର୍ କରନ୍ତୁ</span>
+          </button>
+
+          <a
+            id="anm-sms-link"
+            href="sms:?body="
+            class="btn-secondary btn-full anm-sms-link"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span id="anm-sms-label" lang="or">SMS ପଠାନ୍ତୁ</span>
+          </a>
+
+          <button
+            type="button"
+            id="anm-copy-btn"
+            class="btn-secondary btn-full"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="anm-copy-label" lang="or">କପି କରନ୍ତୁ</span>
+          </button>
+        </div>
       </div>
     </div>
 
