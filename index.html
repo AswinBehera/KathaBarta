@@ -35,12 +35,40 @@
   </head>
   <body>
     <div class="app-shell">
-      <!-- Minimal, Uncluttered Header -->
+      <!-- Floating Glass Sticky Header -->
       <header class="app-header">
         <div class="header-main">
-          <div class="brand-block">
-            <h1 class="brand-odia" lang="or">କଥାବାର୍ତ୍ତା</h1>
-            <span class="brand-en" lang="en">KathaBarta</span>
+          <div class="brand-lockup">
+            <svg
+              class="brand-logo-svg"
+              viewBox="0 0 32 32"
+              width="26"
+              height="26"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 6v20M5 16l9-10M9.8 12.6L15 26"
+                fill="none"
+                stroke="#0F766E"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M17.5 6h5.2a4.6 4.6 0 0 1 0 9.2h-5.2V6zm0 9.2h6a5.4 5.4 0 0 1 0 10.8h-6V15.2z"
+                fill="none"
+                stroke="#E85D04"
+                stroke-width="2.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-block">
+              <h1 id="brand-title" class="brand-odia" lang="or">କଥାବାର୍ତ୍ତା</h1>
+              <span id="brand-subtitle" class="brand-en" lang="en"
+                >KathaBarta</span
+              >
+            </div>
           </div>
 
           <div class="header-actions">
@@ -59,6 +87,37 @@
               <span id="sync-pill-text">ଅଫଲାଇନ୍ · 0 ବାକି</span>
             </div>
 
+            <!-- Asymmetric Language Segmented Pill -->
+            <div
+              id="lang-toggle-group"
+              class="lang-pill"
+              role="radiogroup"
+              aria-label="Language toggle"
+            >
+              <button
+                type="button"
+                id="lang-btn-or"
+                class="lang-pill-btn active"
+                role="radio"
+                aria-checked="true"
+                data-lang="or"
+                lang="or"
+              >
+                ଓଡ଼ିଆ
+              </button>
+              <button
+                type="button"
+                id="lang-btn-en"
+                class="lang-pill-btn"
+                role="radio"
+                aria-checked="false"
+                data-lang="en"
+                lang="en"
+              >
+                EN
+              </button>
+            </div>
+
             <button
               type="button"
               id="privacy-btn"
@@ -66,12 +125,13 @@
               aria-haspopup="dialog"
               aria-controls="privacy-sheet"
               aria-label="ଗୋପନୀୟତା · Privacy"
+              title="ଗୋପନୀୟତା · Privacy"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" />
                 <path d="M9.5 12.2l1.8 1.8 3.6-3.8" />
               </svg>
-              <span lang="or">ଗୋପନୀୟତା</span>
+              <span id="privacy-btn-label" lang="or">ଗୋପନୀୟତା</span>
             </button>
 
             <button
@@ -80,13 +140,17 @@
               class="btn-demo-pill"
               aria-haspopup="dialog"
               aria-controls="demo-sheet"
+              aria-label="Demo & Role Drawer"
             >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <svg class="icon demo-pill-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 7h16" />
                 <path d="M4 12h16" />
                 <path d="M4 17h10" />
               </svg>
-              <span lang="or">ଡେମୋ · Demo</span>
+              <span id="demo-btn-label-full" class="demo-label-full" lang="or"
+                >ଡେମୋ · Demo</span
+              >
+              <span class="demo-label-short" lang="en">Demo</span>
             </button>
 
             <button
@@ -99,7 +163,7 @@
                 <path d="M8 11l4 4 4-4" />
                 <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
               </svg>
-              <span>Install</span>
+              <span id="install-btn-label">Install</span>
             </button>
           </div>
         </div>
@@ -118,8 +182,12 @@
         >
           <!-- Welcoming Worker Greeting -->
           <div class="worker-greeting">
-            <h2 class="greeting-odia" lang="or">ସ୍ୱାଗତ, ସୁନୀତା ମହାନ୍ତି</h2>
-            <p class="greeting-sub">ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା</p>
+            <h2 id="worker-greeting-title" class="greeting-odia" lang="or">
+              ସ୍ୱାଗତ, ସୁନୀତା ମହାନ୍ତି
+            </h2>
+            <p id="worker-greeting-sub" class="greeting-sub">
+              ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା
+            </p>
           </div>
 
           <!-- Offline / Ready Queue Banner (only shown when relevant) -->
@@ -150,36 +218,89 @@
             </button>
           </div>
 
-          <!-- Hero Record Card -->
+          <!-- Hero Record Card with 24-Spoke Konark Chakra Wheel -->
           <div class="card record-card">
             <div class="record-cta-wrap">
-              <button
-                type="button"
-                id="record-btn"
-                class="record-circle-btn"
-                aria-pressed="false"
-                aria-label="କଥା କୁହନ୍ତୁ · Tap to speak"
-              >
+              <div class="konark-wheel-wrap" id="konark-wheel-wrap">
+                <div class="konark-halo" aria-hidden="true"></div>
                 <svg
-                  id="record-icon-mic"
-                  class="icon-xl"
-                  viewBox="0 0 24 24"
+                  id="konark-chakra-svg"
+                  class="konark-svg"
+                  viewBox="0 0 136 136"
+                  width="136"
+                  height="136"
                   aria-hidden="true"
                 >
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0" />
-                  <path d="M12 18v3" />
-                  <path d="M9 21h6" />
+                  <circle
+                    class="konark-ring-outer"
+                    cx="68"
+                    cy="68"
+                    r="64"
+                    fill="none"
+                  />
+                  <circle
+                    class="konark-ring-inner"
+                    cx="68"
+                    cy="68"
+                    r="53"
+                    fill="none"
+                  />
+                  <g id="konark-spokes">
+                    <g class="konark-spoke" data-spoke="0" transform="rotate(0 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="1" transform="rotate(15 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="2" transform="rotate(30 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="3" transform="rotate(45 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="4" transform="rotate(60 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="5" transform="rotate(75 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="6" transform="rotate(90 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="7" transform="rotate(105 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="8" transform="rotate(120 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="9" transform="rotate(135 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="10" transform="rotate(150 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="11" transform="rotate(165 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="12" transform="rotate(180 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="13" transform="rotate(195 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="14" transform="rotate(210 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="15" transform="rotate(225 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="16" transform="rotate(240 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="17" transform="rotate(255 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="18" transform="rotate(270 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="19" transform="rotate(285 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="20" transform="rotate(300 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="21" transform="rotate(315 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="22" transform="rotate(330 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                    <g class="konark-spoke" data-spoke="23" transform="rotate(345 68 68)"><line x1="68" y1="15" x2="68" y2="4" /><circle cx="68" cy="4" r="1.7" /></g>
+                  </g>
                 </svg>
-                <svg
-                  id="record-icon-stop"
-                  class="icon-xl hidden"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+
+                <button
+                  type="button"
+                  id="record-btn"
+                  class="record-circle-btn"
+                  aria-pressed="false"
+                  aria-label="କଥା କୁହନ୍ତୁ · Tap to speak"
                 >
-                  <rect x="6" y="6" width="12" height="12" rx="2" />
-                </svg>
-              </button>
+                  <svg
+                    id="record-icon-mic"
+                    class="icon-xl"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0" />
+                    <path d="M12 18v3" />
+                    <path d="M9 21h6" />
+                  </svg>
+                  <svg
+                    id="record-icon-stop"
+                    class="icon-xl hidden"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                </button>
+              </div>
 
               <div class="record-label-stack">
                 <span id="record-btn-odia" class="odia-primary" lang="or"
@@ -188,13 +309,18 @@
                 <span id="record-btn-en" class="subtitle-en" lang="en"
                   >Tap to speak</span
                 >
+                <span
+                  id="record-countdown"
+                  class="record-countdown hidden"
+                  aria-live="off"
+                ></span>
               </div>
             </div>
 
             <!-- Compact Live Transcript Box -->
             <div id="recording-box" class="recording-box">
               <div class="recording-meta-row">
-                <span class="field-kicker" lang="or"
+                <span id="recording-box-kicker" class="field-kicker" lang="or"
                   >ମୁଁ ଯାହା ଶୁଣିଲି · What I heard</span
                 >
                 <div
@@ -232,7 +358,9 @@
                     <path d="M4 19h16" />
                     <path d="M7 14l7-7 3 3-7 7H7v-3z" />
                   </svg>
-                  <span lang="or">ଟାଇପ୍ / ଖାତା ଫଟୋ · Type or Note Photo</span>
+                  <span id="open-fallback-label" lang="or"
+                    >ଟାଇପ୍ / ଖାତା ଫଟୋ · Type or Note Photo</span
+                  >
                 </button>
               </div>
             </div>
@@ -431,7 +559,9 @@
                 <h3 id="priority-heading" class="heading-odia" lang="or">
                   ଆଜିର ଜରୁରୀ ଭେଟ
                 </h3>
-                <p class="subtitle-en" lang="en">Today's priority visits</p>
+                <p id="priority-sub" class="subtitle-en" lang="en">
+                  Today's priority visits
+                </p>
               </div>
               <button
                 type="button"
@@ -443,9 +573,10 @@
                   <path d="M15.5 8.5a5 5 0 0 1 0 7" />
                   <path d="M18.5 5.5a9 9 0 0 1 0 13" />
                 </svg>
-                <span lang="or">ଶୁଣନ୍ତୁ · Listen</span>
+                <span id="listen-priority-label" lang="or">ଶୁଣନ୍ତୁ · Listen</span>
               </button>
             </div>
+            <p id="priority-voice-note" class="voice-note hidden" role="status"></p>
             <div id="priority-visits-list" class="register-list"></div>
           </section>
         </section>
@@ -460,8 +591,10 @@
           <!-- Ward List View -->
           <div id="ward-list-view">
             <div class="section-block">
-              <h2 class="heading-odia" lang="or">ୱାର୍ଡ ୪ ଘର ତାଲିକା</h2>
-              <p class="subtitle-en" lang="en">
+              <h2 id="ward-list-title" class="heading-odia" lang="or">
+                ୱାର୍ଡ ୪ ଘର ତାଲିକା
+              </h2>
+              <p id="ward-list-sub" class="subtitle-en" lang="en">
                 Ward 4, Khordha · 12 households stored on this phone
               </p>
             </div>
@@ -574,10 +707,10 @@
               role="tabpanel"
               aria-labelledby="subtab-confirm"
             >
-              <!-- Saved + 10s Undo Banner -->
+              <!-- Saved + 10s Floating Glass Undo Toast -->
               <div
                 id="save-undo-banner"
-                class="notice-bar notice-green hidden"
+                class="notice-bar notice-green undo-glass-toast hidden"
                 role="status"
                 aria-live="polite"
               >
@@ -613,7 +746,7 @@
                   <path d="M12 8v4" />
                   <path d="M12 15h.01" />
                 </svg>
-                <span
+                <span id="sensitive-id-text"
                   >Sensitive ID numbers are never stored · ଆଧାର ବା ଫୋନ୍ ନମ୍ବର
                   ରଖାଯାଏ ନାହିଁ</span
                 >
@@ -621,10 +754,10 @@
 
               <!-- Empty state when opened from Ward list with no active draft -->
               <div id="confirm-empty-state" class="card empty-confirm hidden">
-                <p class="odia-body" lang="or">
+                <p id="confirm-empty-title" class="odia-body" lang="or">
                   ଏହି ଘର ପାଇଁ କୌଣସି ନୂଆ ଭେଟ ରେକର୍ଡ ହୋଇନାହିଁ।
                 </p>
-                <p class="subtitle-en" lang="en">
+                <p id="confirm-empty-sub" class="subtitle-en" lang="en">
                   No pending update for this household yet. Record a visit or
                   view Household History.
                 </p>
@@ -638,7 +771,9 @@
                     <path d="M5 11a7 7 0 0 0 14 0" />
                     <path d="M12 18v3" />
                   </svg>
-                  <span lang="or">କଥା କୁହନ୍ତୁ · Record visit</span>
+                  <span id="empty-record-label" lang="or"
+                    >କଥା କୁହନ୍ତୁ · Record visit</span
+                  >
                 </button>
               </div>
 
@@ -656,46 +791,65 @@
                       alt="Attached paper note"
                     />
                     <div class="draft-photo-info">
-                      <strong lang="or">ଖାତା ଫଟୋ ଯୋଡ଼ାଯାଇଛି</strong>
-                      <p class="subtitle-en" lang="or">
+                      <strong id="draft-photo-title" lang="or"
+                        >ଖାତା ଫଟୋ ଯୋଡ଼ାଯାଇଛି</strong
+                      >
+                      <p id="draft-photo-sub" class="subtitle-en" lang="or">
                         ସଂଖ୍ୟା ଟ୍ୟାପ୍ କରି ଯାଞ୍ଚ କରନ୍ତୁ · ସେଭ୍ କଲେ ଫଟୋ ଡିଲିଟ୍ ହେବ
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <!-- Odia Caption Banner + Replay -->
-                <div id="odia-caption-box" class="card caption-banner">
-                  <div class="caption-top">
-                    <span class="field-kicker" lang="or">ଓଡ଼ିଆ ସାରାଂଶ</span>
+                <!-- Verification Card: Header with 48px Listen Button + Summary + Verbatim Provenance + Diff Rows -->
+                <div class="card confirm-rows-card">
+                  <div class="verify-card-header">
+                    <div class="verify-card-titles">
+                      <h3 id="confirm-card-heading" class="heading-odia" lang="or">
+                        ଏଗୁଡ଼ିକୁ ଯାଞ୍ଚ କରନ୍ତୁ
+                      </h3>
+                      <p id="confirm-card-sub" class="subtitle-en" lang="or">
+                        ସଂଖ୍ୟା ବଦଳାଇବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ
+                      </p>
+                    </div>
                     <button
                       type="button"
                       id="replay-confirm-speech-btn"
-                      class="btn-secondary btn-compact"
+                      class="btn-secondary btn-compact verify-listen-btn"
                     >
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                         <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                        <path d="M18.5 5.5a9 9 0 0 1 0 13" />
                       </svg>
-                      <span lang="or">ପୁଣି ଶୁଣନ୍ତୁ</span>
+                      <span id="replay-confirm-label" lang="or">ଶୁଣନ୍ତୁ</span>
                     </button>
                   </div>
-                  <p id="odia-caption-text" class="odia-primary" lang="or"></p>
-                  <p id="match-reason-text" class="subtitle-en"></p>
-                </div>
 
-                <!-- Changed & Flagged Rows (Natural Odia) -->
-                <div class="card confirm-rows-card">
-                  <div class="card-section-head">
-                    <h3 class="heading-odia" lang="or">ଏଗୁଡ଼ିକୁ ଯାଞ୍ଚ କରନ୍ତୁ</h3>
-                    <p class="subtitle-en" lang="or">
-                      ସଂଖ୍ୟା ବଦଳାଇବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ
-                    </p>
+                  <p
+                    id="confirm-voice-note"
+                    class="voice-note hidden"
+                    role="status"
+                  ></p>
+
+                  <!-- Summary Caption -->
+                  <div id="odia-caption-box" class="caption-inline-box">
+                    <p id="odia-caption-text" class="odia-primary" lang="or"></p>
+                    <p id="match-reason-text" class="subtitle-en"></p>
                   </div>
+
+                  <!-- Verbatim Spoken Transcript Provenance (never translated) -->
+                  <div id="confirm-verbatim-box" class="verbatim-box hidden">
+                    <span id="confirm-verbatim-label" class="field-kicker" lang="or"
+                      >ମୁଁ ଯାହା ଶୁଣିଲି</span
+                    >
+                    <p id="confirm-verbatim-text" class="verbatim-text"></p>
+                  </div>
+
                   <div id="confirm-changes-list" class="register-list"></div>
                 </div>
 
-                <!-- Care Reminder from History (Natural Odia) -->
+                <!-- Care Reminder from History -->
                 <div id="care-reminder-box" class="card reminder-card hidden">
                   <div class="reminder-head">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -704,13 +858,28 @@
                       <path d="M16 3v4" />
                       <path d="M4 10h16" />
                     </svg>
-                    <span lang="or">ମନେରଖନ୍ତୁ</span>
+                    <span id="care-reminder-heading" lang="or">ମନେରଖନ୍ତୁ</span>
                   </div>
                   <p id="care-reminder-odia" class="odia-body" lang="or"></p>
                 </div>
 
-                <!-- Confirmation Actions -->
+                <!-- Confirmation Actions + Implausible Save Gate + Zero-Pressure Recheck -->
                 <div class="confirm-actions-card card">
+                  <div
+                    id="save-gate-notice"
+                    class="notice-inline notice-amber hidden"
+                    role="alert"
+                  >
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 4L3 19h18L12 4z" />
+                      <path d="M12 10v4" />
+                      <path d="M12 17h.01" />
+                    </svg>
+                    <span id="save-gate-text" lang="or"
+                      >ଅସମ୍ଭବ ମାପ ମିଳିଛି — ସେଭ୍ କରିବା ପୂର୍ବରୁ ସଂଖ୍ୟା ଟ୍ୟାପ୍ କରି ସଂଶୋଧନ କରନ୍ତୁ।</span
+                    >
+                  </div>
+
                   <button
                     type="button"
                     id="confirm-reply-chip"
@@ -719,7 +888,7 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
-                    <span lang="or">ହଁ, ଠିକ୍ ଅଛି</span>
+                    <span id="confirm-reply-label" lang="or">ହଁ, ଠିକ୍ ଅଛି</span>
                   </button>
 
                   <div class="save-action-row">
@@ -735,7 +904,7 @@
                         <path d="M17 21v-8H7v8" />
                         <path d="M7 3v5h8" />
                       </svg>
-                      <span lang="or">ସେଭ୍ କରନ୍ତୁ (Save)</span>
+                      <span id="save-visit-label" lang="or">ସେଭ୍ କରନ୍ତୁ</span>
                     </button>
 
                     <button
@@ -748,8 +917,58 @@
                         <path d="M5 11a7 7 0 0 0 14 0" />
                         <path d="M12 18v3" />
                       </svg>
-                      <span lang="or">ଆଉଥରେ କୁହନ୍ତୁ</span>
+                      <span id="record-again-label" lang="or">ଆଉଥରେ କୁହନ୍ତୁ</span>
                     </button>
+                  </div>
+
+                  <!-- Zero-Pressure Recheck Scheduler -->
+                  <button
+                    type="button"
+                    id="recheck-next-visit-btn"
+                    class="btn-secondary btn-full recheck-btn"
+                  >
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span id="recheck-next-visit-label" lang="or"
+                      >ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ</span
+                    >
+                  </button>
+
+                  <!-- Muted 2-Tap Override Link (only shown when Implausible Save Gate is active) -->
+                  <div id="save-anyway-wrap" class="save-anyway-wrap hidden">
+                    <button
+                      type="button"
+                      id="save-anyway-btn"
+                      class="btn-link-muted"
+                    >
+                      <span id="save-anyway-label" lang="or">ତଥାପି ସେଭ୍ କରନ୍ତୁ</span>
+                    </button>
+                    <div
+                      id="save-anyway-confirm-row"
+                      class="save-anyway-confirm hidden"
+                    >
+                      <span id="save-anyway-confirm-prompt" class="subtitle-en" lang="or"
+                        >ନିଶ୍ଚିତ କି? ଏହି ଅସମ୍ଭବ ମାପ ସହିତ ସେଭ୍ କରିବେ?</span
+                      >
+                      <div class="inline-btn-row">
+                        <button
+                          type="button"
+                          id="save-anyway-confirm-yes"
+                          class="btn-danger btn-compact"
+                        >
+                          <span id="save-anyway-yes-label" lang="or">ହଁ, ସେଭ୍ କରନ୍ତୁ</span>
+                        </button>
+                        <button
+                          type="button"
+                          id="save-anyway-confirm-no"
+                          class="btn-secondary btn-compact"
+                        >
+                          <span id="save-anyway-no-label" lang="or">ବାତିଲ୍</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1133,7 +1352,7 @@
     <!-- =============================================================== -->
     <div
       id="demo-sheet"
-      class="sheet-backdrop hidden"
+      class="sheet-backdrop demo-backdrop hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="demo-sheet-title"
@@ -1144,8 +1363,9 @@
             <h2 id="demo-sheet-title" class="heading-odia" lang="or">
               ଡେମୋ ଓ ଭୂମିକା
             </h2>
-            <p class="subtitle-en" lang="en">
-              Role switcher, scripted samples &amp; field toggles
+            <p id="demo-sheet-subtitle" class="subtitle-en" lang="en">
+              Judge &amp; ASHA Training Sandbox · Hidden in field builds
+              (DEMO_MODE = false)
             </p>
           </div>
           <button
@@ -1336,11 +1556,11 @@
           </button>
         </div>
 
-        <ul class="privacy-list">
+        <ul id="privacy-list" class="privacy-list">
           <li>
             <strong>Ephemeral audio &amp; paper-note photos:</strong>
             Voice clips and paper-note photos are deleted from this phone the
-            moment you tap Save.
+            moment you tap Save or Check Next Visit.
           </li>
           <li>
             <strong>Zero national ID or phone storage:</strong>
@@ -1359,6 +1579,10 @@
             for text extraction.
           </li>
         </ul>
+        <p id="privacy-mohfw-note" class="privacy-disclaimer">
+          Screening alerts follow MoHFW guidelines and do not replace ANM or
+          doctor diagnosis.
+        </p>
       </div>
     </div>
 
@@ -1486,6 +1710,18 @@
           </table>
         </div>
       </div>
+    </div>
+    <!-- Floating Glass Confirmation Toast (Recheck / Brief Actions) -->
+    <div
+      id="app-toast"
+      class="app-toast hidden"
+      role="status"
+      aria-live="polite"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12.5l4.2 4.2L19 7" />
+      </svg>
+      <span id="app-toast-text"></span>
     </div>
   </body>
 </html>

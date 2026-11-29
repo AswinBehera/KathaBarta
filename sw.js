@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kathabarta-static-v2';
-const FONT_CACHE_NAME = 'kathabarta-fonts-v2';
+const CACHE_NAME = 'kathabarta-v2.5';
+const FONT_CACHE_NAME = 'kathabarta-fonts-v2.5';
 
 const APP_SHELL_FILES = [
   './',

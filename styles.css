@@ -164,13 +164,22 @@ body {
   background-color: var(--bg-page);
 }
 
-/* Minimal, Uncluttered Header */
+/* Sticky Floating Glass Header (Layer 1 of 4) */
 .app-header {
-  background-color: var(--bg-card);
+  background-color: var(--bg-page);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 25;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .app-header {
+    background-color: rgba(246, 244, 239, 0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
 }
 
 .header-main {
@@ -183,25 +192,40 @@ body {
   min-height: 60px;
 }
 
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.brand-logo-svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: block;
+}
+
 .brand-block {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
   min-width: 0;
 }
 
 .brand-odia {
   margin: 0;
   font-family: var(--font-odia);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.35;
+  letter-spacing: 0;
   color: var(--primary);
   white-space: nowrap;
 }
 
 .brand-en {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-secondary);
   line-height: 1.2;
@@ -210,8 +234,44 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
+}
+
+/* Asymmetric Language Segmented Pill (ଓଡ଼ିଆ | EN) */
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+}
+
+.lang-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  min-width: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-main);
+  font-family: var(--font-odia);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.lang-pill-btn.active {
+  background-color: var(--primary);
+  color: #ffffff;
 }
 
 .btn-header-compact,
@@ -222,8 +282,8 @@ body {
   gap: 5px;
   min-height: 48px;
   min-width: 48px;
-  padding: 6px 10px;
-  background-color: var(--bg-page);
+  padding: 6px 9px;
+  background-color: var(--bg-card);
   color: var(--text-main);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -238,11 +298,39 @@ body {
   display: none;
 }
 
-@media (min-width: 440px) {
+.demo-label-full {
+  display: none;
+}
+
+.demo-label-short {
+  display: inline;
+}
+
+.demo-pill-icon {
+  display: none;
+}
+
+@media (min-width: 400px) {
+  .demo-pill-icon {
+    display: inline-block;
+  }
+}
+
+@media (min-width: 480px) {
   .brand-odia {
-    font-size: 21px;
+    font-size: 20px;
   }
 
+  .demo-label-full {
+    display: inline;
+  }
+
+  .demo-label-short {
+    display: none;
+  }
+}
+
+@media (min-width: 560px) {
   .btn-header-compact span {
     display: inline;
   }
@@ -250,7 +338,7 @@ body {
 
 .btn-demo-pill {
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   background-color: var(--primary-tint);
   border-color: var(--primary);
   color: var(--primary);
@@ -324,9 +412,10 @@ select:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px;
+  box-shadow: 0 2px 8px rgba(27, 27, 27, 0.06);
 }
 
-/* Record Card — Production Hero */
+/* Record Card — Production Hero with 24-Spoke Konark Chakra Wheel */
 .record-card {
   display: flex;
   flex-direction: column;
@@ -337,12 +426,84 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0 4px;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+
+.konark-wheel-wrap {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.konark-halo {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background-color: rgba(15, 118, 110, 0.1);
+  pointer-events: none;
+  transition: transform 220ms ease, background-color 220ms ease;
+}
+
+.konark-wheel-wrap.is-recording .konark-halo {
+  transform: scale(1.06);
+  background-color: rgba(15, 118, 110, 0.14);
+}
+
+.konark-wheel-wrap.is-warn .konark-halo {
+  background-color: rgba(180, 83, 9, 0.12);
+}
+
+.konark-svg {
+  position: absolute;
+  inset: 0;
+  width: 136px;
+  height: 136px;
+  pointer-events: none;
+}
+
+.konark-ring-outer,
+.konark-ring-inner {
+  stroke: #d5cfc2;
+  stroke-width: 1.25;
+}
+
+.konark-spoke line {
+  stroke: #d5cfc2;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  transition: stroke 180ms ease;
+}
+
+.konark-spoke circle {
+  fill: #d5cfc2;
+  transition: fill 180ms ease;
+}
+
+.konark-spoke.spoke-active line {
+  stroke: #0f766e;
+}
+
+.konark-spoke.spoke-active circle {
+  fill: #0f766e;
+}
+
+.konark-spoke.spoke-warn line {
+  stroke: #b45309;
+}
+
+.konark-spoke.spoke-warn circle {
+  fill: #b45309;
 }
 
 /* 96px Circular Record Button */
 .record-circle-btn {
+  position: relative;
+  z-index: 2;
   width: 96px;
   height: 96px;
   border-radius: 50%;
@@ -374,6 +535,20 @@ select:focus-visible {
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+.record-countdown {
+  margin-top: 2px;
+  font-family: var(--font-odia);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  line-height: 1.4;
+}
+
+.record-countdown.is-warn {
+  color: #b45309;
 }
 
 /* Live Transcript & Waveform */
@@ -689,6 +864,14 @@ select:focus-visible {
   min-width: 0;
 }
 
+.priority-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
 .priority-row-title {
   font-family: var(--font-odia);
   font-size: 18px;
@@ -701,6 +884,14 @@ select:focus-visible {
   font-family: var(--font-odia);
   font-size: 14px;
   line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.voice-note {
+  margin: 4px 0 0;
+  font-family: var(--font-odia);
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
@@ -787,6 +978,22 @@ select:focus-visible {
   border-color: var(--green-border);
   background-color: var(--green-bg);
   color: var(--green-text);
+}
+
+/* Floating Glass 10-Second Undo Toast (Layer 2 of 4) */
+.undo-glass-toast {
+  background-color: #ffffff;
+  border: 1px solid var(--green-border);
+  color: var(--green-text);
+  box-shadow: 0 4px 16px rgba(27, 27, 27, 0.1);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .undo-glass-toast {
+    background-color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
 }
 
 .notice-body {
@@ -1315,19 +1522,54 @@ select:focus-visible {
 }
 
 /* Odia-First Verification Card */
-.caption-banner {
+.verify-card-header {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background-color: var(--primary-tint);
-  border-color: var(--primary);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-rule);
 }
 
-.caption-top {
+.verify-card-titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.verify-listen-btn {
+  min-height: 48px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.caption-inline-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background-color: var(--primary-tint);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.verbatim-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verbatim-text {
+  margin: 0;
+  font-family: var(--font-odia);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-main);
 }
 
 .card-section-head {
@@ -1336,7 +1578,7 @@ select:focus-visible {
 }
 
 .confirm-rows-card {
-  padding: 14px 14px 6px;
+  padding: 14px 14px 8px;
 }
 
 .confirm-row {
@@ -1468,8 +1710,14 @@ select:focus-visible {
   cursor: pointer;
 }
 
-.reply-chip-btn:hover {
+.reply-chip-btn:hover:not(:disabled) {
   background-color: #d6edea;
+}
+
+.btn-primary:disabled,
+.reply-chip-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .save-action-row {
@@ -1482,6 +1730,51 @@ select:focus-visible {
   min-height: 52px;
   font-family: var(--font-odia);
   font-size: 17px;
+}
+
+.recheck-btn {
+  border-color: var(--amber-border);
+  background-color: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.recheck-btn:hover:not(:disabled) {
+  background-color: #f9ecc9;
+}
+
+.save-anyway-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-rule);
+}
+
+.btn-link-muted {
+  min-height: 48px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-odia);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.save-anyway-confirm {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--red-bg);
+  border: 1px solid var(--red-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
 }
 
 .empty-confirm {
@@ -1847,7 +2140,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom Navigation */
+/* Bottom Navigation — Floating Glass Chrome (Layer 1 of 4) */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -1858,8 +2151,17 @@ select:focus-visible {
   grid-template-columns: repeat(3, 1fr);
   max-width: 960px;
   margin: 0 auto;
-  background-color: var(--bg-card);
+  background-color: var(--bg-page);
   border-top: 1px solid var(--border);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bottom-nav {
+    background-color: rgba(246, 244, 239, 0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
 }
 
 .bottom-nav-btn {
@@ -1870,7 +2172,7 @@ select:focus-visible {
   gap: 1px;
   min-height: 60px;
   padding: 6px 4px;
-  background-color: var(--bg-card);
+  background-color: transparent;
   color: var(--text-secondary);
   border: 0;
   border-top: 3px solid transparent;
@@ -1881,7 +2183,7 @@ select:focus-visible {
 .bottom-nav-btn.active {
   color: var(--primary);
   border-top-color: var(--primary);
-  background-color: var(--primary-tint);
+  background-color: rgba(15, 118, 110, 0.1);
 }
 
 .nav-odia {
@@ -1897,16 +2199,35 @@ select:focus-visible {
   line-height: 1.2;
 }
 
-/* Bottom Sheets & Modals (flat, solid scrim, no glass blur) */
+/* Bottom Sheets & Modals */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(27, 27, 27, 0.55);
+  background-color: rgba(27, 27, 27, 0.5);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 12px;
+}
+
+/* Slide-Up Demo Drawer — Floating Glass Layer (Layers 3 & 4) */
+.demo-backdrop {
+  background-color: rgba(27, 27, 27, 0.45);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.demo-backdrop.is-open {
+  opacity: 1;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .demo-backdrop {
+    background-color: rgba(27, 27, 27, 0.28);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
 }
 
 .sheet-card,
@@ -1922,6 +2243,29 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: 0 8px 28px rgba(27, 27, 27, 0.14);
+}
+
+.demo-sheet-card {
+  gap: 16px;
+  transform: translateY(28px);
+  opacity: 0;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.demo-backdrop.is-open .demo-sheet-card {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .demo-sheet-card {
+    background-color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
 }
 
 .modal-card {
@@ -1947,6 +2291,54 @@ select:focus-visible {
   font-size: 14px;
   color: var(--text-main);
   line-height: 1.55;
+}
+
+.privacy-disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border);
+  font-family: var(--font-odia);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* Floating Glass Action Confirmation Toast (Layer 2 of 4) */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: calc(100% - 28px);
+  max-width: 440px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: #ffffff;
+  color: var(--text-main);
+  box-shadow: 0 4px 16px rgba(27, 27, 27, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-odia);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.app-toast .icon {
+  color: var(--primary);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .app-toast {
+    background-color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
 }
 
 /* Numeric Keypad (Standard 0-9 digits) */
@@ -2058,6 +2450,46 @@ select:focus-visible {
 }
 
 /* Responsive Breakpoints */
+@media (max-width: 400px) {
+  .header-main {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .brand-lockup {
+    gap: 5px;
+  }
+
+  .brand-logo-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-odia {
+    font-size: 15.5px;
+  }
+
+  .brand-en {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .lang-pill-btn {
+    min-width: 30px;
+    padding: 4px 5px;
+    font-size: 11.5px;
+  }
+
+  .btn-demo-pill {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 340px) {
   .header-main,
   .app-main {
@@ -2106,7 +2538,12 @@ select:focus-visible {
   }
   .toggle-track,
   .toggle-track::after,
-  .record-circle-btn {
+  .record-circle-btn,
+  .konark-halo,
+  .konark-spoke line,
+  .konark-spoke circle,
+  .demo-backdrop,
+  .demo-sheet-card {
     transition: none;
   }
 }
