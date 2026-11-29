@@ -36,9 +36,14 @@
   </head>
   <body>
     <div class="app-shell">
-      <!-- Floating Glass Sticky Header -->
-      <header class="app-header">
-        <div class="header-main">
+      <!-- Unified Sticky Glass Header Shell + Conditional Slim Amber Offline Dock -->
+      <header class="app-header-shell" id="app-header-shell">
+        <div class="app-header-row">
+          <!-- Option A: Contained Right-to-Left Teal Signal Wave Layer (strictly inside header row) -->
+          <div class="header-wave-layer" id="header-wave-layer" aria-hidden="true">
+            <span class="header-wave-sweep"></span>
+          </div>
+
           <div class="brand-lockup">
             <img
               src="./kathabarta-glass-mark.svg"
@@ -57,31 +62,84 @@
                 ><span class="brand-orange">Barta</span></span
               >
             </div>
+
+            <!-- Co-Branded Demo Session Lockup (collapsed to 0px width when idle) -->
+            <div id="brand-cobrand" class="brand-cobrand" aria-hidden="true">
+              <svg
+                class="cobrand-cross"
+                viewBox="0 0 10 10"
+                width="10"
+                height="10"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 2L8 8M8 2L2 8"
+                  stroke="#0F766E"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="wispr-logo-wrap" aria-label="Wispr Flow">
+                <!-- Verbatim 5-bar waveform symbol from wispr-flow-svg.svg (< 400px screens) -->
+                <svg
+                  class="wispr-svg wispr-svg-symbol"
+                  viewBox="0 0 126 125"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="#1A1A1A" />
+                  <path d="M62.9648 20.3242C58.0022 20.3242 53.9805 24.338 53.9805 29.2907V94.1185C53.9805 99.0712 58.0022 103.085 62.9648 103.085C67.9273 103.085 71.9491 99.0712 71.9491 94.1185V29.2907C71.9491 24.338 67.9273 20.3242 62.9648 20.3242Z" fill="#1A1A1A" />
+                  <path d="M35.9765 56.9089C31.0139 56.9089 26.9922 60.9227 26.9922 65.8754V102.832C26.9922 107.785 31.0139 111.798 35.9765 111.798C40.939 111.798 44.9608 107.785 44.9608 102.832V65.8754C44.9608 60.9227 40.939 56.9089 35.9765 56.9089Z" fill="#1A1A1A" />
+                  <path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="#1A1A1A" />
+                  <path d="M89.955 56.9089C84.9925 56.9089 80.9707 60.9227 80.9707 65.8754V102.832C80.9707 107.785 84.9925 111.798 89.955 111.798C94.9175 111.798 98.9393 107.785 98.9393 102.832V65.8754C98.9393 60.9227 94.9175 56.9089 89.955 56.9089Z" fill="#1A1A1A" />
+                </svg>
+                <!-- Verbatim full Wispr Flow mark from wispr-flow-svg.svg (>= 400px screens) -->
+                <svg
+                  class="wispr-svg wispr-svg-full"
+                  viewBox="0 0 807 131"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <g clip-path="url(#clip0_1772_1239)">
+                    <path d="M718.449 108L698 43H718.575L724.415 64.1883C725.942 69.7798 727.335 76.1532 728.35 82.6453C729.491 75.7573 730.129 73.2832 732.923 64.1883L739.401 43H759.464L765.429 64.1883C766.067 66.3953 769.113 78.4887 769.751 82.6453C770.515 77.9642 773.56 66.5239 774.199 64.1883L780.299 43H801L778.772 108H760.614L754.513 87.3263C751.342 76.6678 749.689 68.998 749.302 66.2666C748.789 68.998 747.648 74.065 743.588 87.7122L737.496 107.99H718.449V108Z" fill="#1A1A1A" />
+                    <path d="M627.85 75.6798C627.85 55.0898 642.96 41.2798 663.81 41.2798C684.66 41.2798 699.64 55.0898 699.64 75.6798C699.64 96.2698 684.53 109.95 663.81 109.95C643.09 109.95 627.85 96.2698 627.85 75.6798ZM648.04 75.5498C648.04 85.4498 654.42 91.9698 663.81 91.9698C673.2 91.9698 679.45 85.4598 679.45 75.5498C679.45 65.6398 673.07 59.2598 663.81 59.2598C654.55 59.2598 648.04 65.7698 648.04 75.5498Z" fill="#1A1A1A" />
+                    <path d="M585.47 71.7999H546.87V108.42H526.34V14.6499H586.02V33.6599H546.86V53.2999H585.46V71.7999H585.47Z" fill="#1A1A1A" />
+                    <path d="M499.43 42.7999V61.8299H493C481.45 61.8299 474.49 66.9499 474.49 79.9399V108.42H454.28V42.9299H473.31V54.9299L474.36 52.6499C477.12 46.2199 482.89 41.8899 491.68 41.8899C494.04 41.8899 496.67 42.1499 499.42 42.8099L499.43 42.7999Z" fill="#1A1A1A" />
+                    <path d="M377.75 130.07V42.9H396.13V52.74L397.14 50.99C400.69 45.16 408.67 41.23 417.67 41.23C435.28 41.23 447.58 53.52 447.58 73.92C447.58 94.32 436.68 108.39 417.8 108.39C409.06 108.39 400.95 105.1 397.27 100.28V130.07H377.75ZM397.39 74.94C397.39 84.44 403.73 90.78 412.85 90.78C421.97 90.78 427.93 84.32 427.93 74.94C427.93 65.56 422.1 59.1 412.85 59.1C403.6 59.1 397.39 65.44 397.39 74.94Z" fill="#1A1A1A" />
+                    <path d="M314.6 87.75H333.55C333.81 92.29 337.18 95.02 343.29 95.02C349.4 95.02 352.38 92.81 352.38 89.44C352.38 87.49 351.34 85.42 346.54 84.38L334.6 81.78C322.66 79.18 316.82 73.99 316.82 62.57C316.82 49.07 328.37 41.28 343.95 41.28C359.53 41.28 369.52 50.11 369.52 63.22H350.57C350.57 58.81 347.84 55.82 343.04 55.82C338.5 55.82 335.64 58.16 335.64 61.66C335.64 64.65 338.11 66.33 342.65 67.37L354.72 69.97C365.36 72.31 371.21 77.24 371.21 87.62C371.21 101.51 359.4 109.95 342.52 109.95C325.64 109.95 314.61 100.86 314.61 87.75H314.6Z" fill="#1A1A1A" />
+                    <path d="M297.79 35.18C291.58 35.18 286.64 30.24 286.64 24.03C286.64 17.82 291.58 13.01 297.79 13.01C304 13.01 308.81 17.83 308.81 24.03C308.81 30.23 303.87 35.18 297.79 35.18ZM288.15 108.42V42.81H307.66V108.43H288.15V108.42Z" fill="#1A1A1A" />
+                    <path d="M184.707 108L158 15H178.336L190.005 55.346C191.571 60.8801 193.014 66.4044 194.458 75.5784C195.901 66.4044 197.344 61.1281 198.91 55.346L209.857 15H231.637L242.099 55.346C243.542 60.9991 244.985 66.6523 246.552 75.5784C248.356 66.1564 249.676 60.9991 251.242 55.5939L263.148 15H283L255.809 108H236.801L220.557 46.9158L203.838 108H184.707Z" fill="#1A1A1A" />
+                    <path d="M624.44 91.1899H615.49C613.74 91.1899 612.32 89.7699 612.32 88.0199V14.6499H592.81V96.2499C592.81 102.97 598.26 108.42 604.98 108.42H612.33H624.45V91.1899H624.44Z" fill="#1A1A1A" />
+                  </g>
+                  <path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="#1A1A1A" />
+                  <path d="M62.9648 20.3242C58.0022 20.3242 53.9805 24.338 53.9805 29.2907V94.1185C53.9805 99.0712 58.0022 103.085 62.9648 103.085C67.9273 103.085 71.9491 99.0712 71.9491 94.1185V29.2907C71.9491 24.338 67.9273 20.3242 62.9648 20.3242Z" fill="#1A1A1A" />
+                  <path d="M35.9765 56.9089C31.0139 56.9089 26.9922 60.9227 26.9922 65.8754V102.832C26.9922 107.785 31.0139 111.798 35.9765 111.798C40.939 111.798 44.9608 107.785 44.9608 102.832V65.8754C44.9608 60.9227 40.939 56.9089 35.9765 56.9089Z" fill="#1A1A1A" />
+                  <path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="#1A1A1A" />
+                  <path d="M89.955 56.9089C84.9925 56.9089 80.9707 60.9227 80.9707 65.8754V102.832C80.9707 107.785 84.9925 111.798 89.955 111.798C94.9175 111.798 98.9393 107.785 98.9393 102.832V65.8754C98.9393 60.9227 94.9175 56.9089 89.955 56.9089Z" fill="#1A1A1A" />
+                  <defs>
+                    <clipPath id="clip0_1772_1239">
+                      <rect width="655.58" height="117.07" fill="white" transform="translate(151 13)" />
+                    </clipPath>
+                  </defs>
+                </svg>
+                <span class="wispr-glint-sweep" aria-hidden="true"></span>
+              </span>
+            </div>
           </div>
 
           <div class="header-actions">
-            <!-- Conditional Sync Pill: shown ONLY when offline clips are queued -->
-            <button
-              type="button"
-              id="sync-pill"
-              class="sync-pill sync-offline hidden"
-              aria-live="polite"
-            >
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4L3 19h18L12 4z" />
-                <path d="M12 10v4" />
-                <path d="M12 17h.01" />
-              </svg>
-              <span id="sync-pill-text">ଅଫଲାଇନ୍ · 0 ବାକି</span>
-            </button>
-
-            <!-- Asymmetric Language Segmented Pill -->
+            <!-- Symmetrical Sliding Language Segmented Pill (ଓଡ଼ିଆ | EN) -->
             <div
               id="lang-toggle-group"
               class="lang-pill"
+              data-lang="or"
               role="radiogroup"
               aria-label="Language toggle"
             >
+              <span class="lang-pill-thumb" aria-hidden="true"></span>
               <button
                 type="button"
                 id="lang-btn-or"
@@ -109,9 +167,10 @@
             <button
               type="button"
               id="privacy-btn"
-              class="btn-header-compact"
+              class="header-glass-pill header-privacy-pill"
               aria-haspopup="dialog"
               aria-controls="privacy-sheet"
+              aria-expanded="false"
               aria-label="ଗୋପନୀୟତା · Privacy"
               title="ଗୋପନୀୟତା · Privacy"
             >
@@ -119,32 +178,34 @@
                 <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" />
                 <path d="M9.5 12.2l1.8 1.8 3.6-3.8" />
               </svg>
-              <span id="privacy-btn-label" lang="or">ଗୋପନୀୟତା</span>
+              <span id="privacy-btn-label" class="header-privacy-label" lang="or">ଗୋପନୀୟତା</span>
             </button>
 
             <button
               type="button"
               id="demo-drawer-btn"
-              class="btn-demo-pill"
+              class="header-glass-pill header-demo-pill"
               aria-haspopup="dialog"
               aria-controls="demo-sheet"
+              aria-expanded="false"
               aria-label="Demo & Role Drawer"
             >
+              <span id="demo-active-dot" class="demo-active-dot hidden" aria-hidden="true"></span>
               <svg class="icon demo-pill-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 7h16" />
                 <path d="M4 12h16" />
                 <path d="M4 17h10" />
               </svg>
               <span id="demo-btn-label-full" class="demo-label-full" lang="or"
-                >ଡେମୋ · Demo</span
+                >ଡେମୋ</span
               >
-              <span class="demo-label-short" lang="en">Demo</span>
+              <span id="demo-btn-label-short" class="demo-label-short" lang="en">Demo</span>
             </button>
 
             <button
               type="button"
               id="pwa-install-btn"
-              class="btn-header-compact hidden"
+              class="header-glass-pill hidden"
             >
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3v12" />
@@ -153,6 +214,34 @@
               </svg>
               <span id="install-btn-label">Install</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Option B: Conditional Slim Amber Offline / Pending Queue Dock -->
+        <div
+          id="offline-status-dock"
+          class="offline-status-dock hidden"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="offline-dock-left">
+            <span class="offline-dock-dot" aria-hidden="true"></span>
+            <span id="offline-dock-text" class="offline-dock-text" lang="or"></span>
+          </div>
+          <div class="offline-dock-right">
+            <button
+              type="button"
+              id="offline-dock-review-btn"
+              class="offline-dock-review-btn hidden"
+            >
+              <span id="offline-dock-review-label" lang="or">ଯାଞ୍ଚ କରନ୍ତୁ →</span>
+            </button>
+            <span
+              id="offline-dock-saved-note"
+              class="offline-dock-saved-note hidden"
+              lang="or"
+              >ଫୋନ୍ରେ ସେଭ୍ ହେଲା</span
+            >
           </div>
         </div>
       </header>
@@ -168,10 +257,13 @@
           role="tabpanel"
           aria-labelledby="nav-record"
         >
-          <!-- Welcoming Worker Greeting -->
+          <!-- Time-Aware Stacked Worker Greeting (Option G2: Apple Health Style) -->
           <div class="worker-greeting">
-            <h2 id="worker-greeting-title" class="greeting-odia" lang="or">
-              ସ୍ୱାଗତ, ସୁନୀତା ମହାନ୍ତି
+            <p id="worker-greeting-eyebrow" class="greeting-eyebrow" lang="or">
+              ସୁପ୍ରଭାତ,
+            </p>
+            <h2 id="worker-greeting-title" class="greeting-worker-name" lang="or">
+              ସୁନୀତା ମହାନ୍ତି
             </h2>
             <p id="worker-greeting-sub" class="greeting-sub">
               ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା
@@ -428,7 +520,7 @@
                   id="type-input"
                   class="type-textarea"
                   rows="3"
-                  placeholder="ଉଦାହରଣ: ଉପର ସାହି, ରମେଶ ବଳିଆ ଘର। ମିଲିର ଓଜନ ୮.୫ କିଲୋ, ପୋଲିଓ ବୁନ୍ଦା।"
+                  placeholder="ଉଦାହରଣ: ଉପର ସାହି, ରମେଶ ବାଲିଆ ଘର। ମିଲିର ଓଜନ ୮.୫ କିଲୋ, ପୋଲିଓ ବୁନ୍ଦା।"
                 ></textarea>
                 <div
                   id="type-error"
@@ -588,7 +680,7 @@
                   <span lang="or">ଯାଞ୍ଚ କରନ୍ତୁ · ଘର ବାଛନ୍ତୁ</span>
                 </p>
                 <h2 class="heading-odia" lang="or" id="disambig-odia">
-                  କେଉଁ ରମେଶ ବଳିଆ? ଉପର ସାହି ନା ତଳ ସାହି?
+                  କେଉଁ ରମେଶ ବାଲିଆ? ଉପର ସାହି ନା ତଳ ସାହି?
                 </h2>
                 <p class="subtitle-en" lang="en" id="disambig-en">
                   Which Ramesh Balia? Upar Sahi or Tala Sahi?
@@ -630,7 +722,7 @@
           <!-- Today's Priority Visits (Derived live from IndexedDB) -->
           <section class="card priority-card" aria-labelledby="priority-heading">
             <div class="priority-head">
-              <div>
+              <div class="priority-head-titles">
                 <h3 id="priority-heading" class="heading-odia" lang="or">
                   ଆଜିର ଜରୁରୀ ଭେଟ
                 </h3>
@@ -638,18 +730,35 @@
                   Today's priority visits
                 </p>
               </div>
-              <button
-                type="button"
-                id="listen-priority-btn"
-                class="btn-audio-chip btn-compact"
-              >
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                  <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-                </svg>
-                <span id="listen-priority-label" lang="or">ଶୁଣନ୍ତୁ · Listen</span>
-              </button>
+              <div class="priority-head-actions">
+                <button
+                  type="button"
+                  id="mamata-sheet-open-btn"
+                  class="btn-secondary btn-compact priority-mamata-btn"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="5" width="16" height="16" rx="2" />
+                    <path d="M8 3v4" />
+                    <path d="M16 3v4" />
+                    <path d="M4 10h16" />
+                    <path d="M8 14h8" />
+                    <path d="M8 17.5h5" />
+                  </svg>
+                  <span id="mamata-sheet-open-label" lang="or">ମମତା ଦିବସ ତାଲିକା</span>
+                </button>
+                <button
+                  type="button"
+                  id="listen-priority-btn"
+                  class="btn-audio-chip btn-compact"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+                  </svg>
+                  <span id="listen-priority-label" lang="or">ଶୁଣନ୍ତୁ · Listen</span>
+                </button>
+              </div>
             </div>
             <p id="priority-voice-note" class="voice-note hidden" role="status"></p>
             <div id="priority-visits-list" class="register-list"></div>
@@ -842,6 +951,63 @@
                 <div id="next-member-pills" class="next-member-pills"></div>
               </div>
 
+              <!-- Option 4A: Post-Save Next Offline Task Continuation Card -->
+              <div
+                id="post-save-next-queue-card"
+                class="card next-offline-card hidden"
+                role="region"
+                aria-live="polite"
+              >
+                <p id="next-queue-heading" class="next-offline-heading" lang="or">
+                  ଆଉ ୧ଟି ଅଫ୍ଲାଇନ୍ ଭେଟ ଯାଞ୍ଚ ବାକି ଅଛି
+                </p>
+                <p id="next-queue-preview" class="subtitle-en" lang="or"></p>
+                <div class="next-offline-actions">
+                  <button
+                    type="button"
+                    id="next-queue-review-btn"
+                    class="btn-primary btn-full"
+                  >
+                    <span id="next-queue-review-label" lang="or"
+                      >ପରବର୍ତ୍ତୀ ଅଫ୍ଲାଇନ୍ ଭେଟ ଯାଞ୍ଚ କରନ୍ତୁ →</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    id="next-queue-list-btn"
+                    class="btn-link-muted next-queue-list-btn"
+                  >
+                    <span id="next-queue-list-label" lang="or"
+                      >ଅଫ୍ଲାଇନ୍ ତାଲିକା ଦେଖନ୍ତୁ</span
+                    >
+                  </button>
+                </div>
+              </div>
+
+              <!-- Option 4A: All Offline Drafts Completed Closure Banner -->
+              <div
+                id="post-save-queue-done-card"
+                class="card queue-done-card hidden"
+                role="status"
+                aria-live="polite"
+              >
+                <div class="queue-done-row">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.2 4.2L19 7" />
+                  </svg>
+                  <span id="queue-done-text" class="odia-body" lang="or"
+                    >ସବୁ ଅଫ୍ଲାଇନ୍ ଯାଞ୍ଚ ସମ୍ପୂର୍ଣ୍ଣ ହେଲା ✓</span
+                  >
+                </div>
+                <button
+                  type="button"
+                  id="queue-done-record-btn"
+                  class="btn-secondary btn-compact"
+                >
+                  <span id="queue-done-record-label" lang="or">ରେକର୍ଡ ସ୍କ୍ରିନ୍କୁ ଫେରନ୍ତୁ</span>
+                </button>
+              </div>
+
               <!-- Sensitive ID Scrubbed Notice -->
               <div
                 id="sensitive-id-notice"
@@ -886,6 +1052,25 @@
 
               <!-- Active Draft Review Container -->
               <div id="confirm-draft-wrap">
+                <!-- Option 4A: Offline Triage Progress Bar -->
+                <div
+                  id="offline-queue-header"
+                  class="offline-queue-bar hidden"
+                  role="region"
+                  aria-label="Offline review queue progress"
+                >
+                  <span id="offline-queue-progress" class="offline-queue-progress" lang="or"
+                    >ଅଫ୍ଲାଇନ୍ ଯାଞ୍ଚ · ୧ / ୨</span
+                  >
+                  <button
+                    type="button"
+                    id="offline-queue-back-btn"
+                    class="offline-queue-back-btn"
+                  >
+                    <span id="offline-queue-back-label" lang="or">← ଅଫ୍ଲାଇନ୍ ତାଲିକା</span>
+                  </button>
+                </div>
+
                 <!-- Module A1: Original Voice Recording Player Strip -->
                 <div
                   id="draft-voice-strip"
@@ -1044,7 +1229,7 @@
                   <button
                     type="button"
                     id="confirm-reply-chip"
-                    class="reply-chip-btn"
+                    class="confirm-hero-cta"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M5 12.5l4.2 4.2L19 7" />
@@ -1052,26 +1237,12 @@
                     <span id="confirm-reply-label" lang="or">ହଁ, ଠିକ୍ ଅଛି</span>
                   </button>
 
-                  <div class="save-action-row">
-                    <button
-                      type="button"
-                      id="save-visit-btn"
-                      class="btn-primary btn-save-large"
-                    >
-                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
-                        />
-                        <path d="M17 21v-8H7v8" />
-                        <path d="M7 3v5h8" />
-                      </svg>
-                      <span id="save-visit-label" lang="or">ସେଭ୍ କରନ୍ତୁ</span>
-                    </button>
-
+                  <!-- Option 3A: Symmetrical Secondary Action Tile Row -->
+                  <div id="confirm-secondary-grid" class="confirm-secondary-grid">
                     <button
                       type="button"
                       id="record-again-btn"
-                      class="btn-secondary"
+                      class="confirm-tile-btn tile-quartz"
                     >
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -1080,32 +1251,30 @@
                       </svg>
                       <span id="record-again-label" lang="or">ଆଉଥରେ କୁହନ୍ତୁ</span>
                     </button>
-                  </div>
 
-                  <!-- Zero-Pressure Recheck Scheduler + Subtle Discard Action -->
-                  <div class="recheck-discard-row">
                     <button
                       type="button"
                       id="recheck-next-visit-btn"
-                      class="btn-secondary recheck-btn"
+                      class="confirm-tile-btn tile-amber"
                     >
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />
                         <path d="M12 7v5l3 2" />
                       </svg>
                       <span id="recheck-next-visit-label" lang="or"
-                        >ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ</span
+                        >ପରବର୍ତ୍ତୀ ଭେଟ</span
                       >
                     </button>
 
                     <button
                       type="button"
                       id="discard-draft-btn"
-                      class="btn-secondary discard-draft-btn"
+                      class="confirm-tile-btn tile-rose"
                     >
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 6l12 12" />
-                        <path d="M18 6l-12 12" />
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M6 6l1 14h10l1-14" />
                       </svg>
                       <span id="discard-draft-label" lang="or">ବାତିଲ୍</span>
                     </button>
@@ -1191,6 +1360,17 @@
                 </p>
               </div>
 
+              <!-- Module N5: Portal Progress Strip -->
+              <div id="portal-progress-strip" class="portal-progress-strip" role="status" aria-live="polite">
+                <div class="portal-strip-row">
+                  <span id="portal-strip-label" class="portal-strip-label" lang="or">ପୋର୍ଟାଲ୍ ପ୍ରଗତି</span>
+                  <strong id="portal-strip-text" class="portal-strip-text" lang="or">୦/୦ · ୦%</strong>
+                </div>
+                <div class="portal-strip-track" aria-hidden="true">
+                  <div id="portal-strip-bar-fill" class="portal-strip-bar-fill"></div>
+                </div>
+              </div>
+
               <!-- Today's Entry Queue Bar -->
               <div class="portal-queue-bar">
                 <div class="portal-queue-top">
@@ -1229,11 +1409,8 @@
                 id="mark-portal-entered-btn"
                 class="btn-primary btn-full"
               >
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12.5l4.2 4.2L19 7" />
-                </svg>
                 <span id="mark-portal-entered-label" lang="or"
-                  >ପୋର୍ଟାଲ୍ରେ ଲେଖିସାରିଲି ✓ (Marked Entered)</span
+                  >ପୋର୍ଟାଲ୍ରେ ଲେଖିସାରିଲି ✓</span
                 >
               </button>
             </div>
@@ -1476,54 +1653,57 @@
         </section>
       </main>
 
-      <!-- Bottom Navigation (ASHA Workspace only) -->
+      <!-- Sliding Jade-Glass Bottom Navigation (ASHA Workspace only) -->
       <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
-        <button
-          type="button"
-          id="nav-record"
-          class="bottom-nav-btn active"
-          data-tab="record"
-          aria-current="page"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="11" rx="3" />
-            <path d="M5 11a7 7 0 0 0 14 0" />
-            <path d="M12 18v3" />
-          </svg>
-          <span class="nav-odia" lang="or">ରେକର୍ଡ</span>
-          <span class="nav-en">Record</span>
-        </button>
+        <div class="bottom-nav-track" id="bottom-nav-track" style="--active-tab: 0" data-lang="or">
+          <div class="bottom-nav-bubble" aria-hidden="true"></div>
+          <button
+            type="button"
+            id="nav-record"
+            class="bottom-nav-btn active"
+            data-tab="record"
+            aria-current="page"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0" />
+              <path d="M12 18v3" />
+            </svg>
+            <span class="nav-odia" lang="or">ରେକର୍ଡ</span>
+            <span class="nav-en">Record</span>
+          </button>
 
-        <button
-          type="button"
-          id="nav-ward"
-          class="bottom-nav-btn"
-          data-tab="ward"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 19h16" />
-            <path d="M5 19V8l7-4 7 4v11" />
-            <path d="M9 19v-6h6v6" />
-          </svg>
-          <span class="nav-odia" lang="or">ୱାର୍ଡ</span>
-          <span class="nav-en">Ward</span>
-        </button>
+          <button
+            type="button"
+            id="nav-ward"
+            class="bottom-nav-btn"
+            data-tab="ward"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19h16" />
+              <path d="M5 19V8l7-4 7 4v11" />
+              <path d="M9 19v-6h6v6" />
+            </svg>
+            <span class="nav-odia" lang="or">ୱାର୍ଡ</span>
+            <span class="nav-en">Ward</span>
+          </button>
 
-        <button
-          type="button"
-          id="nav-export"
-          class="bottom-nav-btn"
-          data-tab="export"
-        >
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="3" width="14" height="18" rx="2" />
-            <path d="M9 8h6" />
-            <path d="M9 12h6" />
-            <path d="M9 16h4" />
-          </svg>
-          <span class="nav-odia" lang="or">ସହାୟକ</span>
-          <span class="nav-en">Helper</span>
-        </button>
+          <button
+            type="button"
+            id="nav-export"
+            class="bottom-nav-btn"
+            data-tab="export"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M9 8h6" />
+              <path d="M9 12h6" />
+              <path d="M9 16h4" />
+            </svg>
+            <span class="nav-odia" lang="or">ସହାୟକ</span>
+            <span class="nav-en">Helper</span>
+          </button>
+        </div>
       </nav>
     </div>
 
@@ -1558,13 +1738,13 @@
               <path d="M6 6l12 12" />
               <path d="M18 6l-12 12" />
             </svg>
-            <span>Close</span>
+            <span id="demo-close-label">Close</span>
           </button>
         </div>
 
         <!-- 1. Role Switcher -->
         <div class="drawer-section">
-          <span class="drawer-section-label">Role Switcher · ଭୂମିକା</span>
+          <span id="demo-sec-role-label" class="drawer-section-label">ଭୂମିକା</span>
           <div class="role-switch-grid" role="radiogroup" aria-label="App role">
             <button
               type="button"
@@ -1574,7 +1754,7 @@
               aria-checked="true"
             >
               <strong lang="or">ASHA କର୍ମୀ</strong>
-              <span>Sunita · Ward 4</span>
+              <span id="role-btn-asha-sub">Sunita · Ward 4</span>
             </button>
             <button
               type="button"
@@ -1584,15 +1764,15 @@
               aria-checked="false"
             >
               <strong lang="or">ସୁପରଭାଇଜର</strong>
-              <span>ANM · Khordha Block</span>
+              <span id="role-btn-supervisor-sub">ANM · Khordha Block</span>
             </button>
           </div>
         </div>
 
         <!-- 2. Sample Recordings -->
         <div class="drawer-section">
-          <span class="drawer-section-label"
-            >Sample Recordings · ନମୁନା କଥାବାର୍ତ୍ତା</span
+          <span id="demo-sec-samples-label" class="drawer-section-label"
+            >ନମୁନା କଥାବାର୍ତ୍ତା</span
           >
           <div class="drawer-samples-list">
             <button
@@ -1601,8 +1781,8 @@
               data-sample="v1"
               id="sample-chip-v1"
             >
-              <strong lang="or">V1: ରମେଶ ବଳିଆ (ଓଡ଼ିଆ-English)</strong>
-              <span
+              <strong lang="or">V1: ରମେଶ ବାଲିଆ (ଓଡ଼ିଆ-English)</strong>
+              <span id="sample-chip-v1-sub"
                 >Mili 8.5 kg, polio drop, Mamata 5m (omits Sahi if Midway GPS is
                 on)</span
               >
@@ -1615,7 +1795,9 @@
               id="sample-chip-v2"
             >
               <strong lang="or">V2: ଓଜନ ସଂଶୋଧନ (6.2 kg)</strong>
-              <span>Sabita Nayak · Pinky 6… na na, 6.2 kg (still low)</span>
+              <span id="sample-chip-v2-sub"
+                >Sabita Nayak · Pinky 6… na na, 6.2 kg (still low)</span
+              >
             </button>
 
             <button
@@ -1625,22 +1807,24 @@
               id="sample-chip-v3"
             >
               <strong lang="or">V3: ଓଡ଼ିଆ + MUAC ଯାଞ୍ଚ (30 cm)</strong>
-              <span>Bijay Pradhan · Puja 10 kg, MUAC 30 cm outlier check</span>
+              <span id="sample-chip-v3-sub"
+                >Bijay Pradhan · Puja 10 kg, MUAC 30 cm outlier check</span
+              >
             </button>
           </div>
         </div>
 
         <!-- 3. Field Condition Toggles -->
         <div class="drawer-section">
-          <span class="drawer-section-label"
-            >Field Condition Toggles · ପରୀକ୍ଷା ବିକଳ୍ପ</span
+          <span id="demo-sec-toggles-label" class="drawer-section-label"
+            >ପରୀକ୍ଷା ବିକଳ୍ପ</span
           >
 
           <label class="toggle-control" for="toggle-offline">
             <input type="checkbox" id="toggle-offline" />
             <span class="toggle-track" aria-hidden="true"></span>
             <span class="toggle-label" lang="or"
-              >ଅଫଲାଇନ୍ ସିମୁଲେଟ୍ କରନ୍ତୁ (Simulate Offline)</span
+              >ଅଫଲାଇନ୍ ସିମୁଲେଟ୍ କରନ୍ତୁ</span
             >
           </label>
 
@@ -1649,10 +1833,10 @@
               <input type="checkbox" id="toggle-midway" />
               <span class="toggle-track" aria-hidden="true"></span>
               <span class="toggle-label" lang="or"
-                >ମଝି ରାସ୍ତା GPS (Midway between both Sahis)</span
+                >ମଝି ରାସ୍ତା GPS (ଦୁଇ ସାହି ମଝି)</span
               >
             </label>
-            <p class="toggle-helper-note">
+            <p id="toggle-midway-help" class="toggle-helper-note">
               Simulates standing on the border between Upar Sahi &amp; Tala Sahi
               so GPS cannot tell which family you are visiting—triggering voice
               disambiguation.
@@ -1660,45 +1844,53 @@
           </div>
         </div>
 
-        <!-- 4. Drawer Footer: Reset Demo Data -->
+        <!-- 4. Symmetrical Drawer Footer: Reset Demo Data | Exit Demo Mode -->
         <div class="drawer-footer">
-          <button
-            type="button"
-            id="reset-demo-btn"
-            class="btn-secondary btn-full"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
-            <span lang="or">ଡେମୋ ଡାଟା ରିସେଟ୍ (Reset Demo Data)</span>
-          </button>
+          <div class="drawer-footer-grid">
+            <button
+              type="button"
+              id="reset-demo-btn"
+              class="drawer-footer-btn drawer-reset-btn"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span id="reset-demo-label" lang="or">ଡେମୋ ଡାଟା ରିସେଟ୍</span>
+            </button>
+
+            <button
+              type="button"
+              id="exit-demo-btn"
+              class="drawer-footer-btn drawer-exit-btn"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+              <span id="exit-demo-label" lang="or">ଡେମୋ ବନ୍ଦ କରନ୍ତୁ</span>
+            </button>
+          </div>
 
           <div id="reset-confirm-bar" class="reset-confirm hidden">
-            <span lang="or"
+            <span id="reset-confirm-text" lang="or"
               >ମୂଳ ୧୨ଟି ଘରର ଡାଟା ଫେରାଇ ଆଣିବେ ଏବଂ ସେଭ୍ ହୋଇଥିବା ଡେମୋ ଭେଟ ଲିଭାଇବେ?</span
             >
-            <div class="inline-btn-row">
+            <div class="reset-confirm-actions">
               <button
                 type="button"
                 id="reset-confirm-yes"
                 class="btn-danger btn-compact"
               >
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12.5l4.2 4.2L19 7" />
-                </svg>
-                <span>Yes, reset</span>
+                <span id="reset-confirm-yes-label" lang="or">✓ ହଁ, ରିସେଟ୍ କରନ୍ତୁ</span>
               </button>
               <button
                 type="button"
                 id="reset-confirm-no"
                 class="btn-secondary btn-compact"
               >
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12" />
-                  <path d="M18 6l-12 12" />
-                </svg>
-                <span>Cancel</span>
+                <span id="reset-confirm-no-label" lang="or">× ବାତିଲ୍</span>
               </button>
             </div>
           </div>
@@ -1962,6 +2154,94 @@
         </div>
       </div>
     </div>
+    <!-- Module N3: Mamata Diwas & Session Due-List Sheet Modal -->
+    <div
+      id="mamata-sheet"
+      class="sheet-backdrop demo-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mamata-sheet-title"
+    >
+      <div class="sheet-card modal-card mamata-sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="mamata-sheet-title" class="heading-odia" lang="or">
+              ମମତା ଦିବସ ତାଲିକା
+            </h2>
+            <p id="mamata-sheet-subtitle" class="subtitle-en" lang="or">
+              ମଙ୍ଗଳବାର / ଶୁକ୍ରବାର (ମମତା ଦିବସ) · ବୁଧବାର (ଟିକାକରଣ)
+            </p>
+          </div>
+          <button
+            type="button"
+            id="mamata-close-btn"
+            class="btn-secondary btn-compact"
+            aria-label="Close Mamata Diwas sheet"
+          >
+            <span id="mamata-close-label" lang="or">× ବନ୍ଦ</span>
+          </button>
+        </div>
+
+        <div class="mamata-toolbar">
+          <div id="mamata-filter-pills" class="mamata-filter-row" role="tablist" aria-label="Session filter"></div>
+          <div class="mamata-toolbar-actions">
+            <button
+              type="button"
+              id="mamata-listen-btn"
+              class="btn-audio-chip btn-compact"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              </svg>
+              <span id="mamata-listen-label" lang="or">ଶୁଣନ୍ତୁ</span>
+            </button>
+            <button
+              type="button"
+              id="mamata-export-btn"
+              class="btn-primary btn-compact"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="M8 11l4 4 4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span id="mamata-export-label" lang="or">ଏକ୍ସପୋର୍ଟ (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="mamata-voice-note" class="voice-note hidden" role="status"></p>
+        <div
+          id="mamata-export-status"
+          class="export-status hidden"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <div
+          class="due-sheet-scroll"
+          role="region"
+          aria-label="Mamata Diwas due list spreadsheet"
+          tabindex="0"
+        >
+          <table class="due-sheet-table" id="mamata-sheet-table">
+            <thead>
+              <tr>
+                <th id="mamata-th-beneficiary" lang="or">ହିତାଧିକାରୀ / ଘର</th>
+                <th id="mamata-th-sahi" lang="or">ସାହି</th>
+                <th id="mamata-th-category" lang="or">ବର୍ଗ</th>
+                <th id="mamata-th-due" lang="or">ଆଜି ବାକି ଅଛି</th>
+                <th id="mamata-th-mcp" lang="or">MCP / ସତର୍କତା</th>
+                <th id="mamata-th-reminded" lang="or">ମନେପକାଇଲି</th>
+              </tr>
+            </thead>
+            <tbody id="mamata-sheet-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Floating Glass Confirmation Toast (Recheck / Brief Actions) -->
     <div
       id="app-toast"
