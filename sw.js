@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kathabarta-v2.5';
-const FONT_CACHE_NAME = 'kathabarta-fonts-v2.5';
+const CACHE_NAME = 'kathabarta-v2.6';
+const FONT_CACHE_NAME = 'kathabarta-fonts-v2.6';
 
 const APP_SHELL_FILES = [
   './',
@@ -7,7 +7,8 @@ const APP_SHELL_FILES = [
   './styles.css',
   './app.js',
   './manifest.json',
-  './sw.js'
+  './sw.js',
+  './kathabarta-glass-mark.svg'
 ];
 
 const GOOGLE_FONTS_CSS =

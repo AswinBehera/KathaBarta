@@ -3087,7 +3087,8 @@ const CONFIG = { WORKER_URL: "" };
     portalQueueIndex: 0,
     deferredInstallPrompt: null,
     toastTimerId: null,
-    demoCloseTimerId: null
+    demoCloseTimerId: null,
+    fallbackReasonKey: "manual"
   };
 
   function loadFlags() {
@@ -3242,9 +3243,7 @@ const CONFIG = { WORKER_URL: "" };
       btnEn.setAttribute("aria-checked", String(isEn));
     }
 
-    // Header
-    setText("brand-title", isEn ? "KathaBarta" : "କଥାବାର୍ତ୍ତା");
-    setText("brand-subtitle", isEn ? "Ward 4" : "KathaBarta");
+    // Header (preserve two-tone stacked brand lockup across both languages)
     setText("privacy-btn-label", isEn ? "Privacy" : "ଗୋପନୀୟତା");
     setText("demo-btn-label-full", isEn ? "Demo" : "ଡେମୋ · Demo");
     setText("install-btn-label", isEn ? "Install" : "ଇନଷ୍ଟଲ୍");
@@ -3288,35 +3287,8 @@ const CONFIG = { WORKER_URL: "" };
       isEn ? "Type or Paper Note Photo" : "ଟାଇପ୍ / ଖାତା ଫଟୋ · Type or Note Photo"
     );
 
-    // Fallback Card
-    const fallbackSub = document.querySelector("#fallback-card .fallback-head .subtitle-en");
-    if (fallbackSub) {
-      fallbackSub.textContent = isEn
-        ? "Use offline text entry or photograph a paper register note"
-        : "Choose text entry (100% offline) or snap a paper register note";
-    }
-    const fallbackCloseSpan = document.querySelector("#fallback-close-btn span");
-    if (fallbackCloseSpan) fallbackCloseSpan.textContent = isEn ? "Close" : "ବନ୍ଦ";
-    const tabTextSpan = document.querySelector("#fallback-tab-text span");
-    if (tabTextSpan) tabTextSpan.textContent = isEn ? "Type Note" : "ଟାଇପ୍ କରନ୍ତୁ";
-    const tabPhotoSpan = document.querySelector("#fallback-tab-photo span");
-    if (tabPhotoSpan) tabPhotoSpan.textContent = isEn ? "Paper Note Photo" : "ଖାତା ଫଟୋ ଉଠାନ୍ତୁ";
-    const typeInput = el("type-input");
-    if (typeInput) {
-      typeInput.placeholder = isEn
-        ? "Example: Upar Sahi, Ramesh Balia house. Mili weight 8.5 kg, polio drop."
-        : "ଉଦାହରଣ: ଉପର ସାହି, ରମେଶ ବଳିଆ ଘର। ମିଲିର ଓଜନ ୮.୫ କିଲୋ, ପୋଲିଓ ବୁନ୍ଦା।";
-    }
-    const typeSubmitSpan = document.querySelector("#type-panel button[type='submit'] span");
-    if (typeSubmitSpan) typeSubmitSpan.textContent = isEn ? "Check Update" : "ଯାଞ୍ଚ କରନ୍ତୁ · Check";
-    const photoCaptureSpan = document.querySelector(".photo-capture-label span");
-    if (photoCaptureSpan) {
-      photoCaptureSpan.textContent = isEn ? "Snap Paper Note" : "ଖାତା ଫଟୋ ଉଠାନ୍ତୁ · Snap Paper Note";
-    }
-    const photoContinueSpan = document.querySelector("#photo-continue-btn span");
-    if (photoContinueSpan) {
-      photoContinueSpan.textContent = isEn ? "Confirm Numbers" : "ସଂଖ୍ୟା ଯାଞ୍ଚ କରନ୍ତୁ · Confirm Numbers";
-    }
+    // Fallback Card (asymmetric Odia | EN — live re-render from fallbackReasonKey)
+    renderFallbackCardCopy();
 
     // Priority Visits header
     setText("priority-heading", isEn ? "Today's Priority Visits" : "ଆଜିର ଜରୁରୀ ଭେଟ");
@@ -3531,18 +3503,190 @@ const CONFIG = { WORKER_URL: "" };
         : "ଡେମୋ ଡାଟା ରିସେଟ୍ (Reset Demo Data)";
     }
 
-    // Privacy Sheet
-    setText("privacy-sheet-title", isEn ? "Privacy First" : "ଗୋପନୀୟତା ପ୍ରଥମ");
-    const privSub = document.querySelector("#privacy-sheet .subtitle-en");
-    if (privSub) {
-      privSub.textContent = isEn ? "DPDP-ready field design" : "Privacy-first field design";
+    // Privacy Sheet (full asymmetric Odia | EN dynamic render)
+    renderPrivacySheet();
+  }
+
+  const FALLBACK_REASON_COPY = {
+    no_speech: {
+      or: "ସ୍ପଷ୍ଟ କଥା ଶୁଣାଗଲା ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।",
+      en: "No clear speech was heard. Please type or photograph a paper note."
+    },
+    mic_denied: {
+      or: "ମାଇକ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।",
+      en: "Microphone permission was denied. Please type or photograph a paper note."
+    },
+    unsupported: {
+      or: "ଏହି ବ୍ରାଉଜରରେ ସିଧା ଭଏସ୍ ଟାଇପିଂ ଉପଲବ୍ଧ ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।",
+      en: "Voice recognition is not supported on this browser. Please type or photograph a paper note."
+    },
+    audio_error: {
+      or: "ଭଏସ୍ ରେକର୍ଡ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।",
+      en: "Voice recording could not complete. Please type or photograph a paper note."
+    },
+    manual: {
+      or: "ଭେଟ ତଥ୍ୟ ଟାଇପ୍ କରନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।",
+      en: "Type the visit update or photograph a paper note."
     }
-    setText(
-      "privacy-mohfw-note",
-      isEn
-        ? "Screening alerts follow MoHFW guidelines and do not replace ANM or doctor diagnosis."
-        : "ସ୍କ୍ରିନିଂ ସୂଚନା MoHFW ନିର୍ଦ୍ଦେଶିକା ଅନୁସାରେ — ଏହା ANM କିମ୍ବା ଡାକ୍ତରଙ୍କ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।"
-    );
+  };
+
+  function renderFallbackCardCopy() {
+    const isEn = state.lang === "en";
+    const langAttr = isEn ? "en" : "or";
+    const reasonKey = FALLBACK_REASON_COPY[state.fallbackReasonKey]
+      ? state.fallbackReasonKey
+      : "manual";
+    const reasonEl = el("fallback-reason-odia");
+    if (reasonEl) {
+      reasonEl.textContent = FALLBACK_REASON_COPY[reasonKey][langAttr];
+      reasonEl.setAttribute("lang", langAttr);
+    }
+
+    const subEl = el("fallback-sub-text");
+    if (subEl) {
+      subEl.textContent = isEn
+        ? "Choose text entry (100% offline) or snap a paper register note"
+        : "ଟାଇପ୍ କରନ୍ତୁ (ସମ୍ପୂର୍ଣ୍ଣ ଅଫ୍ଲାଇନ୍) କିମ୍ବା ଖାତା ଲେଖାର ଫଟୋ ଉଠାନ୍ତୁ";
+      subEl.setAttribute("lang", langAttr);
+    }
+
+    const closeLbl = el("fallback-close-label");
+    if (closeLbl) {
+      closeLbl.textContent = isEn ? "× Close" : "× ବନ୍ଦ";
+      closeLbl.setAttribute("lang", langAttr);
+    }
+    const closeBtn = el("fallback-close-btn");
+    if (closeBtn) {
+      closeBtn.setAttribute("aria-label", isEn ? "Close" : "ବନ୍ଦ");
+    }
+
+    const tabTextSpan = document.querySelector("#fallback-tab-text span");
+    if (tabTextSpan) {
+      tabTextSpan.textContent = isEn ? "Type Note" : "ଟାଇପ୍ କରନ୍ତୁ";
+      tabTextSpan.setAttribute("lang", langAttr);
+    }
+    const tabPhotoSpan = document.querySelector("#fallback-tab-photo span");
+    if (tabPhotoSpan) {
+      tabPhotoSpan.textContent = isEn ? "Paper Note Photo" : "ଖାତା ଫଟୋ ଉଠାନ୍ତୁ";
+      tabPhotoSpan.setAttribute("lang", langAttr);
+    }
+
+    const typeLbl = el("type-label-text");
+    if (typeLbl) {
+      typeLbl.textContent = isEn ? "Type visit update" : "ଭେଟ ତଥ୍ୟ ଲେଖନ୍ତୁ";
+      typeLbl.setAttribute("lang", langAttr);
+    }
+    const typeHelper = el("type-helper-text");
+    if (typeHelper) {
+      typeHelper.textContent = isEn
+        ? "Odia, Romanised Odia or English (100% offline)"
+        : "ଓଡ଼ିଆ, ଇଂରାଜୀ ଅକ୍ଷରରେ ଓଡ଼ିଆ କିମ୍ବା English ରେ ଲେଖନ୍ତୁ (ସମ୍ପୂର୍ଣ୍ଣ ଅଫ୍ଲାଇନ୍)";
+      typeHelper.setAttribute("lang", langAttr);
+    }
+    const typeInput = el("type-input");
+    if (typeInput) {
+      typeInput.placeholder = isEn
+        ? "Example: Upar Sahi, Ramesh Balia house. Mili weight 8.5 kg, polio drop."
+        : "ଉଦାହରଣ: ଉପର ସାହି, ରମେଶ ବଳିଆ ଘର। ମିଲିର ଓଜନ ୮.୫ କିଲୋ, ପୋଲିଓ ବୁନ୍ଦା।";
+    }
+    const typeSubmit = el("type-submit-label");
+    if (typeSubmit) {
+      typeSubmit.textContent = isEn ? "Check Update" : "ଯାଞ୍ଚ କରନ୍ତୁ";
+      typeSubmit.setAttribute("lang", langAttr);
+    }
+
+    const photoWarnTitle = el("photo-warn-title");
+    if (photoWarnTitle) {
+      photoWarnTitle.textContent = isEn
+        ? "Do not photograph national ID cards or phone numbers."
+        : "ଆଧାର କାର୍ଡ କିମ୍ବା ଫୋନ୍ ନମ୍ବରର ଫଟୋ ଉଠାନ୍ତୁ ନାହିଁ।";
+      photoWarnTitle.setAttribute("lang", langAttr);
+    }
+    const photoWarnSub = el("photo-warn-sub");
+    if (photoWarnSub) {
+      photoWarnSub.textContent = isEn
+        ? "Photo is compressed locally and deleted after you Save."
+        : "ଫଟୋ ଫୋନ୍ରେ ସଂକୁଚିତ ହୁଏ ଏବଂ ସେଭ୍ କରିବା ମାତ୍ରେ ଡିଲିଟ୍ ହୋଇଯାଏ।";
+      photoWarnSub.setAttribute("lang", langAttr);
+    }
+    const photoHhLbl = el("photo-hh-label-text");
+    if (photoHhLbl) {
+      photoHhLbl.textContent = isEn ? "Select household" : "ଘର ବାଛନ୍ତୁ";
+      photoHhLbl.setAttribute("lang", langAttr);
+    }
+    const photoHhHelper = el("photo-hh-helper-text");
+    if (photoHhHelper) {
+      photoHhHelper.textContent = isEn
+        ? "Select household for this paper note"
+        : "ଏହି ଖାତା ଲେଖା ପାଇଁ ଘର ବାଛନ୍ତୁ";
+      photoHhHelper.setAttribute("lang", langAttr);
+    }
+    const photoCapture = el("photo-capture-label-text");
+    if (photoCapture) {
+      photoCapture.textContent = isEn ? "Snap Paper Note" : "ଖାତା ଫଟୋ ଉଠାନ୍ତୁ";
+      photoCapture.setAttribute("lang", langAttr);
+    }
+    const photoContinue = el("photo-continue-label");
+    if (photoContinue) {
+      photoContinue.textContent = isEn ? "Confirm Numbers" : "ସଂଖ୍ୟା ଯାଞ୍ଚ କରନ୍ତୁ";
+      photoContinue.setAttribute("lang", langAttr);
+    }
+  }
+
+  function renderPrivacySheet() {
+    const isEn = state.lang === "en";
+    const langAttr = isEn ? "en" : "or";
+
+    const titleEl = el("privacy-sheet-title");
+    if (titleEl) {
+      titleEl.textContent = isEn ? "Privacy First" : "ଗୋପନୀୟତା ପ୍ରଥମ";
+      titleEl.setAttribute("lang", langAttr);
+    }
+
+    const subEl = el("privacy-sheet-subtitle");
+    if (subEl) {
+      subEl.textContent = isEn
+        ? "Privacy-first field design"
+        : "କ୍ଷେତ୍ର କର୍ମୀଙ୍କ ପାଇଁ ସୁରକ୍ଷିତ ବ୍ୟବସ୍ଥା";
+      subEl.setAttribute("lang", langAttr);
+    }
+
+    const closeLbl = el("privacy-close-label");
+    if (closeLbl) {
+      closeLbl.textContent = isEn ? "× Close" : "× ବନ୍ଦ";
+      closeLbl.setAttribute("lang", langAttr);
+    }
+    const closeBtn = el("privacy-close-btn");
+    if (closeBtn) {
+      closeBtn.setAttribute("aria-label", isEn ? "Close" : "ବନ୍ଦ");
+    }
+
+    const listEl = el("privacy-list");
+    if (listEl) {
+      listEl.setAttribute("lang", langAttr);
+      const bullets = isEn
+        ? [
+            "<strong>Ephemeral audio &amp; paper-note photos:</strong> Voice clips and paper-note photos are deleted from this phone the moment you tap Save or Check Next Visit.",
+            "<strong>Zero national ID or phone storage:</strong> Aadhaar numbers and 10–12 digit phone numbers are stripped automatically and never stored.",
+            "<strong>Ward-scoped DPDP minimization:</strong> Only your assigned ward's households stay on this phone (~200–250 families in full field deployment; 12 seeded Ward 4 families here).",
+            "<strong>Built for Odisha frontline teams:</strong> Designed for Odisha's 49,500+ ASHA workers and 74,000+ Anganwadi workers. In live relay mode, audio is sent to speech services solely for text extraction."
+          ]
+        : [
+            "<strong>ଅସ୍ଥାୟୀ ଅଡିଓ ଏବଂ ଖାତା ଫଟୋ:</strong> ଆପଣ ସେଭ୍ କିମ୍ବା ପରବର୍ତ୍ତୀ ଭେଟରେ ଯାଞ୍ଚ ଟ୍ୟାପ୍ କରିବା ମାତ୍ରେ ଭଏସ୍ କ୍ଲିପ୍ ଏବଂ ଖାତା ଫଟୋ ଏହି ଫୋନ୍ରୁ ସମ୍ପୂର୍ଣ୍ଣ ଡିଲିଟ୍ ହୋଇଯାଏ।",
+            "<strong>କୌଣସି ID କିମ୍ବା ଫୋନ୍ ନମ୍ବର ସେଭ୍ ହୁଏ ନାହିଁ:</strong> ଆଧାର ନମ୍ବର ଏବଂ ୧୦–୧୨ ଅଙ୍କ ବିଶିଷ୍ଟ ଫୋନ୍ ନମ୍ବର ଆପେ ଆପେ ହଟିଯାଏ ଏବଂ କେବେ ବି ସେଭ୍ ହୁଏ ନାହିଁ।",
+            "<strong>କେବଳ ନିଜ ୱାର୍ଡର ତଥ୍ୟ (DPDP ସୁରକ୍ଷିତ):</strong> ଏହି ଫୋନ୍ରେ କେବଳ ଆପଣଙ୍କ ଦାୟିତ୍ୱରେ ଥିବା ୱାର୍ଡର ପରିବାର ତଥ୍ୟ ରହେ (କ୍ଷେତ୍ରରେ ~୨୦୦–୨୫୦ ପରିବାର; ଏଠାରେ ୱାର୍ଡ ୪ର ୧୨ଟି ପରିବାର)।",
+            "<strong>ଓଡ଼ିଶାର ASHA ଓ ଅଙ୍ଗନୱାଡ଼ି କର୍ମୀଙ୍କ ପାଇଁ:</strong> ଓଡ଼ିଶାର ୪୯,୫୦୦+ ASHA ଏବଂ ୭୪,୦୦୦+ ଅଙ୍ଗନୱାଡ଼ି କର୍ମୀଙ୍କ ପାଇଁ ନିର୍ମିତ। ଲାଇଭ୍ ମୋଡ୍ରେ ଅଡିଓ କେବଳ ଲେଖା ପ୍ରସ୍ତୁତ କରିବା ପାଇଁ ବ୍ୟବହୃତ ହୁଏ।"
+          ];
+      listEl.innerHTML = bullets.map((item) => `<li>${item}</li>`).join("");
+    }
+
+    const footerEl = el("privacy-mohfw-note");
+    if (footerEl) {
+      footerEl.textContent = isEn
+        ? "Screening guidance follows MoHFW guidelines — not a substitute for ANM or clinical advice."
+        : "ସ୍କ୍ରିନିଂ ସୂଚନା MoHFW ନିର୍ଦ୍ଦେଶିକା ଅନୁସାରେ — ଏହା ANM କିମ୍ବା ଡାକ୍ତରଙ୍କ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।";
+      footerEl.setAttribute("lang", langAttr);
+    }
   }
 
   // =========================================================================
@@ -3789,16 +3933,12 @@ const CONFIG = { WORKER_URL: "" };
     speakText(brief, "or-IN", "priority-voice-note");
   }
 
-  function openFallbackCard(mode, noteText) {
-    const isEn = state.lang === "en";
+  function openFallbackCard(mode, reasonKey) {
+    state.fallbackReasonKey = FALLBACK_REASON_COPY[reasonKey]
+      ? reasonKey
+      : "manual";
     el("fallback-card").classList.remove("hidden");
-    if (noteText) {
-      el("fallback-reason-odia").textContent = noteText;
-    } else {
-      el("fallback-reason-odia").textContent = isEn
-        ? "If voice input is unavailable, type the update or photograph a paper note."
-        : "କଥା କହିବା ସମ୍ଭବ ନହେଲେ ଲେଖନ୍ତୁ କିମ୍ବା ଖାତାର ଫଟୋ ଉଠାନ୍ତୁ।";
-    }
+    renderFallbackCardCopy();
     switchFallbackMode(mode || "text");
   }
 
@@ -3933,14 +4073,9 @@ const CONFIG = { WORKER_URL: "" };
       window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
     // If online, no WORKER_URL, and browser doesn't support SpeechRecognition,
-    // open Dual Fallback card cleanly with localized note.
+    // open Dual Fallback card cleanly with structured reason key.
     if (!isOfflineNow && !CONFIG.WORKER_URL && !SpeechRec) {
-      openFallbackCard(
-        "text",
-        isEn
-          ? "Direct voice capture is not available in this browser. Please type or snap a paper note."
-          : "ଏହି ବ୍ରାଉଜରରେ ସିଧା ଭଏସ୍ ଚିହ୍ନଟ ନାହିଁ। ଦୟାକରି ଲେଖନ୍ତୁ କିମ୍ବା ଖାତା ଫଟୋ ଉଠାନ୍ତୁ।"
-      );
+      openFallbackCard("text", "unsupported");
       return;
     }
 
@@ -3948,16 +4083,19 @@ const CONFIG = { WORKER_URL: "" };
     let stream = null;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("Mic unavailable");
+        openFallbackCard("text", "unsupported");
+        return;
       }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (_deniedErr) {
-      openFallbackCard(
-        "text",
-        isEn
-          ? "Microphone permission was not granted. Please type or photograph a paper note."
-          : "ମାଇକ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ଲେଖନ୍ତୁ କିମ୍ବା ଖାତା ଫଟୋ ଉଠାନ୍ତୁ।"
-      );
+    } catch (deniedErr) {
+      const errName = deniedErr && deniedErr.name ? String(deniedErr.name) : "";
+      const key =
+        errName === "NotAllowedError" ||
+        errName === "PermissionDeniedError" ||
+        errName === "SecurityError"
+          ? "mic_denied"
+          : "audio_error";
+      openFallbackCard("text", key);
       return;
     }
 
@@ -4163,12 +4301,7 @@ const CONFIG = { WORKER_URL: "" };
     }
 
     if (!transcript) {
-      openFallbackCard(
-        "text",
-        isEn
-          ? "No clear speech was heard. Please type or photograph a paper note."
-          : "କୌଣସି ସ୍ପଷ୍ଟ ଶବ୍ଦ ଶୁଣାଗଲା ନାହିଁ। ଦୟାକରି ଲେଖନ୍ତୁ କିମ୍ବା ଖାତା ଫଟୋ ଉଠାନ୍ତୁ।"
-      );
+      openFallbackCard("text", "no_speech");
       return;
     }
 
@@ -5881,6 +6014,7 @@ const CONFIG = { WORKER_URL: "" };
 
     // Privacy bottom sheet
     el("privacy-btn").addEventListener("click", () => {
+      renderPrivacySheet();
       el("privacy-sheet").classList.remove("hidden");
     });
     el("privacy-close-btn").addEventListener("click", () => {
@@ -5967,7 +6101,7 @@ const CONFIG = { WORKER_URL: "" };
 
     // Dual Fallback Card (Text + Paper Note Photo)
     el("open-fallback-btn").addEventListener("click", () => {
-      openFallbackCard("text");
+      openFallbackCard("text", "manual");
     });
     el("fallback-close-btn").addEventListener("click", () => {
       el("fallback-card").classList.add("hidden");

@@ -7,27 +7,15 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F6F4EF",
+  "background_color": "#F7F5F0",
   "theme_color": "#0F766E",
   "lang": "or-IN",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230F766E'/%3E%3Cpath d='M48 48v96M48 96l38-44M68 82l26 62' fill='none' stroke='%23FFFFFF' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M104 48h26a22 22 0 0 1 0 44h-26V48zm0 44h30a26 26 0 0 1 0 52h-30V92z' fill='none' stroke='%23FDBA74' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "192x192",
+      "src": "./kathabarta-glass-mark.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230F766E'/%3E%3Cpath d='M128 128v256M128 256l102-118M182 218l68 166' fill='none' stroke='%23FFFFFF' stroke-width='38' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M276 128h68a58 58 0 0 1 0 116h-68V128zm0 116h80a70 70 0 0 1 0 140h-80V244z' fill='none' stroke='%23FDBA74' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230F766E'/%3E%3Cpath d='M156 156v200M156 256l80-92M198 226l54 130' fill='none' stroke='%23FFFFFF' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M274 156h54a46 46 0 0 1 0 92h-54v-92zm0 92h64a54 54 0 0 1 0 108h-64V248z' fill='none' stroke='%23FDBA74' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }
