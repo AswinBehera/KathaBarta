@@ -20,6 +20,82 @@ recording feel broken (an 8 s dead wait after every stop, and a permanent
 lock-up in Safari Private Browsing). Those two are fixed in this PR set; the
 wiring gap is the top open item.
 
+## Status after the fix pass (30 Nov 2026, later the same day)
+
+Every finding below now has a status. The fixes land as a stack of PRs on
+top of #1–#4: `feat/voice-backend` → `fix/ux-flow-copy` → `fix/ui-polish` →
+`feat/neo-glass` → `feat/field-mechanics` → `feat/demo-data` →
+`docs/audit-status`.
+
+| # | Finding | Status | Where |
+|---|---|---|---|
+| 1 | App never called `/api/stt` / `/api/tts` | **Fixed** | feat/voice-backend |
+| 2 | Offline clips never transcribed | **Fixed**: transcribed on reconnect (and at start-up) | feat/voice-backend |
+| 3 | Safari Private Browsing locked the recorder | **Fixed** | #2 |
+| 4 | Fixed 8 s wait after stop | **Fixed**: 0.26 s with a GPS fix, 1.3 s without | #2 |
+| 5 | SheetJS blocked app start | **Fixed**: 10.6 s → 4.6 s on slow 3G | #3 (+ font work in feat/neo-glass) |
+| 6 | `http://` LAN: no mic, misleading copy | **Fixed**: "open the https link"; tunnel profile in #1 | feat/voice-backend, #1 |
+| 7 | No Odia TTS voice | **Fixed when keys are set**: read-backs use Gemini TTS via `/api/tts` | feat/voice-backend |
+| 8 | Live Odia STT depended on the browser | **Fixed when keys are set**: Sarvam via `/api/stt`; Firefox can now record too | feat/voice-backend |
+| 9 | Demo pill needed two taps | **Fixed**: one tap opens the drawer | fix/ux-flow-copy |
+| 10 | Pending review called "offline visit" | **Fixed** | fix/ux-flow-copy |
+| 11 | Small touch targets | **Fixed**, with a correction (see below) | fix/ui-polish |
+| 12 | Large text: pill covered the wordmark | **Fixed** | fix/ui-polish, feat/demo-data |
+| 13 | Ward empty state unstyled | **Fixed**, root cause was a CSS class mismatch | fix/ui-polish |
+| 14 | axe: contrast + ARIA | **Fixed**: 0 axe violations on all 12 profiles | fix/ui-polish |
+| 15 | 10–11.5 px type | **Fixed**: 12 px floor | fix/ui-polish |
+| 16 | Landscape height | **Improved**: compact header, nav hides while recording | fix/ui-polish |
+| 17 | Developer copy in the drawer | **Fixed** | fix/ux-flow-copy |
+| 18 | Supervisor stays phone-width on desktop | **Fixed**: two-column ≥ 1024 px | fix/ui-polish |
+| 19 | Fonts from Google's CDN | **Fixed**: self-hosted OFL subsets, display fonts idle-loaded | feat/neo-glass |
+| 20 | Safe areas | **Fixed**: `viewport-fit=cover` | fix/ui-polish |
+
+### Found while fixing
+
+Walking the *seeded demo ward*, not just the empty live ward, turned up
+bugs the first pass missed:
+
+- **Supervisor "Portal changes" list rendered `undefined (undefined)`** on
+  every row: the collector and the renderer disagreed on the shape.
+- **Member card lifecycle pill, POSHAN bucket and watch banner were
+  silently empty** (`escapeHtml(undefined)` renders `""`), from the same kind
+  of field-name drift.
+- **The map's Discrepancies toggle never switched**: markup said
+  `clinical/discrepancies`, state said `risk/discrepancy`.
+- **40 class names used in markup had no CSS rule**, including the Ward
+  filter chips, map household rows and supervisor transition rows.
+- **The service worker cached `/api/health`** cache-first, so the app kept
+  thinking voice keys were missing after they were added.
+- **Ward 4 alerts were capped at the first 8 flagged visits**; households
+  past that disappeared from the supervisor queue.
+- **Duplicate-name disambiguation only worked for the literal "Ramesh
+  Balia"**, and the worker register only knew two hard-coded workers.
+- **Regression caught and fixed:** after the row styling, the map sheet
+  squeezed the map to 2 px once the ward had 30 households.
+
+All of these are fixed. `audit/undefined-scan.mjs` now walks 122 screens
+in both languages and finds no `undefined`, `NaN`, `null` or empty badges.
+
+### Corrections to the first pass
+
+- **Touch targets (11) were overstated for the header.** The header pills
+  already had invisible 48 px hit areas (`::after`); the first pass measured
+  visual size only. The genuinely small controls were the filter chips,
+  which had no styles at all.
+- **"iPhone SE" in the matrix is the 320 × 568 first generation**, not
+  375 px. The harness label is corrected.
+
+### Final matrix (same 12 profiles)
+
+0 px overflow, 0 page errors and 0 axe violations everywhere. The scripted
+demo reaches the confirm card on every engine, including WebKit with
+private storage. Offline reload works on Chromium and Firefox. The record
+button is visible in 4.6 s on slow 3G with a 4× CPU throttle.
+
+![After: phones, home](audit/after-phones-home.png)
+![After: map with three Sahis](audit/after-map-three-sahis.png)
+![After: portal list with scheme and status](audit/after-portal-list.png)
+
 ## How this was tested
 
 Everything below was measured, not eyeballed, using the harness in
@@ -214,6 +290,8 @@ if the installed PWA goes edge-to-edge.
   compose server gzips; Cloudflare does too).
 
 ## Ideas where the medium acts out the content
+
+*All three shipped in `feat/field-mechanics`; the offline fog shipped with the theme.*
 
 Each of these makes an invisible system state visible to the worker, which
 is the real UX problem in findings 2, 4 and 7.
