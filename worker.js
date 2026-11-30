@@ -315,6 +315,138 @@ async function handleTTS(request, env) {
   return json({ error: "Gemini TTS rate-limited/overloaded", status: lastStatus, detail: lastDetail, fallback: true }, lastStatus);
 }
 
+// ---------------------------------------------------------------------------
+// /api/understand: the "brain". An LLM (via OpenRouter) reads the transcript
+// with the worker's ward as context and calls ONE app function. It decides
+// intent and normalises the speech; it never writes data itself. The app's
+// own parser, the change card and the worker's confirmation still decide
+// what is saved, so a model mistake cannot store a wrong value.
+// ---------------------------------------------------------------------------
+const DEFAULT_LLM_MODEL = "anthropic/claude-haiku-5.5";
+
+const BRAIN_TOOLS = [
+  {
+    name: "record_visit",
+    description: "The worker is reporting a doorstep visit to an EXISTING household in the ward list (measurements, vaccines, pregnancy, notes).",
+    parameters: {
+      type: "object",
+      properties: {
+        hhId: { type: "string", description: "hhId from the ward list. Use the Sahi she said (or GPS sahi) to choose between same-name heads." },
+        normalized_transcript: { type: "string", description: "Rewrite as short clear sentences in Odia-English the app parser understands, e.g. 'Ramesh Balia ghara, Upar Sahi. Mili weight 8.5 kg. Mili polio drop given. Mamata 5 months pregnant.' Start with '<head name> ghara, <Sahi>.' Keep every number EXACTLY as spoken (apply her own corrections like 'no, 6.2'). Never invent values." },
+        confidence: { type: "number", description: "0-1" }
+      },
+      required: ["hhId", "normalized_transcript"]
+    }
+  },
+  {
+    name: "ask_which_household",
+    description: "Several households match and the speech does not say which (e.g. two heads with the same name and no Sahi).",
+    parameters: {
+      type: "object",
+      properties: {
+        candidate_hhIds: { type: "array", items: { type: "string" } },
+        question_or: { type: "string", description: "Short question in Odia script" },
+        question_en: { type: "string" }
+      },
+      required: ["candidate_hhIds", "question_or", "question_en"]
+    }
+  },
+  {
+    name: "new_household",
+    description: "The worker describes a household that is NOT in the ward list.",
+    parameters: {
+      type: "object",
+      properties: {
+        head_name: { type: "string" },
+        sahi: { type: "string" },
+        normalized_transcript: { type: "string", description: "Same rules as record_visit: '<head> ghara, <Sahi>. ...' with exact numbers." }
+      },
+      required: ["head_name", "normalized_transcript"]
+    }
+  },
+  {
+    name: "open_screen",
+    description: "A navigation command, not a visit report: open a screen or a household.",
+    parameters: {
+      type: "object",
+      properties: {
+        screen: { type: "string", enum: ["record", "ward", "helper", "map", "mamata_list", "household", "supervisor"] },
+        hhId: { type: "string", description: "Only for screen=household" }
+      },
+      required: ["screen"]
+    }
+  },
+  {
+    name: "read_out",
+    description: "She asks to hear something read aloud.",
+    parameters: {
+      type: "object",
+      properties: { what: { type: "string", enum: ["priority_visits", "mamata_list"] } },
+      required: ["what"]
+    }
+  },
+  {
+    name: "not_understood",
+    description: "Speech is empty, noise, or unrelated to the app.",
+    parameters: {
+      type: "object",
+      properties: { reply_or: { type: "string" }, reply_en: { type: "string" } },
+      required: ["reply_or", "reply_en"]
+    }
+  }
+];
+
+const BRAIN_SYSTEM = `You are the brain of KathaBarta, a voice app for ASHA and Anganwadi health workers in Odisha, India. Workers speak Odia, English, or a code-mix (Odia written in Latin or Odia script). You receive the speech-to-text transcript (it may contain recognition errors in names) and the worker's ward list. Call exactly ONE function.
+- Visit reports go to record_visit (existing household) or new_household. Match names phonetically (Baliya = Balia, Mamta = Mamata). Pick the household whose head or members match; use the spoken Sahi to separate same-name heads; if a same-name head has no Sahi said, call ask_which_household.
+- Keep every number exactly as spoken, applying her self-corrections. Never add measurements she did not say.
+- Commands like "open map", "Mamata Diwas list", "read priority visits", "go to helper", "open Ramesh Balia's house" go to open_screen or read_out.
+- Anything else: not_understood with a short polite reply.`;
+
+async function handleUnderstand(request, env) {
+  const key = String(env.OPENROUTER_API_KEY || "").trim();
+  if (!key) return json({ error: "OPENROUTER_API_KEY not set", fallback: true }, 503);
+  const body = await request.json().catch(() => ({}));
+  const transcript = String(body.transcript || "").trim().slice(0, 4000);
+  if (!transcript) return json({ error: "Missing transcript" }, 400);
+  const ward = Array.isArray(body.households) ? body.households.slice(0, 200) : [];
+  const model = String(env.OPENROUTER_MODEL || DEFAULT_LLM_MODEL).trim();
+  const t0 = Date.now();
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "X-Title": "KathaBarta"
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0,
+      max_tokens: 600,
+      tools: BRAIN_TOOLS.map((t) => ({ type: "function", function: t })),
+      tool_choice: "required",
+      messages: [
+        { role: "system", content: BRAIN_SYSTEM },
+        {
+          role: "user",
+          content: `Ward list (JSON): ${JSON.stringify(ward)}\nGPS nearest Sahi: ${String(body.gpsSahi || "unknown")}\nUI language: ${body.lang === "en" ? "English" : "Odia"}\nTranscript: ${transcript}`
+        }
+      ]
+    })
+  }).catch((e) => ({ ok: false, status: 504, json: async () => ({ error: String(e && e.name) }) }));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return json({ error: "LLM call failed", status: res.status, detail: data, fallback: true }, 502);
+  const call = data?.choices?.[0]?.message?.tool_calls?.[0]?.function;
+  if (!call || !call.name) return json({ error: "No function call returned", fallback: true }, 502);
+  let args = {};
+  try {
+    args = typeof call.arguments === "string" ? JSON.parse(call.arguments) : call.arguments || {};
+  } catch (_e) {
+    return json({ error: "Bad function arguments", fallback: true }, 502);
+  }
+  return json({ action: call.name, args, model, ms: Date.now() - t0 });
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -323,12 +455,18 @@ export default {
       if (url.pathname === "/api/health") {
         const sarvam = Boolean(String(env.SARVAM_API_KEY || "").trim());
         const gemini = Boolean(String(env.GEMINI_API_KEY || "").trim());
-        return json({ ok: sarvam && gemini, sarvam, gemini });
+        const llm = Boolean(String(env.OPENROUTER_API_KEY || "").trim());
+        return json({ ok: sarvam && gemini, sarvam, gemini, llm });
       }
 
       if (url.pathname === "/api/stt") {
         if (request.method !== "POST") return json({ error: "Use POST /api/stt" }, 405);
         return await handleSTT(request, env, url);
+      }
+
+      if (url.pathname === "/api/understand") {
+        if (request.method !== "POST") return json({ error: "Use POST /api/understand" }, 405);
+        return await handleUnderstand(request, env);
       }
 
       if (url.pathname === "/api/tts") {

@@ -191,7 +191,7 @@ const CONFIG = {
   const VOICE_HEALTH_TTL_MS = 5 * 60 * 1000;
   // reachable: the health probe got an answer (false = network/server down,
   // worth retrying); sarvam/gemini: which keys the server has.
-  const voiceApi = { reachable: false, sarvam: false, gemini: false, checkedAt: 0, inflight: null };
+  const voiceApi = { reachable: false, sarvam: false, gemini: false, llm: false, checkedAt: 0, inflight: null };
 
   function voiceApiUrl(path) {
     return `${String(CONFIG.VOICE_API_BASE || "").replace(/\/$/, "")}${path}`;
@@ -213,8 +213,10 @@ const CONFIG = {
         voiceApi.reachable = res.ok;
         voiceApi.sarvam = Boolean(data.sarvam);
         voiceApi.gemini = Boolean(data.gemini);
+        voiceApi.llm = Boolean(data.llm);
       } catch (_e) {
         voiceApi.reachable = false;
+        voiceApi.llm = false;
         voiceApi.sarvam = false;
         voiceApi.gemini = false;
       }
@@ -283,6 +285,130 @@ const CONFIG = {
       throw new Error(data.error || `STT failed (${res.status})`);
     }
     return String(data.transcript || "").trim();
+  }
+
+  // -------------------------------------------------------------------------
+  // THE BRAIN (/api/understand). An LLM reads the transcript with the ward as
+  // context and picks ONE app function: record a visit (with a cleaned-up,
+  // explicit transcript for the local parser), ask which household, create a
+  // household, open a screen, read something out, or "didn't understand".
+  // It never saves anything itself: the parser, change card and the worker's
+  // confirmation still decide what is stored. Any failure falls back to the
+  // rule-based path, so the app never depends on it.
+  // -------------------------------------------------------------------------
+  function canUseBrain() {
+    return Boolean(CONFIG.VOICE_API_BASE) && isOnlineNow() && voiceApi.llm;
+  }
+
+  function buildBrainWardContext() {
+    return (state.households || []).map((h) => ({
+      hhId: h.hhId,
+      head: h.headName,
+      headOdia: h.headOdia,
+      sahi: h.sahi,
+      members: (h.members || []).map((m) => `${m.shortName || m.name}/${m.odia || ""} (${m.relation || ""}, ${m.ageLabel || ""}${m.pregnantMonths ? `, ${m.pregnantMonths}m pregnant` : ""})`)
+    }));
+  }
+
+  async function askBrain(transcript, lang, locHint) {
+    if (!canUseBrain() || !String(transcript || "").trim()) return null;
+    try {
+      const res = await fetchWithTimeout(
+        voiceApiUrl("/understand"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            transcript,
+            lang: String(lang || "").startsWith("en") ? "en" : "or",
+            gpsSahi: (locHint && locHint.nearestHamlet) || null,
+            households: buildBrainWardContext()
+          })
+        },
+        12000
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && data.action ? data : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  /**
+   * Act on the brain's choice. Returns true when it handled the capture,
+   * false to fall back to the rule-based path with the raw transcript.
+   */
+  async function routeBrainResult(result, rawTranscript, queueId, locHint) {
+    if (!result) return false;
+    const a = result.args || {};
+    const isEn = state.lang === "en";
+    const dropCapture = async () => {
+      if (queueId) {
+        try {
+          await dbDelete("pendingQueue", queueId);
+        } catch (_e) {}
+        await refreshDataFromDB();
+        renderHeaderAndDrawer();
+      }
+    };
+    switch (result.action) {
+      case "record_visit":
+      case "new_household": {
+        const text = String(a.normalized_transcript || "").trim() || rawTranscript;
+        await processTranscriptToReview(text, queueId, locHint);
+        return true;
+      }
+      case "ask_which_household":
+        // The rule-based matcher asks the Sahi question itself.
+        await processTranscriptToReview(rawTranscript, queueId, locHint);
+        return true;
+      case "open_screen": {
+        await dropCapture();
+        setHeardBoxState("idle");
+        const screen = a.screen;
+        if (screen === "household" && a.hhId && state.households.some((h) => h.hhId === a.hhId)) {
+          openHouseholdCard(a.hhId, "history");
+        } else if (screen === "ward") switchTab("ward");
+        else if (screen === "helper") switchTab("export");
+        else if (screen === "map") openMapSheet();
+        else if (screen === "mamata_list") openMamataSheet();
+        else if (screen === "supervisor") switchRole("supervisor");
+        else switchTab("record");
+        return true;
+      }
+      case "read_out": {
+        await dropCapture();
+        setHeardBoxState("idle");
+        if (a.what === "mamata_list") {
+          openMamataSheet();
+          toggleSpeechFor(el("mamata-listen-btn"), (done) => speakMamataSheetList(done));
+        } else {
+          toggleSpeechFor(el("listen-priority-btn"), (done) => speakPriorityMorningBrief(done));
+        }
+        return true;
+      }
+      case "not_understood": {
+        await dropCapture();
+        setHeardBoxState("idle");
+        showAppToast(isEn ? a.reply_en || "Sorry, I didn't catch that." : a.reply_or || a.reply_en || "କ୍ଷମା କରନ୍ତୁ, ବୁଝିପାରିଲି ନାହିଁ।", 4500);
+        openFallbackCard("text", "no_speech");
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  /** Transcript -> brain (if configured) -> app function, else rule-based. */
+  async function handleTranscript(rawTranscript, queueId, locHint, lang) {
+    if (canUseBrain()) {
+      setHeardBoxState("listening", { textOr: "ବୁଝୁଛି…", textEn: "Understanding…" });
+      const result = await askBrain(rawTranscript, lang, locHint);
+      setHeardBoxState("transcript", { raw: rawTranscript });
+      if (await routeBrainResult(result, rawTranscript, queueId, locHint)) return;
+    }
+    await processTranscriptToReview(rawTranscript, queueId, locHint);
   }
 
   function isScriptedDemoBlob(blob) {
@@ -7223,6 +7349,12 @@ const CONFIG = {
       try {
         item.rawTranscript = await serverTranscribe(item.audioBlob, lang);
         item.transcriptionStatus = item.rawTranscript ? "done" : "empty";
+        // Let the brain clean up the transcript for the parser (visits only).
+        const brain = item.rawTranscript ? await askBrain(item.rawTranscript, lang, null) : null;
+        if (brain && (brain.action === "record_visit" || brain.action === "new_household") && brain.args && brain.args.normalized_transcript) {
+          item.rawTranscriptOriginal = item.rawTranscript;
+          item.rawTranscript = String(brain.args.normalized_transcript).trim();
+        }
         if (item.rawTranscript) done++;
       } catch (_e) {
         item.transcriptionStatus = "failed";
@@ -8568,7 +8700,7 @@ const CONFIG = {
           setHeardBoxState("transcript", { raw: res.transcript });
           pqRecord.rawTranscript = res.transcript;
           await dbPut("pendingQueue", pqRecord).catch(() => {});
-          await processTranscriptToReview(res.transcript, queueId, locHint);
+          await handleTranscript(res.transcript, queueId, locHint, captureLang);
           return;
         }
       } catch (_e) {
@@ -8582,7 +8714,7 @@ const CONFIG = {
       return;
     }
 
-    await processTranscriptToReview(transcript, queueId, locHint);
+    await handleTranscript(transcript, queueId, locHint, state.lang === "en" ? "en-IN" : "or-IN");
   }
 
   // =========================================================================
@@ -12066,7 +12198,7 @@ const CONFIG = {
       }
 
       setHeardBoxState("transcript", { raw: val });
-      await processTranscriptToReview(val, null, locHint);
+      await handleTranscript(val, null, locHint, state.lang === "en" ? "en-IN" : "or-IN");
     });
 
     // Paper Note Photo compression (<canvas> max 1024px, JPEG 0.75)

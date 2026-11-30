@@ -46,7 +46,9 @@ const MIME = {
 // The worker reads env.X like Cloudflare bindings; hand it process.env.
 const env = {
   SARVAM_API_KEY: process.env.SARVAM_API_KEY || "",
-  GEMINI_API_KEY: process.env.GEMINI_API_KEY || ""
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
+  OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || "",
+  OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || ""
 };
 
 function readBody(req) {
