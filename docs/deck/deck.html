@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>KathaBarta · Pitch deck</title>
+<link rel="stylesheet" href="../../fonts/fonts.css" />
+<link rel="stylesheet" href="../../fonts/fonts-display.css" />
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #141414; --ink-2: #3d3d3d; --ink-3: #525252;
+    --paper: #f6f4ef; --teal: #0f766e; --teal-d: #0b5a53; --teal-soft: #ecf7f5;
+    --orange: #d95811; --orange-ink: #b5450a; --orange-soft: #fdf3ec;
+    --red: #b91c1c; --red-soft: #fef2f2; --amber: #92400e; --amber-soft: #fffbeb;
+    --pane: linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,255,255,.88));
+    --edge: rgba(255,255,255,.95);
+    --sheen: inset 0 1px 0 rgba(255,255,255,.95);
+    --hair: 0 0 0 1px rgba(20,20,20,.06);
+    --lift: 0 1px 2px rgba(20,20,20,.04), 0 14px 32px -16px rgba(20,40,38,.22);
+    --sans: "Figtree", "Noto Sans Oriya", system-ui, sans-serif;
+    --serif: "Instrument Serif", "Noto Serif Oriya", Georgia, serif;
+    --serif-or: "Noto Serif Oriya", "Instrument Serif", serif;
+    --mono: "Geist Mono", "Noto Sans Oriya", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ddd; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    padding: 56px 72px 48px; background: var(--paper);
+    page-break-after: always; break-after: page;
+    display: flex; flex-direction: column;
+  }
+  .slide::before { /* aurora */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(55% 50% at 0% 0%, rgba(15,118,110,.17), transparent 70%),
+      radial-gradient(45% 45% at 100% 12%, rgba(233,108,47,.14), transparent 72%),
+      radial-gradient(60% 50% at 50% 115%, rgba(106,136,226,.11), transparent 70%);
+  }
+  .slide::after { /* dot grid */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(20,20,20,.07) 1px, transparent 1.3px);
+    background-size: 20px 20px;
+    -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.25) 70%, transparent);
+            mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.25) 70%, transparent);
+  }
+  .slide > * { position: relative; z-index: 1; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 14px; display: flex; gap: 14px; align-items: center; }
+  .eyebrow .n { color: var(--teal); }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; margin: 0; color: var(--ink); }
+  h2 { font-size: 46px; line-height: 1.08; max-width: 1060px; }
+  h2 em, h1 em { font-style: italic; color: var(--teal-d); }
+  .lede { font-size: 20px; line-height: 1.5; color: var(--ink-2); max-width: 980px; margin: 16px 0 0; }
+  .grow { flex: 1; min-height: 0; }
+  .row { display: flex; gap: 20px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .pane { background: var(--pane); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--sheen), var(--hair), var(--lift); padding: 20px 22px; }
+  .pane h3 { margin: 0 0 8px; font-size: 19px; font-weight: 700; letter-spacing: -.005em; }
+  .pane p, .pane li { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); margin: 0; }
+  .pane ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .tint-teal { background: linear-gradient(180deg, rgba(236,247,245,.98), rgba(236,247,245,.9)); }
+  .tint-orange { background: linear-gradient(180deg, rgba(253,243,236,.98), rgba(253,243,236,.9)); }
+  .tint-red { background: linear-gradient(180deg, rgba(254,242,242,.98), rgba(254,242,242,.9)); }
+  .big { font-family: var(--serif); font-size: 64px; line-height: 1; letter-spacing: -.02em; }
+  .big small { font-size: 26px; }
+  .label { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .src { font-size: 12px; color: var(--ink-3); line-height: 1.45; margin-top: auto; padding-top: 14px; }
+  .src a { color: inherit; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .pill.teal { background: var(--teal-soft); color: var(--teal-d); box-shadow: inset 0 0 0 1px rgba(15,118,110,.2); }
+  .pill.orange { background: var(--orange-soft); color: var(--orange-ink); box-shadow: inset 0 0 0 1px rgba(217,88,17,.25); }
+  .phone { width: 250px; flex: 0 0 auto; border-radius: 30px; padding: 7px; background: #141414; box-shadow: 0 30px 60px -30px rgba(15,60,55,.55), 0 0 0 1px rgba(255,255,255,.3) inset; }
+  .phone img { display: block; width: 100%; border-radius: 24px; }
+  .shot { border-radius: 16px; overflow: hidden; box-shadow: var(--hair), var(--lift); }
+  .shot img { display: block; width: 100%; }
+  .odia { font-family: var(--serif-or); }
+  .pane .quote { font-family: var(--serif); font-size: 27px; line-height: 1.32; color: var(--ink); }
+  .pane .quote .tr { display: block; font-family: var(--sans); font-size: 15.5px; line-height: 1.5; color: var(--ink-3); margin-top: 12px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .step .k { font-family: var(--mono); font-size: 12px; color: var(--teal); letter-spacing: .08em; }
+  .step h3 { margin: 6px 0 6px; font-size: 17px; }
+  .step p { font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th { text-align: left; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; padding: 0 12px 8px 0; }
+  td { padding: 9px 12px 9px 0; border-top: 1px solid rgba(20,20,20,.08); vertical-align: top; color: var(--ink-2); line-height: 1.4; }
+  td strong { color: var(--ink); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 20px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: .06em; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 44px; height: 44px; }
+  .wordmark { font-family: var(--serif-or); font-size: 30px; font-weight: 700; }
+  .wordmark .t { color: var(--teal); } .wordmark .o { color: var(--orange-ink); }
+  .arrow { color: var(--teal); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide" style="justify-content: space-between;">
+  <div class="brand">
+    <img src="../../kathabarta-glass-mark.svg" alt="" />
+    <div>
+      <div class="wordmark"><span class="t">କଥା</span><span class="o">ବାର୍ତ୍ତା</span></div>
+      <div class="label" style="margin-top:2px">KathaBarta · Round 2</div>
+    </div>
+  </div>
+  <div class="row" style="align-items:center; gap:48px;">
+    <div style="flex:1">
+      <h1 style="font-size:84px; line-height:1.02;">Speak the visit.<br /><em>Skip the night shift.</em></h1>
+      <p class="lede" style="font-size:23px; max-width:640px;">A voice-first, offline-friendly companion for India's frontline health workers. An ASHA speaks a doorstep update in Odia; KathaBarta turns it into a checked record, ready for the government portal.</p>
+      <div class="row" style="margin-top:26px; gap:12px; flex-wrap:wrap;">
+        <span class="pill teal">Live: kathabarta.vercel.app</span>
+        <span class="pill teal">Code: github.com/AswinBehera/KathaBarta</span>
+        <span class="pill orange">Odia first · Odia-English code-mix</span>
+      </div>
+    </div>
+    <div class="phone"><img src="img/deck-home-or.png" alt="KathaBarta record screen in Odia" /></div>
+  </div>
+  <div class="label">Wispr Flow Hackathon · 30 Nov 2026</div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">01</span> The problem</p>
+  <h2>Every evening, frontline workers type up the day twice: once in a paper diary, then again into English-menu government apps.</h2>
+  <div class="row grow" style="margin-top:30px;">
+    <div class="pane" style="flex:1.1">
+      <h3>At the doorstep</h3>
+      <p>An ASHA weighs a baby, checks a pregnant mother and talks with the family, while holding a register. Official apps make her tap through dozens of English dropdowns per person on a budget phone, and often crash or lose unsaved entries when the signal drops. So she scribbles in a paper diary instead.</p>
+    </div>
+    <div class="pane tint-orange" style="flex:1">
+      <div class="label">Every evening</div>
+      <div class="big" style="margin:8px 0 6px; color:var(--orange-ink)">60–90 <small>min</small></div>
+      <p>re-typing the diary into portals such as POSHAN Tracker and ANMOL: double data entry, every working day.</p>
+    </div>
+    <div class="pane" style="flex:1">
+      <h3>What it costs</h3>
+      <ul>
+        <li>Errors from copying by hand: wrong weights, duplicate households, same-name families mixed up.</li>
+        <li>Lost entries when apps crash offline.</li>
+        <li>Less eye contact during sensitive maternal visits.</li>
+        <li>Supervisors chasing late, inconsistent registers.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">60–90 minutes a night is the workers' own estimate, from our discovery; the pilot measures it against a one-week baseline.</p>
+</section>
+
+<!-- 3 · Who -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">02</span> Who it is for</p>
+  <h2>ASHA and Anganwadi workers: about <em>21 lakh</em> across India, starting with Odisha.</h2>
+  <div class="row" style="margin-top:28px;">
+    <div class="pane tint-teal" style="flex:1"><div class="label">ASHAs in Odisha</div><div class="big" style="margin-top:8px">49,522</div><p style="margin-top:8px">community health workers, our first rollout.</p></div>
+    <div class="pane tint-teal" style="flex:1"><div class="label">Anganwadi centres in Odisha</div><div class="big" style="margin-top:8px">74,224</div><p style="margin-top:8px">each run by an Anganwadi worker tracking child growth and nutrition.</p></div>
+    <div class="pane" style="flex:1"><div class="label">Across India</div><div class="big" style="margin-top:8px">21 <small>lakh</small></div><p style="margin-top:8px">10.40 lakh ASHAs and 10.58 lakh Anganwadi workers do the same work.</p></div>
+  </div>
+  <div class="row grow" style="margin-top:18px;">
+    <div class="pane" style="flex:1"><h3>Primary user: the frontline worker</h3><p>Speaks Odia (and often Odia-English), carries an entry-level Android phone, works in hamlets with patchy signal.</p></div>
+    <div class="pane" style="flex:1"><h3>Also served: supervisors</h3><p>ANMs, ICDS sector supervisors and block officers get alerts, worker activity and portal deadlines instead of chasing registers.</p></div>
+    <div class="pane" style="flex:1"><h3>And families</h3><p>Mothers and children, mostly non-English speakers, get fuller attention and more reliable follow-up.</p></div>
+  </div>
+  <p class="src">Sources: Odisha CMO statement, March 2024 (49,522 ASHAs); Odisha Assembly answer, 2025 (74,224 Anganwadi centres); Government of India factsheet, 2026 (10.40 lakh ASHAs, 10.58 lakh Anganwadi workers). Next segments after health: Booth Level Officers and survey enumerators.</p>
+</section>
+
+<!-- 3b · Addressable market -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">03</span> Addressable market</p>
+  <h2>Start with <em>1.24 lakh</em> workers in Odisha, grow to 21 lakh across India, then every team that collects data in the field.</h2>
+  <div class="row" style="margin-top:26px;">
+    <div class="pane" style="flex:1">
+      <div class="label">India · total</div>
+      <div class="big" style="margin:8px 0 6px">21 <small>lakh workers</small></div>
+      <p>10.40 lakh ASHAs + 10.58 lakh Anganwadi workers. At an assumed ₹200 per worker per month, about <strong>₹504 crore a year</strong>.</p>
+    </div>
+    <div class="pane tint-teal" style="flex:1">
+      <div class="label">Odisha · first state</div>
+      <div class="big" style="margin:8px 0 6px">1.24 <small>lakh workers</small></div>
+      <p>49,522 ASHAs + one Anganwadi worker for each of 74,224 centres. At the same price, about <strong>₹29.7 crore a year</strong>.</p>
+    </div>
+    <div class="pane tint-orange" style="flex:1">
+      <div class="label">Year 1 · reachable</div>
+      <div class="big" style="margin:8px 0 6px">5,000 <small>workers</small></div>
+      <p>About 4% of Odisha's workforce, a few blocks after the 50-worker pilot. About <strong>₹1.2 crore a year</strong>.</p>
+    </div>
+  </div>
+  <div class="row grow" style="margin-top:18px;">
+    <div class="pane" style="flex:1.2">
+      <h3>Who pays</h3>
+      <p>The worker never pays. Buyers are state health and nutrition programmes (NHM, Women &amp; Child Development), CSR budgets and NGOs that run health programmes. Pricing is per active worker per month, so costs follow usage.</p>
+    </div>
+    <div class="pane" style="flex:1">
+      <h3>Unit economics, honestly</h3>
+      <p>At list price, speech-to-text is about ₹125 of the ₹200. Volume pricing or self-hosting an open speech model widens the margin; the parser runs free on the phone.</p>
+    </div>
+    <div class="pane" style="flex:1">
+      <h3>Adjacent markets</h3>
+      <p>Booth Level Officers, census and survey enumerators, and B2B field-research teams (slide 13).</p>
+    </div>
+  </div>
+  <p class="src">₹200 per worker per month is our pricing assumption, not a quote. Worker counts: Odisha CMO (2024), Odisha Assembly (2025), Government of India factsheet (2026).</p>
+</section>
+
+<!-- 4 · Solution -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">04</span> The solution</p>
+  <h2>Tap once and speak naturally. KathaBarta turns <em>what she says</em> into a checked record.</h2>
+  <div class="row" style="margin-top:24px; align-items:stretch;">
+    <div class="pane" style="flex:1.3; display:flex; flex-direction:column; justify-content:center;">
+      <div class="label" style="margin-bottom:10px">She says, at the door · 15 seconds to 2 minutes</div>
+      <p class="quote">"Ramesh Balia ghara, Upar Sahi. Jhia Mili ra weight sadhe atha kilo hela, polio drop neichi, aau stri Mamata 5 masa pregnant achanti."<span class="tr">"Ramesh Balia's house, Upar Sahi. Daughter Mili's weight is now eight and a half kilo, she had her polio drops, and his wife Mamata is 5 months pregnant."</span></p>
+    </div>
+    <div class="pane tint-teal" style="flex:1">
+      <div class="label" style="margin-bottom:10px">KathaBarta shows</div>
+      <p style="font-size:19px; line-height:1.5; color:var(--ink)"><strong>Ramesh Balia · Upar Sahi (HH-UPAR-001)</strong><br />Mili Balia weight: 7.9 <span class="arrow">→</span> 8.5 kg (+0.6)<br />Mili polio drop: given<br />Mamata pregnancy: 5 months</p>
+      <p style="margin-top:12px">Each value is linked to the words it came from, read back aloud in Odia, and saved only when she taps "Yes, correct".</p>
+    </div>
+  </div>
+  <div class="steps" style="margin-top:20px;">
+    <div class="pane step"><span class="k">1 · CAPTURE</span><h3>Record, even offline</h3><p>A compressed clip is saved on the phone; nothing is lost in a dead zone.</p></div>
+    <div class="pane step"><span class="k">2 · MATCH</span><h3>Find the family</h3><p>Names plus the spoken Sahi and GPS separate two "Ramesh Balias".</p></div>
+    <div class="pane step"><span class="k">3 · CHECK</span><h3>Show what changed</h3><p>Only new values, in green; implausible readings are flagged before saving.</p></div>
+    <div class="pane step"><span class="k">4 · CONFIRM</span><h3>One tap</h3><p>Read-back in Odia, confirm, and the clip is deleted. No national ID numbers stored.</p></div>
+    <div class="pane step"><span class="k">5 · SUBMIT</span><h3>Portal-ready</h3><p>Form-Filler Helper in the portal's screen order, one-tap copy; Excel register.</p></div>
+  </div>
+</section>
+
+<!-- 5 · Product -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">04</span> The working product</p>
+  <h2>Built and working today, on both sides.</h2>
+  <div class="row grow" style="margin-top:22px; align-items:flex-start; gap:22px;">
+    <div class="col" style="width:200px;">
+      <div class="phone" style="width:200px"><img src="img/deck-confirm-en-2.png" alt="Change card" /></div>
+      <p style="font-size:14px; line-height:1.4; color:var(--ink-2)"><strong>Worker: change card.</strong> What was heard, what changed, each value traced to her words.</p>
+    </div>
+    <div class="col" style="width:200px;">
+      <div class="phone" style="width:200px"><img src="img/deck-map-en.png" alt="Ward map" /></div>
+      <p style="font-size:14px; line-height:1.4; color:var(--ink-2)"><strong>Worker: ward map.</strong> 30 households in three Sahis, coloured by risk.</p>
+    </div>
+    <div class="col" style="flex:1;">
+      <div class="shot"><img src="img/deck-supervisor-en.png" alt="Supervisor dashboard" /></div>
+      <p style="font-size:14px; line-height:1.45; color:var(--ink-2)"><strong>Supervisor dashboard.</strong> Workers across 5 gram panchayats, visits, high-risk alerts, and POSHAN Tracker / MAMATA-PMMVY deadlines with status ("documents awaited", "rejected: resubmit").</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Why voice -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">05</span> Why voice comes first</p>
+  <h2>At a doorstep, speaking in her own language is the only input fast enough to keep up with the visit.</h2>
+  <div class="row grow" style="margin-top:28px;">
+    <div class="pane" style="flex:1"><h3>Hands and eyes are busy</h3><p>She is holding a weighing scale, an MCP card and a register, standing in the sun. Typing Odia script or scrolling English menus breaks the conversation with the family.</p></div>
+    <div class="pane" style="flex:1"><h3>The visit is already spoken</h3><p>She is talking to the family anyway. Saying the update out loud in Odia, or the Odia-English mix she really uses, takes 15 seconds to 2 minutes and needs no new skill.</p></div>
+    <div class="pane tint-teal" style="flex:1"><h3>Voice in, voice out</h3><p>The record button is the home screen. The summary is read back aloud in Odia so she can check it without reading, with each number lighting up as it is spoken. Typing and a photo of the paper note are fallbacks, not the main path.</p></div>
+  </div>
+  <div class="pane tint-orange" style="margin-top:18px;"><p style="font-size:17px; color:var(--ink)"><strong>The target:</strong> cut evening data entry by about 70%, from 60–90 minutes to under 20, measured in the pilot.</p></div>
+</section>
+
+<!-- 7 · Dependencies -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">06</span> Third-party dependencies</p>
+  <h2>Two paid voice services; everything that understands the visit runs free on the phone.</h2>
+  <div class="pane grow" style="margin-top:22px; padding:16px 20px;">
+    <table style="font-size:14px">
+      <tr><th style="width:17%">Job</th><th style="width:19%">Provider</th><th style="width:21%">Cost</th><th>Availability risk → what happens</th></tr>
+      <tr><td><strong>Odia + English speech-to-text</strong></td><td>Sarvam Saaras v4</td><td>₹30 per hour of audio, ≈ ₹125 per worker per month</td><td>One startup provider. If it is down or too costly: Gemini, then the phone's own speech recognition, then typing. Exit: self-host the open IndicConformer model.</td></tr>
+      <tr><td><strong>Read-back voice</strong></td><td>Google Gemini text-to-speech</td><td>Google's per-use price; repeated read-backs are cached</td><td>Quotas and model names change. If unavailable: the phone's own voice reads it; the change card is always on screen.</td></tr>
+      <tr><td><strong>Backup speech-to-text</strong></td><td>Google Gemini</td><td>Google's per-use price; used only when Sarvam fails</td><td>Can be slow: one model took over 30 s in our tests, so each attempt is cut off at 12 s and the next model is tried.</td></tr>
+      <tr><td><strong>Last-resort speech fallback</strong></td><td>The phone's browser (Chrome)</td><td>Free</td><td>Needs network, and Odia support varies by phone, so typing and a paper-note photo stay one tap away.</td></tr>
+      <tr><td><strong>Understanding the visit</strong></td><td>Our on-device parser</td><td>Free</td><td>No third party: numbers, units, self-corrections and household matching work offline.</td></tr>
+      <tr><td><strong>Hosting</strong></td><td>Vercel (also runs on Cloudflare or Docker)</td><td>Free tier today; small at scale</td><td>Low lock-in: the same backend file runs on all three.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8 · If they fail -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">06</span> Cost and availability risk</p>
+  <h2>Every voice service has a fallback, and the costs are small enough to plan around.</h2>
+  <div class="row grow" style="margin-top:24px;">
+    <div class="pane" style="flex:1.15">
+      <h3>If a service stops, the app keeps working</h3>
+      <table style="margin-top:6px">
+        <tr><td><strong>Speech-to-text down</strong></td><td>Sarvam → Gemini → the phone's own speech recognition → type or photograph the paper note. Already built.</td></tr>
+        <tr><td><strong>No signal</strong></td><td>Clips are saved on the phone and transcribed automatically when signal returns. Already built.</td></tr>
+        <tr><td><strong>Read-back voice down</strong></td><td>The phone's own voice reads it; the change card is always on screen.</td></tr>
+        <tr><td><strong>No keys at all</strong></td><td>The app still starts and runs; Settings says "key not set".</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="pane tint-teal">
+        <div class="label">Speech-to-text cost per worker</div>
+        <div class="big" style="margin:8px 0 4px">≈ ₹125 <small>/ month</small></div>
+        <p>at Sarvam's list price of ₹30 per hour of audio: about 10 minutes of speech a day (20 visits × 30 s) over 25 working days. A 50-worker pilot is about ₹6,250 a month.</p>
+      </div>
+      <div class="pane">
+        <h3>If prices rise: an open-source exit</h3>
+        <p>AI4Bharat's IndicConformer is an MIT-licensed speech model covering all 22 official Indian languages, including Odia. We can host it ourselves, swapping per-minute fees for a fixed server cost, by changing one backend file.</p>
+      </div>
+    </div>
+  </div>
+  <p class="src">Sources: Sarvam API pricing (₹30/hour speech-to-text, billed per second); AI4Bharat IndicConformer-600M-Multi model card (MIT, 22 languages). The usage estimate is ours.</p>
+</section>
+
+<!-- 9 · Launch plan -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">07</span> Go-to-market plan</p>
+  <h2>Go to market through the health system that already exists: one block, then the district, then the state.</h2>
+  <div class="row grow" style="margin-top:26px;">
+    <div class="pane tint-teal" style="flex:1">
+      <div class="label">Step 1 · first 30 days</div>
+      <h3 style="margin-top:8px">Pilot: 50 workers, one block</h3>
+      <ul>
+        <li>One Khordha block, through the block health office and ANM supervisors.</li>
+        <li>Training in the monthly sector meeting; the built-in practice ward is the sandbox.</li>
+        <li>2–3 "champion" ASHAs and short Odia how-to clips on WhatsApp.</li>
+        <li>A one-week baseline of evening data-entry time, before launch.</li>
+      </ul>
+    </div>
+    <div class="pane" style="flex:1">
+      <div class="label">Step 2 · months 2–6</div>
+      <h3 style="margin-top:8px">District, then state</h3>
+      <ul>
+        <li>Take the pilot numbers to NHM Odisha and the Women &amp; Child Development department.</li>
+        <li>Expand block by block; supervisors pull workers in, because their dashboard fills itself.</li>
+        <li>Funding: state health and nutrition budgets, CSR and NGO programmes.</li>
+      </ul>
+    </div>
+    <div class="pane" style="flex:1">
+      <div class="label">Step 3 · year 1+</div>
+      <h3 style="margin-top:8px">Other states and other field workers</h3>
+      <ul>
+        <li>New languages through the same speech services (Sarvam covers 10+ Indian languages; IndicConformer covers 22).</li>
+        <li>Then Booth Level Officers and survey enumerators, who face the same doorstep-to-portal problem.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · How we'd know -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">07</span> How we'll know it works</p>
+  <h2>The 30-day pilot has one north star, evening data-entry time, and five guardrails.</h2>
+  <div class="row" style="margin-top:26px;">
+    <div class="pane tint-orange" style="flex:1.1">
+      <div class="label">North star</div>
+      <div class="big" style="margin:10px 0 6px; color:var(--orange-ink)">90 <span style="font-size:32px">→</span> 20 <small>min</small></div>
+      <p>evening data entry per worker per day (about a 70% cut), from daily time logs against the baseline week.</p>
+    </div>
+    <div class="pane grow" style="flex:2">
+      <table>
+        <tr><td><strong>Accuracy</strong></td><td>≥ 92% of extracted fields correct on first pass, reported separately for coastal Odia and Sambalpuri speakers; supervisors check 10% of visits.</td></tr>
+        <tr><td><strong>Data quality</strong></td><td>80% fewer duplicate households and out-of-range measurements in submitted records.</td></tr>
+        <tr><td><strong>Reliability</strong></td><td>Zero visits lost offline; the change card within 3 seconds when online.</td></tr>
+        <tr><td><strong>Adoption</strong></td><td>≥ 80% of pilot workers still using it every week at day 30.</td></tr>
+        <tr><td><strong>Care</strong></td><td>15–25% more antenatal and immunisation follow-ups logged on time.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · Risks -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">08</span> Risks, stated plainly</p>
+  <h2>Odia speech recognition is the weakest link, so the product never trusts it blindly.</h2>
+  <div class="row grow" style="margin-top:26px;">
+    <div class="pane tint-red" style="flex:1">
+      <h3>The risk</h3>
+      <p>Odia has far less speech training data than Hindi or English. In a 2026 benchmark, Google's speech-to-text had a 70.7% word error rate on Odia, and accuracy drops further for Sambalpuri, tribal dialects and noisy doorsteps. If she has to fix too many fields, speaking becomes slower than typing and she stops.</p>
+    </div>
+    <div class="pane tint-teal" style="flex:1">
+      <h3>How we contain it</h3>
+      <ul>
+        <li>Nothing is saved without her confirmation and an Odia read-back.</li>
+        <li>Ward names and Sahis are sent as key terms, so local names come back right.</li>
+        <li>Implausible values (for example a 30 cm arm circumference) are blocked before saving.</li>
+        <li>Typing and a paper-note photo are always one tap away.</li>
+        <li>The pilot reports accuracy by dialect before any scale-up.</li>
+      </ul>
+    </div>
+    <div class="pane" style="flex:1">
+      <h3>Other limits</h3>
+      <ul>
+        <li>No official write API exists for POSHAN Tracker or ANMOL, so the Form-Filler Helper speeds up portal entry but does not remove it.</li>
+        <li>Health data on mothers and children: records stay on the worker's phone, scoped to her ward; clips are deleted once confirmed; no national ID numbers are kept.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Source: "Benchmarking Automatic Speech Recognition for Indian Languages in Agricultural Contexts", arXiv 2602.03868 (2026).</p>
+</section>
+
+<!-- 12 · Beyond health -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">09</span> Where it goes next</p>
+  <h2>The same engine becomes a <em>grassroots data-ingestion pipeline</em> for organisations that collect data in the field.</h2>
+  <div class="pane tint-teal" style="margin-top:24px;">
+    <p style="font-size:19px; color:var(--ink); line-height:1.55;"><strong>Speech in a local language</strong> <span class="arrow">→</span> structured record <span class="arrow">→</span> match to the right person or household <span class="arrow">→</span> show only what changed <span class="arrow">→</span> human confirms <span class="arrow">→</span> clean export. Only the form (the schema) changes from client to client.</p>
+  </div>
+  <div class="row grow" style="margin-top:18px;">
+    <div class="pane" style="flex:1"><h3>User and market research</h3><p>Field interviews in vernacular languages captured as structured responses, not hours of transcripts to code by hand.</p></div>
+    <div class="pane" style="flex:1"><h3>NGO and CSR programmes</h3><p>Household surveys and programme monitoring where staff are on foot, offline and not comfortable with English forms.</p></div>
+    <div class="pane" style="flex:1"><h3>Government field cadres</h3><p>Booth Level Officers, census and survey enumerators, agriculture extension workers.</p></div>
+  </div>
+  <p class="src">Model: health first, proven in a public-sector pilot; then a B2B version priced per active field worker or per survey, with a configurable schema for each client.</p>
+</section>
+
+<!-- 13 · Proof -->
+<section class="slide">
+  <p class="eyebrow"><span class="n">10</span> Built, tested, live</p>
+  <h2>This is a working prototype, not a mock-up.</h2>
+  <div class="row" style="margin-top:26px;">
+    <div class="pane" style="flex:1"><div class="label">Live voice, Odia</div><div class="big" style="margin-top:8px">2–3 <small>s</small></div><p style="margin-top:8px">from spoken clip to transcript on the live site (Sarvam).</p></div>
+    <div class="pane" style="flex:1"><div class="label">Slow 3G, budget phone</div><div class="big" style="margin-top:8px">4.6 <small>s</small></div><p style="margin-top:8px">to a usable record button (simulated: 500 kbps, 4× slower CPU).</p></div>
+    <div class="pane" style="flex:1"><div class="label">Devices tested</div><div class="big" style="margin-top:8px">12</div><p style="margin-top:8px">phone, tablet and desktop profiles in Chrome, Safari and Firefox engines; 0 accessibility violations.</p></div>
+  </div>
+  <div class="row grow" style="margin-top:18px;">
+    <div class="pane tint-teal" style="flex:1.2">
+      <h3>Try it</h3>
+      <ul>
+        <li><strong>Live:</strong> kathabarta.vercel.app. Tap <em>Demo</em> for a practice ward of 30 households and three scripted visits.</li>
+        <li><strong>Code:</strong> github.com/AswinBehera/KathaBarta. Runs with <code>docker compose up</code>, no keys needed.</li>
+      </ul>
+    </div>
+    <div class="pane" style="flex:1">
+      <h3>Already working</h3>
+      <p>Odia and English voice input, offline queue with automatic transcription, duplicate-name matching by Sahi, change card with read-back, implausible-value checks, Form-Filler Helper, Excel register, supervisor dashboard.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

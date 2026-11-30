@@ -93,6 +93,8 @@ node audit/demo-data-check.mjs     # dataset: counts, IDs, WHO plausibility, tri
 
 `docs/AUDIT.md` has the full cross-device UI/UX/product audit and the status of every finding.
 
+Pitch deck: [`docs/KathaBarta-pitch-deck.pdf`](docs/KathaBarta-pitch-deck.pdf) (source: `docs/deck/deck.html`, rendered by `docs/deck/render.mjs`).
+
 ## Limits, honestly
 
 - No official write API exists for e-ASHA, POSHAN Tracker or ANMOL, so the Portal Form Helper is a guided copy bridge, not an integration.
