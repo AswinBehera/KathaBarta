@@ -10,3 +10,6 @@ coverage/
 # audit harness output
 audit/out/
 audit/package-lock.json
+
+# Vercel CLI link
+.vercel
