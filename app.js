@@ -5466,7 +5466,10 @@ const CONFIG = {
     }, 185);
   }
 
-  async function enterDemoSession() {
+  const TOAST_INLINE_GEAR_SVG_TEXT = "⚙";
+
+  async function enterDemoSession(opts) {
+    const openDrawerAfter = Boolean(opts && opts.openDrawer);
     if (state.demoSessionActive) {
       openDemoDrawer();
       return;
@@ -5513,6 +5516,12 @@ const CONFIG = {
       state.demoLaunchAnimating = false;
     }, 240);
 
+    if (openDrawerAfter) {
+      // Let the co-brand entrance land, then show the controls. The drawer
+      // header explains the gear, so no toast underneath it.
+      setTimeout(openDemoDrawer, prefersReducedMotion() ? 0 : 260);
+      return;
+    }
     const toastHtml =
       state.lang === "en"
         ? `Demo active · Tap ${TOAST_INLINE_GEAR_SVG} for controls &amp; Exit`
@@ -5520,9 +5529,12 @@ const CONFIG = {
     showAppToast(toastHtml, 3500, true);
   }
 
-  function handleDemoHeaderClick() {
+  async function handleDemoHeaderClick() {
     if (!state.demoSessionActive) {
-      enterDemoSession();
+      // One tap = demo on + controls open. Before, the first tap only
+      // switched data sets and morphed the pill into a gear, and the drawer
+      // needed a second tap people didn't know about.
+      await enterDemoSession({ openDrawer: true });
       return;
     }
     const sheet = el("demo-sheet");
@@ -6248,8 +6260,8 @@ const CONFIG = {
     const demoSub = el("demo-sheet-subtitle");
     if (demoSub) {
       demoSub.textContent = isEn
-        ? "Judge & ASHA Training Sandbox · Hidden in field builds (DEMO_MODE = false)"
-        : "ଜଜ୍ ଓ ASHA ଅଭ୍ୟାସ ସ୍ୟାଣ୍ଡବକ୍ସ · ଫିଲ୍ଡ ସଂସ୍କରଣରେ ଲୁଚି ରହେ";
+        ? `Practice ward for judges and ASHA training · ${TOAST_INLINE_GEAR_SVG_TEXT} reopens this`
+        : `ଜଜ୍ ଓ ASHA ଅଭ୍ୟାସ ପାଇଁ ନମୁନା ୱାର୍ଡ · ${TOAST_INLINE_GEAR_SVG_TEXT} ଦବାଇ ପୁଣି ଖୋଲନ୍ତୁ`;
       demoSub.setAttribute("lang", langAttr);
     }
     setText("demo-close-label", isEn ? "Close" : "ବନ୍ଦ");
@@ -7421,9 +7433,17 @@ const CONFIG = {
       dock.classList.add("is-review-ready");
       if (dockText) {
         dockText.setAttribute("lang", isEn ? "en" : "or");
-        dockText.textContent = isEn
-          ? `Online · ${readyCount} offline ${readyCount === 1 ? "visit" : "visits"} ready`
-          : `ଅନ୍ଲାଇନ୍ · ${toOdiaDigits(readyCount)}ଟି ଅଫ୍ଲାଇନ୍ ଭେଟ ବାକି ଅଛି`;
+        // Say what is waiting: clips still being written up after an offline
+        // stretch, or visits ready to check. (It used to call any pending
+        // review an "offline visit", even one recorded online.)
+        dockText.textContent =
+          queuedItems.length > 0
+            ? isEn
+              ? `${readyCount} saved offline · writing up`
+              : `${toOdiaDigits(readyCount)}ଟି ଅଫ୍ଲାଇନ୍ ସେଭ୍ · ଲେଖାଯାଉଛି`
+            : isEn
+            ? `${readyCount} ${readyCount === 1 ? "visit" : "visits"} to check`
+            : `${toOdiaDigits(readyCount)}ଟି ଭେଟ ଯାଞ୍ଚ ବାକି`;
       }
       if (dockReviewBtn) dockReviewBtn.classList.remove("hidden");
       if (dockReviewLabel) {
