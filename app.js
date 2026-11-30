@@ -3283,6 +3283,18 @@ const CONFIG = {
         if (prof.watchBanner) {
           items.push({
             hhId: hh.hhId,
+            sahi: hh.sahi || "Ward 4",
+            sahiOdia: hh.sahiOdia || "",
+            headName: hh.headName || "",
+            headOdia: hh.headOdia || hh.headName || "",
+            memberName: m.fullName || m.name || "",
+            memberOdia: m.odia || m.shortName || m.name || "",
+            poshanBucket: prof.poshanBucketEn || prof.lifecycleStatus || "",
+            poshanBucketOr: prof.poshanBucketOr || prof.pillLabelOr || "",
+            bannerEn: prof.watchBanner.textEn || "",
+            bannerOr: prof.watchBanner.textOr || "",
+            tone: prof.watchBanner.tone || "amber",
+            kind: prof.watchBanner.kind || "migration",
             household: hh,
             member: m,
             profile: prof,
@@ -6444,19 +6456,21 @@ const CONFIG = {
 
   function syncMapModeToggles() {
     const isEn = state.lang === "en";
-    const mode = state.mapOverlayMode === "discrepancy" ? "discrepancy" : "risk";
+    const isDisc = state.mapOverlayMode === "discrepancy";
+    const domMode = isDisc ? "discrepancies" : "clinical";
     for (const toggleId of ["sup-map-mode-toggle", "sheet-map-mode-toggle"]) {
       const wrap = el(toggleId);
       if (!wrap) continue;
-      wrap.setAttribute("data-mode", mode);
+      wrap.setAttribute("data-mode", domMode);
       const btns = wrap.querySelectorAll(".map-mode-btn");
       btns.forEach((btn) => {
         const bm = btn.getAttribute("data-map-mode");
-        const active = bm === mode;
+        const isClinicalBtn = bm === "clinical" || bm === "risk";
+        const active = isClinicalBtn ? !isDisc : isDisc;
         btn.classList.toggle("active", active);
-        btn.setAttribute("aria-checked", String(active));
+        btn.setAttribute("aria-selected", String(active));
         btn.setAttribute("lang", isEn ? "en" : "or");
-        if (bm === "risk") {
+        if (isClinicalBtn) {
           btn.textContent = isEn ? "Clinical Risk" : "ସ୍ୱାସ୍ଥ୍ୟ ସଙ୍କଟ";
         } else {
           btn.textContent = isEn ? "Discrepancies" : "ତଥ୍ୟ ଯାଞ୍ଚ";
@@ -6466,7 +6480,10 @@ const CONFIG = {
   }
 
   function setMapOverlayMode(nextMode) {
-    const normalized = nextMode === "discrepancy" ? "discrepancy" : "risk";
+    const normalized =
+      nextMode === "discrepancy" || nextMode === "discrepancies"
+        ? "discrepancy"
+        : "risk";
     if (state.mapOverlayMode === normalized) return;
     state.mapOverlayMode = normalized;
     syncMapModeToggles();
@@ -6580,8 +6597,8 @@ const CONFIG = {
 
         shapesSvg += `<g class="map-zone-group${isSel ? " is-selected" : ""}" data-map-zone="${escapeHtml(z.name)}" role="button" tabindex="0" aria-label="${escapeHtml(zLbl)}">
           <polygon points="${ptsAttr}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="${isSel ? "2.4" : "1.5"}" stroke-dasharray="${isSel ? "none" : "5 3"}" />
-          <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY - 3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${pal.text}">${escapeHtml(zLbl)}</text>
-          <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY + 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#524D43">${escapeHtml(hhStr)}</text>
+          <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY - 3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${pal.text}" paint-order="stroke" stroke="rgba(250,247,240,0.92)" stroke-width="3" stroke-linejoin="round">${escapeHtml(zLbl)}</text>
+          <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY + 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#524D43" paint-order="stroke" stroke="rgba(250,247,240,0.92)" stroke-width="2.6" stroke-linejoin="round">${escapeHtml(hhStr)}</text>
         </g>`;
 
         // Plot live household dots inside each Voronoi cell
@@ -6616,12 +6633,12 @@ const CONFIG = {
         landmarksSvg += `
           <g class="map-landmark" aria-hidden="true">
             <rect x="${(awcX - 5).toFixed(1)}" y="${(awcY - 5).toFixed(1)}" width="10" height="10" rx="2.5" fill="#1F1C18" stroke="#FFFFFF" stroke-width="1.2"/>
-            <text x="${(awcX + 8).toFixed(1)}" y="${(awcY + 3).toFixed(1)}" font-size="8.5" font-weight="700" fill="#1F1C18">AWC</text>
+            <text x="${(awcX + 8).toFixed(1)}" y="${(awcY + 3).toFixed(1)}" font-size="8.5" font-weight="700" fill="#1F1C18" paint-order="stroke" stroke="rgba(250,247,240,0.92)" stroke-width="2.8" stroke-linejoin="round">AWC</text>
           </g>
           <g class="map-landmark" aria-hidden="true">
             <circle cx="${scX.toFixed(1)}" cy="${scY.toFixed(1)}" r="5.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.2"/>
             <path d="M${scX.toFixed(1)} ${(scY - 2.6).toFixed(1)}v5.2M${(scX - 2.6).toFixed(1)} ${scY.toFixed(1)}h5.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-            <text x="${(scX + 8).toFixed(1)}" y="${(scY + 3).toFixed(1)}" font-size="8.5" font-weight="700" fill="#0F766E">SC</text>
+            <text x="${(scX + 9).toFixed(1)}" y="${(scY + 3).toFixed(1)}" font-size="8.5" font-weight="700" fill="#0F766E" paint-order="stroke" stroke="rgba(250,247,240,0.92)" stroke-width="2.8" stroke-linejoin="round">SC</text>
           </g>`;
       }
     } else {
@@ -6736,9 +6753,11 @@ const CONFIG = {
     const zones = evalRes.zones || [];
 
     if (zones.length === 0) {
+      summaryEl.classList.add("hidden");
       summaryEl.innerHTML = "";
       return;
     }
+    summaryEl.classList.remove("hidden");
 
     const activeZone = selectedZoneName
       ? zones.find((z) => z.name === selectedZoneName)
@@ -6939,11 +6958,11 @@ const CONFIG = {
             : sev === "amber"
             ? "is-amber"
             : "is-clear";
-        return `<button type="button" class="map-hh-row" data-sheet-hh="${escapeHtml(hh.hhId)}">
+        return `<button type="button" class="map-sheet-hh-row" data-sheet-hh="${escapeHtml(hh.hhId)}">
           <span class="map-hh-row-dot ${dotClass}" aria-hidden="true"></span>
-          <span class="map-hh-row-copy" lang="${isEn ? "en" : "or"}">
-            <strong>${escapeHtml(name)}</strong>
-            <span>${escapeHtml(sahi)} · ${escapeHtml(hh.hhId)}</span>
+          <span class="map-sheet-hh-main" lang="${isEn ? "en" : "or"}">
+            <strong class="map-sheet-hh-name">${escapeHtml(name)}</strong>
+            <span class="map-sheet-hh-sub">${escapeHtml(sahi)} · ${escapeHtml(hh.hhId)}</span>
           </span>
           <span class="map-hh-row-arrow" aria-hidden="true">→</span>
         </button>`;
@@ -10077,24 +10096,45 @@ const CONFIG = {
 
         // Pillar 5: F2 Longitudinal Lifecycle & Odisha MAMATA–PMMVY badge + watch banner
         const lifecycle = deriveLifecycleProfile(m, hh, Date.now(), CONFIG);
-        const lcPillHtml = lifecycle
-          ? `<div class="lifecycle-row">
-              <span class="lifecycle-pill" lang="${isEn ? "en" : "or"}">${escapeHtml(isEn ? lifecycle.stateLabelEn : lifecycle.stateLabelOr)}</span>
-              ${lifecycle.poshanBucket ? `<span class="lifecycle-bucket-tag">${escapeHtml(lifecycle.poshanBucket)}</span>` : ""}
-            </div>`
+        const lcTrackCls =
+          lifecycle && (lifecycle.stateId === "pregnant" || lifecycle.stateId === "lactating")
+            ? "track-maternal"
+            : lifecycle &&
+              (lifecycle.stateId === "newborn_hbnc" ||
+                lifecycle.stateId === "infant_0_6m" ||
+                lifecycle.stateId === "child_6m_3y" ||
+                lifecycle.stateId === "preschool_3_6y")
+            ? "track-child"
+            : "track-adult";
+        const lcPillText = lifecycle
+          ? isEn
+            ? lifecycle.pillLabelEn || lifecycle.lifecycleStatus
+            : lifecycle.pillLabelOr || lifecycle.pillLabelEn
           : "";
-        const lcWatchHtml =
+        const lcPillHtml = lcPillText
+          ? `<span class="lifecycle-pill ${lcTrackCls}" lang="${isEn ? "en" : "or"}">${escapeHtml(lcPillText)}</span>`
+          : "";
+        const lcWatchToneCls =
+          lifecycle && lifecycle.watchBanner && lifecycle.watchBanner.tone === "teal"
+            ? "watch-teal"
+            : "watch-amber";
+        const lcWatchText =
           lifecycle && lifecycle.watchBanner
-            ? `<div class="lifecycle-watch-banner is-${escapeHtml(lifecycle.watchBanner.tone || "amber")}" lang="${isEn ? "en" : "or"}">
-                ${escapeHtml(isEn ? lifecycle.watchBanner.en : lifecycle.watchBanner.or)}
-              </div>`
+            ? isEn
+              ? lifecycle.watchBanner.textEn
+              : lifecycle.watchBanner.textOr
             : "";
+        const lcWatchHtml = lcWatchText
+          ? `<div class="lifecycle-watch-banner ${lcWatchToneCls}" lang="${isEn ? "en" : "or"}">${escapeHtml(lcWatchText)}</div>`
+          : "";
 
         return `
           <div class="member-chip">
-            <strong lang="${isEn ? "en" : "or"}">${escapeHtml(primaryM)}</strong>
+            <div class="member-chip-head">
+              <strong lang="${isEn ? "en" : "or"}">${escapeHtml(primaryM)}</strong>
+              ${lcPillHtml}
+            </div>
             <span lang="${isEn ? "en" : "or"}">${escapeHtml(stats.join(" · "))}</span>
-            ${lcPillHtml}
             ${lcWatchHtml}
           </div>
         `;
@@ -10745,7 +10785,7 @@ const CONFIG = {
           {
             label: "POSHAN Tracker Folder",
             hintOdia: "ପୋଷଣ ଫୋଲ୍ଡର",
-            value: (lcProfile && lcProfile.poshanBucket) || "General Household"
+            value: (lcProfile && lcProfile.poshanBucketEn) || "General Household"
           },
           {
             label: "Visit Date",
@@ -11050,7 +11090,7 @@ const CONFIG = {
             benOr,
             catEn: "Pregnant Woman",
             catOr: "ଗର୍ଭବତୀ ମହିଳା",
-            poshanBucket: (mLc && mLc.poshanBucket) || "Pregnant Women",
+            poshanBucket: (mLc && mLc.poshanBucketEn) || "Pregnant Women",
             sessions,
             dueEn: dueEnParts.join(" · "),
             dueOr: dueOrParts.join(" · "),
@@ -11133,7 +11173,7 @@ const CONFIG = {
               benOr,
               catEn: m.ageLabel ? `Child (${m.ageLabel})` : "Child",
               catOr: m.ageLabel ? `ଶିଶୁ (${localizeAgeOdia(m.ageLabel)})` : "ଶିଶୁ",
-              poshanBucket: (childLc && childLc.poshanBucket) || "",
+              poshanBucket: (childLc && childLc.poshanBucketEn) || "",
               sessions,
               dueEn: dueEnParts.join(" · "),
               dueOr: dueOrParts.join(" · "),
