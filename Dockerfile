@@ -10,7 +10,7 @@ WORKDIR /app
 
 # package.json only for "type": "module"; never served (see .assetsignore).
 COPY --chown=node:node package.json .assetsignore server.js worker.js ./
-COPY --chown=node:node index.html voice-test.html styles.css glass.css app.js sw.js \
+COPY --chown=node:node index.html voice-test.html styles.css glass.css demo-data.js app.js sw.js \
      manifest.json kathabarta-glass-mark.svg ./
 COPY --chown=node:node fonts ./fonts
 COPY --chown=node:node public ./public

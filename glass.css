@@ -48,7 +48,8 @@
      the sans faces stand in, so headings never fall back to a system Odia. */
   --font-display: "Instrument Serif", "Noto Serif Oriya", "Figtree", Georgia, serif;
   --font-display-odia: "Noto Serif Oriya", "Noto Sans Oriya", "Instrument Serif", "Figtree", serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Odia glyphs never fall to a system monospace (which spaces them apart). */
+  --font-mono: "Geist Mono", "Noto Sans Oriya", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Glass */
   --glass-tint: rgba(252, 252, 252, 0.64);
@@ -183,6 +184,9 @@ body {
 .map-hh-row-copy span {
   font-family: var(--font-mono);
   font-size: 12.5px;
+}
+.hh-id-code:lang(en),
+.sup-transition-meta:lang(en) {
   letter-spacing: 0.02em;
 }
 .kpi-value {
@@ -718,4 +722,23 @@ html.kb-lite .modal-card {
   .pending-review-preview {
     animation: none;
   }
+}
+
+/* Portal sync status (POSHAN Tracker / MAMATA-PMMVY) */
+.sup-transition-status {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.sup-transition-status.is-amber {
+  color: #92400e;
+}
+.sup-transition-status.is-teal {
+  color: #0b5a53;
+}
+.sup-transition-status.is-red {
+  color: #b91c1c;
 }

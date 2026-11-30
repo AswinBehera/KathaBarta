@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kathabarta-v3.7';
+const CACHE_NAME = 'kathabarta-v3.8';
 const FONT_CACHE_NAME = 'kathabarta-fonts-v3.5';
 
 const APP_SHELL_FILES = [
@@ -14,6 +14,7 @@ const APP_SHELL_FILES = [
   './fonts/figtree-latin-ext.woff2',
   './fonts/instrument-serif-latin.woff2',
   './fonts/geist-mono-latin.woff2',
+  './demo-data.js',
   './app.js',
   './manifest.json',
   './sw.js',

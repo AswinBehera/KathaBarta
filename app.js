@@ -365,10 +365,57 @@ const CONFIG = {
   const DB_VERSION = 2;
 
   const WARD4_CENTRE = { lat: 20.1824, lng: 85.6164 };
-  const SAHI_POINTS = [
+  // Sahi registry. In a demo session it comes from demo-data.js (Upar,
+  // Tala, Bhoi Sahi of Keranga Ward 4); otherwise the built-in pair. Used
+  // for GPS hints and for spotting a spoken Sahi.
+  const SAHI_POINTS_FALLBACK = [
     { name: "Upar Sahi", odia: "ଉପର ସାହି", lat: 20.1836, lng: 85.6152 },
     { name: "Tala Sahi", odia: "ତଳ ସାହି", lat: 20.1811, lng: 85.6178 }
   ];
+
+  function getSahiPoints() {
+    const D = typeof window !== "undefined" ? window.KB_DEMO_DATA : null;
+    const inDemo = typeof state !== "undefined" && state.demoSessionActive;
+    return (inDemo && D && Array.isArray(D.sahis) && D.sahis) || SAHI_POINTS_FALLBACK;
+  }
+
+  // demo-data.js is only needed in demo sessions, so field users never
+  // download it on the critical path. Loaded on demand (and precached by
+  // sw.js so demos still work offline).
+  let demoDataLoading = null;
+
+  function ensureDemoData() {
+    if (typeof window === "undefined") return Promise.resolve(false);
+    if (window.KB_DEMO_DATA) return Promise.resolve(true);
+    if (!demoDataLoading) {
+      demoDataLoading = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "./demo-data.js";
+        s.onload = () => resolve(Boolean(window.KB_DEMO_DATA));
+        s.onerror = () => {
+          s.remove();
+          demoDataLoading = null;
+          resolve(false);
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return demoDataLoading.then((ok) => {
+      if (ok && typeof state !== "undefined") state.seededBlock = buildSeededBlockData();
+      return ok;
+    });
+  }
+
+  /** Known Sahi named in the text (English or Odia), or null. */
+  function findSpokenSahiPoint(text) {
+    const raw = String(text || "");
+    const lower = raw.toLowerCase();
+    return (
+      getSahiPoints().find(
+        (p) => lower.includes(p.name.toLowerCase()) || (p.odia && raw.includes(p.odia))
+      ) || null
+    );
+  }
 
   const DEMO_SAMPLES = {
     v1: {
@@ -525,1123 +572,30 @@ const CONFIG = {
   // SEEDED WARD 4 DATASET (12 HOUSEHOLDS) + SEEDED BLOCK WORKERS (WARDS 2 & 5)
   // =========================================================================
 
+  /**
+   * Demo ward data lives in demo-data.js (Keranga Ward 4: 30 households, 50
+   * visits, 10 portal items). It is only ever written to kb_demo.
+   */
   function buildSeedData(refNowMs) {
-    const nowMs = typeof refNowMs === "number" ? refNowMs : Date.now();
-    const DAY_MS = 86400000;
-    const isoDaysAgo = (days) =>
-      new Date(nowMs - Math.round(days * DAY_MS)).toISOString().slice(0, 10);
-
-    const households = [
-      {
-        hhId: "HH-UPAR-019",
-        headName: "Ramesh Balia",
-        headOdia: "ରମେଶ ବାଲିଆ",
-        namePair: { or: "ରମେଶ ବାଲିଆ", en: "Ramesh Balia" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1841, lng: 85.6152 },
-        priorityDue: true,
-        priorityOrder: 3,
-        priorityOdia: "ରମେଶ ବାଲିଆ — Td-2 ଓ IFA ବାକି",
-        priorityEn: "Ramesh Balia — Td-2 & IFA due",
-        priorityPair: {
-          or: "ରମେଶ ବାଲିଆ — Td-2 ଓ IFA ବାକି",
-          en: "Ramesh Balia — Td-2 & IFA due"
-        },
-        prioritySub: "ଉପର ସାହି · ମମତା ୫ ମାସ ଗର୍ଭବତୀ",
-        prioritySubPair: {
-          or: "ଉପର ସାହି · ମମତା ୫ ମାସ ଗର୍ଭବତୀ",
-          en: "Upar Sahi · Mamata 5 months pregnant"
-        },
-        aliases: ["ramesh balia", "ରମେଶ ବାଲିଆ", "ରମେଶ ବଳିଆ", "mamata balia", "mili", "ମିଲି", "rinku", "ରିଙ୍କୁ"],
-        summaryNote: "Wife Mamata 5m pregnant (Td-2 & IFA due); Mili 8m (7.9 kg)",
-        careReminderEn: "Mamata, 5 months: check Td-2 and IFA tablets",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ମମତା (୫ ମାସ ଗର୍ଭବତୀ) — Td-2 ଟିକା ଏବଂ IFA ବଟିକା ଯାଞ୍ଚ କରନ୍ତୁ।",
-        members: [
-          {
-            id: "m-019-1",
-            name: "Mamata Balia",
-            fullName: "Mamata Balia",
-            fullOdia: "ମମତା ବାଲିଆ",
-            odia: "ମମତା",
-            namePair: { or: "ମମତା", en: "Mamata Balia" },
-            shortName: "Mamata",
-            relation: "Wife",
-            gender: "F",
-            ageLabel: "25y",
-            ageMonths: 300,
-            pregnantMonths: 5,
-            lmpDate: isoDaysAgo(150),
-            mamataStage: 1,
-            mamataProgress: "due",
-            ancStatus: "Td-1 given; Td-2 and IFA due"
-          },
-          {
-            id: "m-019-2",
-            name: "Rinku Balia",
-            fullName: "Rinku Balia",
-            fullOdia: "ରିଙ୍କୁ ବାଲିଆ",
-            odia: "ରିଙ୍କୁ",
-            namePair: { or: "ରିଙ୍କୁ", en: "Rinku Balia" },
-            shortName: "Rinku",
-            relation: "Son",
-            gender: "M",
-            ageLabel: "3y",
-            ageMonths: 35,
-            dob: isoDaysAgo(3 * 365 - 18),
-            weightKg: 13.2
-          },
-          {
-            id: "m-019-3",
-            name: "Mili Balia",
-            fullName: "Mili Balia",
-            fullOdia: "ମିଲି ବାଲିଆ",
-            odia: "ମିଲି",
-            namePair: { or: "ମିଲି", en: "Mili Balia" },
-            shortName: "Mili",
-            relation: "Daughter",
-            gender: "F",
-            ageLabel: "8m",
-            ageMonths: 8,
-            dob: isoDaysAgo(245),
-            weightKg: 7.9,
-            muacCm: 13.4,
-            immunisation: "Penta-3, OPV-3"
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-052",
-        headName: "Ramesh Balia",
-        headOdia: "ରମେଶ ବାଲିଆ",
-        namePair: { or: "ରମେଶ ବାଲିଆ", en: "Ramesh Balia" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1812, lng: 85.6176 },
-        aliases: ["ramesh balia", "ରମେଶ ବାଲିଆ", "ରମେଶ ବଳିଆ", "sabita balia", "bapun", "ବାପୁନ"],
-        summaryNote: "Wife Sabita; Bapun 2y (11.4 kg)",
-        careReminderEn: "Bapun, 2 years: routine growth check next month",
-        careReminderOdia: "ମନେରଖନ୍ତୁ: ବାପୁନ (୨ ବର୍ଷ) — ଆସନ୍ତା ମାସରେ ଓଜନ ମାପ କରନ୍ତୁ।",
-        members: [
-          {
-            id: "m-052-1",
-            name: "Sabita Balia",
-            fullName: "Sabita Balia",
-            fullOdia: "ସବିତା ବାଲିଆ",
-            odia: "ସବିତା",
-            namePair: { or: "ସବିତା", en: "Sabita Balia" },
-            shortName: "Sabita",
-            relation: "Wife",
-            gender: "F",
-            ageLabel: "27y",
-            ageMonths: 324
-          },
-          {
-            id: "m-052-2",
-            name: "Bapun Balia",
-            fullName: "Bapun Balia",
-            fullOdia: "ବାପୁନ ବାଲିଆ",
-            odia: "ବାପୁନ",
-            namePair: { or: "ବାପୁନ", en: "Bapun Balia" },
-            shortName: "Bapun",
-            relation: "Son",
-            gender: "M",
-            ageLabel: "2y",
-            ageMonths: 26,
-            dob: isoDaysAgo(790),
-            weightKg: 11.4,
-            muacCm: 14.2
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-031",
-        headName: "Sabita Nayak",
-        headOdia: "ସବିତା ନାୟକ",
-        namePair: { or: "ସବିତା ନାୟକ", en: "Sabita Nayak" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1808, lng: 85.6181 },
-        aliases: ["sabita nayak", "ସବିତା ନାୟକ", "pinky", "ପିଙ୍କି"],
-        summaryNote: "Pinky 1y (6.5 kg) · Underweight — watch",
-        careReminderEn: "Pinky, 1 year: marked Underweight — watch; tell the ANM",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ପିଙ୍କି (୧ ବର୍ଷ) — କମ୍ ଓଜନ ନଜରରେ ଅଛି, ANM ଙ୍କୁ ଜଣାନ୍ତୁ।",
-        members: [
-          {
-            id: "m-031-1",
-            name: "Pinky Nayak",
-            fullName: "Pinky Nayak",
-            fullOdia: "ପିଙ୍କି ନାୟକ",
-            odia: "ପିଙ୍କି",
-            namePair: { or: "ପିଙ୍କି", en: "Pinky Nayak" },
-            shortName: "Pinky",
-            relation: "Daughter",
-            gender: "F",
-            ageLabel: "1y",
-            ageMonths: 12,
-            dob: isoDaysAgo(365),
-            weightKg: 6.5,
-            muacCm: 12.1,
-            underweightWatch: true,
-            statusNote: "Underweight — watch"
-          },
-          {
-            id: "m-031-2",
-            name: "Sabita Nayak",
-            fullName: "Sabita Nayak",
-            fullOdia: "ସବିତା ନାୟକ",
-            odia: "ସବିତା",
-            namePair: { or: "ସବିତା", en: "Sabita Nayak" },
-            shortName: "Sabita",
-            relation: "Mother",
-            gender: "F",
-            ageLabel: "24y",
-            ageMonths: 288,
-            statusNote: "Counselling & IFA check"
-          }
-        ]
-      },
-      {
-        hhId: "HH-UPAR-008",
-        headName: "Bijay Pradhan",
-        headOdia: "ବିଜୟ ପ୍ରଧାନ",
-        namePair: { or: "ବିଜୟ ପ୍ରଧାନ", en: "Bijay Pradhan" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1835, lng: 85.6146 },
-        aliases: ["bijay pradhan", "ବିଜୟ ପ୍ରଧାନ", "puja", "ପୂଜା"],
-        summaryNote: "Puja 2y (9.8 kg, MUAC 13.8 cm)",
-        careReminderEn: "Puja, 2 years: continue monthly weight and MUAC check",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ପୂଜା (୨ ବର୍ଷ) — ମାସିକ ଓଜନ ଓ MUAC ଯାଞ୍ଚ ଜାରି ରଖନ୍ତୁ।",
-        members: [
-          {
-            id: "m-008-1",
-            name: "Puja Pradhan",
-            fullName: "Puja Pradhan",
-            fullOdia: "ପୂଜା ପ୍ରଧାନ",
-            odia: "ପୂଜା",
-            namePair: { or: "ପୂଜା", en: "Puja Pradhan" },
-            shortName: "Puja",
-            relation: "Daughter",
-            gender: "F",
-            ageLabel: "2y",
-            ageMonths: 23,
-            dob: isoDaysAgo(2 * 365 - 12),
-            weightKg: 9.8,
-            muacCm: 13.8
-          }
-        ]
-      },
-      {
-        hhId: "HH-UPAR-023",
-        headName: "Mamata Behera",
-        headOdia: "ମମତା ବେହେରା",
-        namePair: { or: "ମମତା ବେହେରା", en: "Mamata Behera" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1846, lng: 85.6158 },
-        priorityDue: true,
-        priorityOrder: 1,
-        priorityOdia: "ମମତା ବେହେରା — ନବଜାତ ୭ମ ଦିନ ଭେଟ",
-        priorityEn: "Mamata Behera — Day-7 newborn visit",
-        priorityPair: {
-          or: "ମମତା ବେହେରା — ନବଜାତ ୭ମ ଦିନ ଭେଟ",
-          en: "Mamata Behera — Day-7 newborn visit"
-        },
-        prioritySub: "ଉପର ସାହି · ଦିନ ୭ ନବଜାତ କନ୍ୟା (HBNC)",
-        prioritySubPair: {
-          or: "ଉପର ସାହି · ଦିନ ୭ ନବଜାତ କନ୍ୟା (HBNC)",
-          en: "Upar Sahi · Day 7 newborn girl (HBNC)"
-        },
-        aliases: ["mamata behera", "ମମତା ବେହେରା", "newborn", "ନବଜାତ"],
-        summaryNote: "Newborn girl, day 7 · Day-7 home visit due · MAMATA Stage 2",
-        careReminderEn: "Mamata Behera's newborn (day 7): Day-7 HBNC home visit due",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ମମତା ବେହେରାଙ୍କ ନବଜାତ ଶିଶୁ (ଦିନ ୭) — ୭ମ ଦିନ ଘର ଭେଟ ବାକି ଅଛି।",
-        members: [
-          {
-            id: "m-023-1",
-            name: "Newborn girl",
-            fullName: "Newborn girl (Behera)",
-            fullOdia: "ନବଜାତ କନ୍ୟା (ବେହେରା)",
-            odia: "ନବଜାତ କନ୍ୟା",
-            namePair: { or: "ନବଜାତ କନ୍ୟା", en: "Newborn girl" },
-            shortName: "Newborn",
-            relation: "Daughter",
-            gender: "F",
-            ageLabel: "7 days",
-            ageMonths: 0,
-            dob: isoDaysAgo(7),
-            motherId: "m-023-2",
-            weightKg: 2.8,
-            statusNote: "Day-7 home visit due"
-          },
-          {
-            id: "m-023-2",
-            name: "Mamata Behera",
-            fullName: "Mamata Behera",
-            fullOdia: "ମମତା ବେହେରା",
-            odia: "ମମତା",
-            namePair: { or: "ମମତା", en: "Mamata Behera" },
-            shortName: "Mamata",
-            relation: "Mother",
-            gender: "F",
-            ageLabel: "26y",
-            ageMonths: 312,
-            deliveryDate: isoDaysAgo(7),
-            mamataStage: 2,
-            mamataProgress: "due",
-            statusNote: "Postnatal Day-7 · Lactating Mother"
-          }
-        ]
-      },
-      {
-        hhId: "HH-UPAR-011",
-        headName: "Kanhei Sahu",
-        headOdia: "କହ୍ନେଇ ସାହୁ",
-        namePair: { or: "କହ୍ନେଇ ସାହୁ", en: "Kanhei Sahu" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1839, lng: 85.6161 },
-        priorityDue: true,
-        priorityOrder: 2,
-        priorityOdia: "କହ୍ନେଇ ସାହୁ — ୮ ମାସ ଗର୍ଭବତୀ, କମ୍ Hb",
-        priorityEn: "Kanhei Sahu — 8m pregnant, low Hb",
-        priorityPair: {
-          or: "କହ୍ନେଇ ସାହୁ — ୮ ମାସ ଗର୍ଭବତୀ, କମ୍ Hb",
-          en: "Kanhei Sahu — 8m pregnant, low Hb"
-        },
-        prioritySub: "ଉପର ସାହି · ପ୍ରତିମା · CHC ପ୍ରସବ ଯୋଜନା",
-        prioritySubPair: {
-          or: "ଉପର ସାହି · ପ୍ରତିମା · CHC ପ୍ରସବ ଯୋଜନା",
-          en: "Upar Sahi · Pratima · CHC delivery plan"
-        },
-        aliases: ["kanhei sahu", "କହ୍ନେଇ ସାହୁ", "pratima", "ପ୍ରତିମା"],
-        summaryNote: "Wife 8m pregnant · Severe anemia Hb 6.4 g/dL · Refer to CHC",
-        careReminderEn: "Pratima (8 months pregnant): Severe anemia Hb 6.4 g/dL — refer to ANM & CHC immediately",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ପ୍ରତିମା (୮ ମାସ ଗର୍ଭବତୀ) — Hb ୬.୪ g/dL (ଗୁରୁତର ରକ୍ତହୀନତା), ତୁରନ୍ତ ANM ଓ CHC ରେଫର୍ କରନ୍ତୁ।",
-        members: [
-          {
-            id: "m-011-1",
-            name: "Pratima Sahu",
-            fullName: "Pratima Sahu",
-            fullOdia: "ପ୍ରତିମା ସାହୁ",
-            odia: "ପ୍ରତିମା",
-            namePair: { or: "ପ୍ରତିମା", en: "Pratima Sahu" },
-            shortName: "Pratima",
-            relation: "Wife",
-            gender: "F",
-            ageLabel: "24y",
-            ageMonths: 288,
-            pregnantMonths: 8,
-            lmpDate: isoDaysAgo(240),
-            mamataStage: 1,
-            mamataProgress: "due",
-            hbGdl: 6.4,
-            ancStatus: "Severe anemia (Hb 6.4 g/dL) · Refer to CHC"
-          },
-          {
-            id: "m-011-2",
-            name: "Kanhei Sahu",
-            fullName: "Kanhei Sahu",
-            fullOdia: "କହ୍ନେଇ ସାହୁ",
-            odia: "କହ୍ନେଇ",
-            namePair: { or: "କହ୍ନେଇ", en: "Kanhei Sahu" },
-            shortName: "Kanhei",
-            relation: "Husband",
-            gender: "M",
-            ageLabel: "28y",
-            ageMonths: 336,
-            statusNote: "108/102 transport readiness"
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-040",
-        headName: "Laxmi Jena",
-        headOdia: "ଲକ୍ଷ୍ମୀ ଜେନା",
-        namePair: { or: "ଲକ୍ଷ୍ମୀ ଜେନା", en: "Laxmi Jena" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1816, lng: 85.6171 },
-        aliases: ["laxmi jena", "ଲକ୍ଷ୍ମୀ ଜେନା", "chintu", "ଚିଣ୍ଟୁ"],
-        summaryNote: "Infant 9m · Measles-rubella first dose due",
-        careReminderEn: "Infant (9 months): Measles-Rubella (MR-1) first dose due",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ଶିଶୁ (୯ ମାସ) — ମିଳିମିଳା-ରୁବେଲା (MR-1) ପ୍ରଥମ ଟିକା ବାକି ଅଛି।",
-        members: [
-          {
-            id: "m-040-1",
-            name: "Chintu Jena",
-            fullName: "Chintu Jena",
-            fullOdia: "ଚିଣ୍ଟୁ ଜେନା",
-            odia: "ଚିଣ୍ଟୁ",
-            namePair: { or: "ଚିଣ୍ଟୁ", en: "Chintu Jena" },
-            shortName: "Chintu",
-            relation: "Son",
-            gender: "M",
-            ageLabel: "9m",
-            ageMonths: 9,
-            dob: isoDaysAgo(274),
-            weightKg: 8.1,
-            immunisation: "MR-1 due"
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-017",
-        headName: "Ghasi Swain",
-        headOdia: "ଘାସି ସ୍ୱାଇଁ",
-        namePair: { or: "ଘାସି ସ୍ୱାଇଁ", en: "Ghasi Swain" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1806, lng: 85.6169 },
-        aliases: ["ghasi swain", "ଘାସି ସ୍ୱାଇଁ", "kausalya"],
-        summaryNote: "Elderly couple · No children · Nothing due",
-        careReminderEn: "No maternal or child health items due for this household",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ଏହି ଘର ପାଇଁ କୌଣସି ଟିକା ବା ଗର୍ଭବତୀ ଯାଞ୍ଚ ବାକି ନାହିଁ।",
-        members: [
-          {
-            id: "m-017-1",
-            name: "Ghasi Swain",
-            fullName: "Ghasi Swain",
-            fullOdia: "ଘାସି ସ୍ୱାଇଁ",
-            odia: "ଘାସି",
-            namePair: { or: "ଘାସି", en: "Ghasi Swain" },
-            shortName: "Ghasi",
-            relation: "Head",
-            gender: "M",
-            ageLabel: "68y",
-            ageMonths: 816
-          },
-          {
-            id: "m-017-2",
-            name: "Kausalya Swain",
-            fullName: "Kausalya Swain",
-            fullOdia: "କୌଶଲ୍ୟା ସ୍ୱାଇଁ",
-            odia: "କୌଶଲ୍ୟା",
-            namePair: { or: "କୌଶଲ୍ୟା", en: "Kausalya Swain" },
-            shortName: "Kausalya",
-            relation: "Wife",
-            gender: "F",
-            ageLabel: "64y",
-            ageMonths: 768
-          }
-        ]
-      },
-      {
-        hhId: "HH-UPAR-030",
-        headName: "Sanatan Das",
-        headOdia: "ସନାତନ ଦାସ",
-        namePair: { or: "ସନାତନ ଦାସ", en: "Sanatan Das" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1844, lng: 85.6144 },
-        aliases: ["sanatan das", "ସନାତନ ଦାସ", "rabi", "ରବି", "ravi", "ରଭି"],
-        summaryNote: "Twin boys Rabi (10.6 kg) and Ravi (10.2 kg), 2y",
-        careReminderEn: "Check both twins separately: Rabi and Ravi (2 years)",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ଯମଜ ପୁଅ ରବି ଓ ରଭି (୨ ବର୍ଷ) ଉଭୟଙ୍କ ଓଜନ ଅଲଗା ଅଲଗା ଯାଞ୍ଚ କରନ୍ତୁ।",
-        members: [
-          {
-            id: "m-030-1",
-            name: "Rabi Das",
-            fullName: "Rabi Das",
-            fullOdia: "ରବି ଦାସ",
-            odia: "ରବି",
-            namePair: { or: "ରବି", en: "Rabi Das" },
-            shortName: "Rabi",
-            relation: "Twin son",
-            gender: "M",
-            ageLabel: "2y",
-            ageMonths: 25,
-            dob: isoDaysAgo(760),
-            weightKg: 10.6,
-            muacCm: 13.7
-          },
-          {
-            id: "m-030-2",
-            name: "Ravi Das",
-            fullName: "Ravi Das",
-            fullOdia: "ରଭି ଦାସ",
-            odia: "ରଭି",
-            namePair: { or: "ରଭି", en: "Ravi Das" },
-            shortName: "Ravi",
-            relation: "Twin son",
-            gender: "M",
-            ageLabel: "2y",
-            ageMonths: 25,
-            dob: isoDaysAgo(760),
-            weightKg: 10.2,
-            muacCm: 13.5
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-060",
-        headName: "Bhagirathi Behera",
-        headOdia: "ଭାଗୀରଥି ବେହେରା",
-        namePair: { or: "ଭାଗୀରଥି ବେହେରା", en: "Bhagirathi Behera" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1810, lng: 85.6186 },
-        aliases: ["bhagirathi behera", "ଭାଗୀରଥି ବେହେରା"],
-        summaryNote: "Family away for work · Visit pending",
-        careReminderEn: "Family was away for work; revisit when returned",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ପରିବାର କାମ ପାଇଁ ବାହାରକୁ ଯାଇଛନ୍ତି — ଫେରିଲେ ଭେଟ କରନ୍ତୁ।",
-        members: [
-          {
-            id: "m-060-1",
-            name: "Bhagirathi Behera",
-            fullName: "Bhagirathi Behera",
-            fullOdia: "ଭାଗୀରଥି ବେହେରା",
-            odia: "ଭାଗୀରଥି",
-            namePair: { or: "ଭାଗୀରଥି", en: "Bhagirathi Behera" },
-            shortName: "Bhagirathi",
-            relation: "Head",
-            gender: "M",
-            ageLabel: "34y",
-            ageMonths: 408,
-            statusNote: "Family away for work"
-          }
-        ]
-      },
-      {
-        hhId: "HH-TALA-025",
-        headName: "Rasmita Pradhan",
-        headOdia: "ରଶ୍ମିତା ପ୍ରଧାନ",
-        namePair: { or: "ରଶ୍ମିତା ପ୍ରଧାନ", en: "Rasmita Pradhan" },
-        sahi: "Tala Sahi",
-        sahiOdia: "ତଳ ସାହି",
-        sahiPair: { or: "ତଳ ସାହି", en: "Tala Sahi" },
-        coords: { lat: 20.1817, lng: 85.6179 },
-        aliases: ["rasmita pradhan", "ରଶ୍ମିତା ପ୍ରଧାନ", "tutu"],
-        summaryNote: "Mother with 2-month-old · Breastfeeding check due",
-        careReminderEn: "Rasmita Pradhan (2-month infant): breastfeeding check due",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ରଶ୍ମିତା ପ୍ରଧାନ (୨ ମାସ ଶିଶୁ) — ସ୍ତନ୍ୟପାନ ଯାଞ୍ଚ ବାକି ଅଛି।",
-        members: [
-          {
-            id: "m-025-1",
-            name: "Baby Pradhan",
-            fullName: "Baby Pradhan",
-            fullOdia: "ଶିଶୁ ପ୍ରଧାନ",
-            odia: "ଶିଶୁ",
-            namePair: { or: "ଶିଶୁ", en: "Baby Pradhan" },
-            shortName: "Baby",
-            relation: "Infant",
-            gender: "F",
-            ageLabel: "2m",
-            ageMonths: 2,
-            dob: isoDaysAgo(62),
-            weightKg: 4.8,
-            statusNote: "Breastfeeding check due"
-          }
-        ]
-      },
-      {
-        hhId: "HH-UPAR-004",
-        headName: "Dhaneswar Mohanty",
-        headOdia: "ଧନେଶ୍ୱର ମହାନ୍ତି",
-        namePair: { or: "ଧନେଶ୍ୱର ମହାନ୍ତି", en: "Dhaneswar Mohanty" },
-        sahi: "Upar Sahi",
-        sahiOdia: "ଉପର ସାହି",
-        sahiPair: { or: "ଉପର ସାହି", en: "Upar Sahi" },
-        coords: { lat: 20.1833, lng: 85.6155 },
-        aliases: ["dhaneswar mohanty", "ଧନେଶ୍ୱର ମହାନ୍ତି", "lipi", "ଲିପି"],
-        summaryNote: "Child Lipi 4y (14.2 kg) · Pulse polio campaign day noted",
-        careReminderEn: "Lipi (4 years): Pulse Polio booth day reminder",
-        careReminderOdia:
-          "ମନେରଖନ୍ତୁ: ଲିପି (୪ ବର୍ଷ) — ପଲ୍ସ ପୋଲିଓ ଅଭିଯାନ ଦିନ ମନେ ରଖନ୍ତୁ।",
-        members: [
-          {
-            id: "m-004-1",
-            name: "Lipi Mohanty",
-            fullName: "Lipi Mohanty",
-            fullOdia: "ଲିପି ମହାନ୍ତି",
-            odia: "ଲିପି",
-            namePair: { or: "ଲିପି", en: "Lipi Mohanty" },
-            shortName: "Lipi",
-            relation: "Daughter",
-            gender: "F",
-            ageLabel: "4y",
-            ageMonths: 48,
-            dob: isoDaysAgo(4 * 365),
-            weightKg: 14.2,
-            statusNote: "Pulse polio campaign day noted"
-          }
-        ]
-      }
-    ];
-
-    const visits = [
-      // 1. HH-UPAR-019 Ramesh Balia (3 visits)
-      {
-        id: "seed-019-1",
-        hhId: "HH-UPAR-019",
-        daysAgo: 14,
-        memberName: "Mili",
-        weightKg: 7.9,
-        muacCm: 13.4,
-        immunisation: "OPV-3, Penta-3",
-        ancInfo: "Mamata 5m · Td-1 given; Td-2 & IFA due",
-        summary: "Mili weight 7.9 kg; Mamata Td-1 completed, Td-2 and IFA due",
-        note: "Routine doorstep visit",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-019-2",
-        hhId: "HH-UPAR-019",
-        daysAgo: 42,
-        memberName: "Mamata Balia",
-        weightKg: 7.4,
-        muacCm: null,
-        immunisation: "Td-1 given",
-        ancInfo: "Mamata 4m pregnant · ANC registered",
-        summary: "Mamata ANC check at sub-centre; Mili 7.4 kg",
-        note: "MCP card updated",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-019-3",
-        hhId: "HH-UPAR-019",
-        daysAgo: 74,
-        memberName: "Mili",
-        weightKg: 6.8,
-        muacCm: null,
-        immunisation: "Penta-2",
-        ancInfo: "",
-        summary: "Mili growth monitoring 6.8 kg; Rinku healthy",
-        note: "VHND day",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 2. HH-TALA-052 Ramesh Balia (2 visits)
-      {
-        id: "seed-052-1",
-        hhId: "HH-TALA-052",
-        daysAgo: 18,
-        memberName: "Bapun",
-        weightKg: 11.4,
-        muacCm: 14.2,
-        immunisation: "Vitamin A",
-        ancInfo: "",
-        summary: "Bapun 11.4 kg, normal growth; Sabita counselled on diet",
-        note: "Tala Sahi round",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-052-2",
-        hhId: "HH-TALA-052",
-        daysAgo: 51,
-        memberName: "Bapun",
-        weightKg: 11.1,
-        muacCm: 14.0,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Bapun 11.1 kg, MUAC 14.0 cm",
-        note: "Routine check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 3. HH-TALA-031 Sabita Nayak (3 visits) — Pinky prior weight 6.5 kg for longitudinal delta
-      {
-        id: "seed-031-1",
-        hhId: "HH-TALA-031",
-        daysAgo: 12,
-        memberName: "Pinky",
-        weightKg: 6.5,
-        muacCm: 12.1,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Pinky 6.5 kg — Underweight — watch",
-        note: "Advised energy-dense feeding; follow up in 2 weeks",
-        flagLabel: "Underweight — watch",
-        flagSeverity: "amber"
-      },
-      {
-        id: "seed-031-2",
-        hhId: "HH-TALA-031",
-        daysAgo: 38,
-        memberName: "Pinky",
-        weightKg: 6.3,
-        muacCm: 12.0,
-        immunisation: "MR-1 given",
-        ancInfo: "",
-        summary: "Pinky 6.3 kg — Underweight — watch; MR-1 given",
-        note: "Informed ANM at VHND",
-        flagLabel: "Underweight — watch",
-        flagSeverity: "amber"
-      },
-      {
-        id: "seed-031-3",
-        hhId: "HH-TALA-031",
-        daysAgo: 69,
-        memberName: "Pinky",
-        weightKg: 6.1,
-        muacCm: 12.0,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Pinky 6.1 kg; slow weight gain noted",
-        note: "Home feeding counselling",
-        flagLabel: "Underweight — watch",
-        flagSeverity: "amber"
-      },
-
-      // 4. HH-UPAR-008 Bijay Pradhan (3 visits)
-      {
-        id: "seed-008-1",
-        hhId: "HH-UPAR-008",
-        daysAgo: 15,
-        memberName: "Puja",
-        weightKg: 9.8,
-        muacCm: 13.8,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Puja 9.8 kg, MUAC 13.8 cm",
-        note: "Normal growth band",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-008-2",
-        hhId: "HH-UPAR-008",
-        daysAgo: 46,
-        memberName: "Puja",
-        weightKg: 9.6,
-        muacCm: 13.7,
-        immunisation: "DPT booster-1",
-        ancInfo: "",
-        summary: "Puja 9.6 kg; DPT booster completed",
-        note: "Anganwadi check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-008-3",
-        hhId: "HH-UPAR-008",
-        daysAgo: 78,
-        memberName: "Puja",
-        weightKg: 9.4,
-        muacCm: 13.6,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Puja 9.4 kg, active and eating well",
-        note: "Routine visit",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 5. HH-UPAR-023 Mamata Behera (2 visits)
-      {
-        id: "seed-023-1",
-        hhId: "HH-UPAR-023",
-        daysAgo: 3,
-        memberName: "Newborn girl",
-        weightKg: 2.8,
-        muacCm: null,
-        immunisation: "BCG, OPV-0, HepB-0",
-        ancInfo: "Day-3 HBNC check done; Day-7 home visit due",
-        summary: "Newborn day-3 check: breastfeeding well; day-7 visit due",
-        note: "Warmth and exclusive breastfeeding advised",
-        flagLabel: "Day-7 visit due",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-023-2",
-        hhId: "HH-UPAR-023",
-        daysAgo: 6,
-        memberName: "Newborn girl",
-        weightKg: 2.8,
-        muacCm: null,
-        immunisation: "Birth doses at CHC",
-        ancInfo: "Institutional delivery at Khordha CHC",
-        summary: "Newborn girl birth weight 2.8 kg; mother and baby discharged",
-        note: "Day-1 registration",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 6. HH-UPAR-011 Kanhei Sahu (4 visits)
-      {
-        id: "seed-011-1",
-        hhId: "HH-UPAR-011",
-        daysAgo: 2,
-        memberName: "Pratima Sahu",
-        weightKg: null,
-        muacCm: null,
-        hbGdl: 6.4,
-        immunisation: "IFA double dose",
-        ancInfo: "8 months pregnant · Hb 6.4 g/dL · CHC delivery plan",
-        summary: "Severe anemia (Hb 6.4 g/dL) noted; urgent ANM review & CHC referral needed",
-        note: "108/102 transport readiness briefed to family",
-        flagLabel: "Severe Anemia (Hb 6.4 g/dL) · Refer Now",
-        flagSeverity: "red",
-        odiaAlertTitle: "ପ୍ରତିମା (୮ ମାସ ଗର୍ଭବତୀ) · Hb ୬.୪ g/dL (ରେଫର୍ କରନ୍ତୁ)",
-        enAlertTitle: "Pratima Sahu (ANC 8m) · Hb 6.4 g/dL (Severe Anemia <7.0)",
-        anmNotifiedAt: null
-      },
-      {
-        id: "seed-011-2",
-        hhId: "HH-UPAR-011",
-        daysAgo: 35,
-        memberName: "Pratima Sahu",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "Td-2 given",
-        ancInfo: "7 months pregnant · ANC-3 completed",
-        summary: "ANC-3 completed; iron-rich diet explained",
-        note: "BP normal",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-011-3",
-        hhId: "HH-UPAR-011",
-        daysAgo: 66,
-        memberName: "Pratima Sahu",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "Td-1 given",
-        ancInfo: "6 months pregnant · ANC-2",
-        summary: "ANC-2 check done at sub-centre",
-        note: "IFA tablets supplied",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-011-4",
-        hhId: "HH-UPAR-011",
-        daysAgo: 96,
-        memberName: "Pratima Sahu",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "5 months pregnant · ANC-1",
-        summary: "Pregnancy registered; MCP card issued",
-        note: "Early check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 7. HH-TALA-040 Laxmi Jena (3 visits)
-      {
-        id: "seed-040-1",
-        hhId: "HH-TALA-040",
-        daysAgo: 16,
-        memberName: "Infant (Chintu)",
-        weightKg: 8.1,
-        muacCm: null,
-        immunisation: "Measles-Rubella (MR-1) due",
-        ancInfo: "",
-        summary: "Infant 9m (8.1 kg); reminded mother for MR-1 first dose",
-        note: "Next VHND session",
-        flagLabel: "MR-1 due",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-040-2",
-        hhId: "HH-TALA-040",
-        daysAgo: 47,
-        memberName: "Infant (Chintu)",
-        weightKg: 7.6,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Complementary feeding started at 6+ months; weight 7.6 kg",
-        note: "Routine check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-040-3",
-        hhId: "HH-TALA-040",
-        daysAgo: 82,
-        memberName: "Infant (Chintu)",
-        weightKg: 6.9,
-        muacCm: null,
-        immunisation: "Penta-3, OPV-3",
-        ancInfo: "",
-        summary: "Completed 14-week vaccines; weight 6.9 kg",
-        note: "VHND session",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 8. HH-TALA-017 Ghasi Swain (2 visits)
-      {
-        id: "seed-017-1",
-        hhId: "HH-TALA-017",
-        daysAgo: 25,
-        memberName: "Ghasi Swain",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Elderly couple well; no maternal/child items due",
-        note: "Nothing due",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-017-2",
-        hhId: "HH-TALA-017",
-        daysAgo: 62,
-        memberName: "Kausalya Swain",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Routine ward check; no changes",
-        note: "Nothing due",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 9. HH-UPAR-030 Sanatan Das (3 visits)
-      {
-        id: "seed-030-1",
-        hhId: "HH-UPAR-030",
-        daysAgo: 19,
-        memberName: "Rabi & Ravi",
-        weightKg: 10.6,
-        muacCm: 13.7,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Twin boys checked: Rabi 10.6 kg, Ravi 10.2 kg",
-        note: "Both feeding well",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-030-2",
-        hhId: "HH-UPAR-030",
-        daysAgo: 49,
-        memberName: "Ravi",
-        weightKg: 10.0,
-        muacCm: 13.5,
-        immunisation: "Vitamin A",
-        ancInfo: "",
-        summary: "Ravi 10.0 kg; Rabi 10.4 kg; both received Vitamin A",
-        note: "Anganwadi check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-030-3",
-        hhId: "HH-UPAR-030",
-        daysAgo: 81,
-        memberName: "Rabi",
-        weightKg: 10.1,
-        muacCm: 13.5,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Rabi 10.1 kg, Ravi 9.8 kg",
-        note: "Routine visit",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 10. HH-TALA-060 Bhagirathi Behera (2 visits)
-      {
-        id: "seed-060-1",
-        hhId: "HH-TALA-060",
-        daysAgo: 21,
-        memberName: "Bhagirathi Behera",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "",
-        summary: "House locked; neighbour said family away for seasonal work",
-        note: "Visit pending",
-        flagLabel: "Visit pending",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-060-2",
-        hhId: "HH-TALA-060",
-        daysAgo: 55,
-        memberName: "Bhagirathi Behera",
-        weightKg: null,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "",
-        summary: "Household survey verified before travel",
-        note: "Routine check",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 11. HH-TALA-025 Rasmita Pradhan (3 visits)
-      {
-        id: "seed-025-1",
-        hhId: "HH-TALA-025",
-        daysAgo: 10,
-        memberName: "Baby (2m)",
-        weightKg: 4.8,
-        muacCm: null,
-        immunisation: "OPV-1, Penta-1",
-        ancInfo: "Breastfeeding check due",
-        summary: "2-month baby 4.8 kg; 6-week vaccines done; breastfeeding check due",
-        note: "Mother recovering well",
-        flagLabel: "Breastfeeding check",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-025-2",
-        hhId: "HH-TALA-025",
-        daysAgo: 31,
-        memberName: "Baby (2m)",
-        weightKg: 4.1,
-        muacCm: null,
-        immunisation: "",
-        ancInfo: "Day-28 HBNC visit",
-        summary: "Day-28 visit: good weight gain 4.1 kg",
-        note: "Exclusive breastfeeding",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-025-3",
-        hhId: "HH-TALA-025",
-        daysAgo: 52,
-        memberName: "Baby (2m)",
-        weightKg: 3.3,
-        muacCm: null,
-        immunisation: "BCG, OPV-0",
-        ancInfo: "Day-7 HBNC visit",
-        summary: "Day-7 check normal; baby active",
-        note: "Cord healed",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-
-      // 12. HH-UPAR-004 Dhaneswar Mohanty (2 visits)
-      {
-        id: "seed-004-1",
-        hhId: "HH-UPAR-004",
-        daysAgo: 20,
-        memberName: "Lipi",
-        weightKg: 14.2,
-        muacCm: null,
-        immunisation: "Pulse Polio campaign day noted",
-        ancInfo: "",
-        summary: "Lipi 4y (14.2 kg); reminded family for Pulse Polio campaign day",
-        note: "Booth at Upar Sahi school",
-        flagLabel: "",
-        flagSeverity: "green"
-      },
-      {
-        id: "seed-004-2",
-        hhId: "HH-UPAR-004",
-        daysAgo: 54,
-        memberName: "Lipi",
-        weightKg: 13.9,
-        muacCm: null,
-        immunisation: "Albendazole",
-        ancInfo: "",
-        summary: "Deworming dose given; weight 13.9 kg",
-        note: "Anganwadi centre",
-        flagLabel: "",
-        flagSeverity: "green"
-      }
-    ];
-
+    const D = typeof window !== "undefined" ? window.KB_DEMO_DATA : null;
+    if (!D || typeof D.buildWard !== "function") {
+      console.warn("[KathaBarta] demo-data.js not loaded; demo ward is empty");
+      return { households: [], visits: [] };
+    }
+    const { households, visits } = D.buildWard(
+      typeof refNowMs === "number" ? refNowMs : Date.now()
+    );
     return { households, visits };
   }
 
-  // Seeded Ward 2 & Ward 5 comparison data for Khordha Block Supervisor Dashboard
+  // Khordha Block comparison data (5 GPs x 6 cases) from demo-data.js.
+  // Shown on the supervisor dashboard in demo sessions only.
   function buildSeededBlockData() {
-    const todayIso = new Date().toISOString().slice(0, 10);
-    return {
-      workers: [
-        {
-          id: "w-2",
-          nameOdia: "ମିନତୀ ଦାସ",
-          nameEn: "Minati Das",
-          ward: "Ward 2",
-          sourceLabel: "Seeded",
-          visitsToday: 8,
-          portalEnteredToday: 6
-        },
-        {
-          id: "w-5",
-          nameOdia: "ପ୍ରତିମା ସାହୁ",
-          nameEn: "Pratima Sahu",
-          ward: "Ward 5",
-          sourceLabel: "Seeded",
-          visitsToday: 6,
-          portalEnteredToday: 4
-        }
-      ],
-      alerts: [
-        {
-          id: "blk-alert-1",
-          source: "seeded",
-          ward: "Ward 5",
-          workerName: "ପ୍ରତିମା ସାହୁ (Ward 5)",
-          workerNamePair: { or: "ପ୍ରତିମା ସାହୁ (ୱାର୍ଡ ୫)", en: "Pratima Sahu (Ward 5)" },
-          hhId: "HH-W5-014",
-          householdName: "Kailash Jena",
-          sahi: "Pana Sahi",
-          memberName: "Tiki (18m)",
-          severity: "red",
-          badgeOdia: "ରେଫର୍ କରନ୍ତୁ",
-          badgeEn: "Refer (SAM)",
-          titleOdia: "ଟିକିର MUAC: ୧୧.୨ cm — ଗୁରୁତର ଅପପୁଷ୍ଟି (NRC/CHC ରେଫର୍)",
-          titleEn: "Tiki MUAC: 11.2 cm — Severe acute malnutrition (Refer NRC/CHC)",
-          detailEn: "MUAC 11.2 cm (< 11.5 cm severe threshold) · Weight 6.8 kg",
-          dateIso: todayIso,
-          weightKg: 6.8,
-          muacCm: 11.2,
-          immAnc: "Referred to Khordha NRC",
-          reviewed: false
-        },
-        {
-          id: "blk-alert-2",
-          source: "seeded",
-          ward: "Ward 2",
-          workerName: "ମିନତୀ ଦାସ (Ward 2)",
-          workerNamePair: { or: "ମିନତୀ ଦାସ (ୱାର୍ଡ ୨)", en: "Minati Das (Ward 2)" },
-          hhId: "HH-W2-027",
-          householdName: "Bikash Parida",
-          sahi: "Bada Sahi",
-          memberName: "Smita Parida (7m pregnant)",
-          severity: "amber",
-          badgeOdia: "ଯାଞ୍ଚ କରନ୍ତୁ",
-          badgeEn: "Check",
-          titleOdia: "ସ୍ମିତା ପରିଡ଼ା (୭ ମାସ ଗର୍ଭବତୀ) — ଉଚ୍ଚ BP ଓ କମ୍ Hb ଯାଞ୍ଚ",
-          titleEn: "Smita Parida (7m pregnant) — High BP & low Hb review",
-          detailEn: "ANC high-risk watch · CHC doctor review scheduled",
-          dateIso: todayIso,
-          weightKg: "",
-          muacCm: "",
-          immAnc: "7m pregnant · High-risk ANC",
-          reviewed: false
-        }
-      ]
-    };
+    const D = typeof window !== "undefined" ? window.KB_DEMO_DATA : null;
+    if (!D || typeof D.buildBlock !== "function") {
+      return { workers: [], cases: [], alerts: [] };
+    }
+    return D.buildBlock(Date.now());
   }
 
   // =========================================================================
@@ -2262,14 +1216,8 @@ const CONFIG = {
   }
 
   function detectSpokenSahi(text) {
-    const lower = String(text || "").toLowerCase();
-    if (lower.includes("upar sahi") || text.includes("ଉପର ସାହି")) {
-      return "Upar Sahi";
-    }
-    if (lower.includes("tala sahi") || text.includes("ତଳ ସାହି")) {
-      return "Tala Sahi";
-    }
-    return null;
+    const p = findSpokenSahiPoint(text);
+    return p ? p.name : null;
   }
 
   function matchHousehold(text, households, locationHint) {
@@ -2281,26 +1229,31 @@ const CONFIG = {
       return lower.includes(headEn) || text.includes(hh.headOdia);
     });
 
-    const isRameshBalia =
+    // Same head name in more than one household (common in Odisha villages:
+    // two Ramesh Balias, two Prakash Beheras). The Sahi tells them apart.
+    const isDuplicateHead =
       headMatches.length >= 2 &&
-      headMatches.every((h) => h.headName === "Ramesh Balia");
+      headMatches.every((h) => h.headName === headMatches[0].headName);
 
-    if (isRameshBalia) {
+    if (isDuplicateHead) {
+      const dup = headMatches[0];
       if (spokenSahi) {
         const exact = headMatches.find((h) => h.sahi === spokenSahi);
         if (exact) {
           return {
             status: "matched",
             household: exact,
-            matchReason: `ରମେଶ ବାଲିଆ · ${exact.sahiOdia} (${exact.hhId})`
+            matchReason: `${exact.headOdia} · ${exact.sahiOdia} (${exact.hhId})`
           };
         }
       }
+      const sahisOr = headMatches.map((h) => h.sahiOdia || h.sahi);
+      const sahisEn = headMatches.map((h) => h.sahi);
       return {
         status: "ambiguous",
         candidates: headMatches,
-        promptOdia: "କେଉଁ ରମେଶ ବାଲିଆ? ଉପର ସାହି ନା ତଳ ସାହି?",
-        promptEn: "Which Ramesh Balia? Upar Sahi or Tala Sahi?",
+        promptOdia: `କେଉଁ ${dup.headOdia}? ${sahisOr.join(" ନା ")}?`,
+        promptEn: `Which ${dup.headName}? ${sahisEn.join(" or ")}?`,
         locationNote:
           locationHint && locationHint.statusText
             ? locationHint.statusText
@@ -3341,7 +2294,39 @@ const CONFIG = {
   function collectWardPortalTransitions(households, refDate) {
     const items = [];
     for (const hh of households || []) {
+      // 1. Explicit portal sync items (POSHAN Tracker / MAMATA-PMMVY) carry
+      //    scheme, milestone and status, so they win over computed banners.
+      const explicitMemberIds = new Set();
+      for (const p of hh.portalSync || []) {
+        if (p.status === "synced") continue;
+        const m = (hh.members || []).find((mm) => mm.id === p.memberId) || {};
+        explicitMemberIds.add(p.memberId);
+        const prof = m.id ? deriveLifecycleProfile(m, hh, refDate, CONFIG) : {};
+        items.push({
+          hhId: hh.hhId,
+          household: hh,
+          member: m,
+          profile: prof,
+          banner: { tone: p.tone || "amber", daysLeft: null, textEn: p.milestoneEn, textOr: p.milestoneOr },
+          headName: hh.headName || "",
+          headOdia: hh.headOdia || hh.headName || "",
+          memberName: m.shortName || p.beneficiaryEn || "",
+          memberOdia: m.odia || p.beneficiaryOr || "",
+          sahi: hh.sahi || "Ward 4",
+          sahiOdia: hh.sahiOdia || "",
+          poshanBucketEn: p.scheme || prof.poshanBucketEn || "",
+          poshanBucketOr: p.schemeOdia || prof.poshanBucketOr || "",
+          bannerEn: p.milestoneEn || "",
+          bannerOr: p.milestoneOr || p.milestoneEn || "",
+          statusEn: p.statusEn || "",
+          statusOr: p.statusOr || p.statusEn || "",
+          scheme: p.scheme || "",
+          tone: p.tone || "amber"
+        });
+      }
+      // 2. Lifecycle-derived banners for everyone else.
       for (const m of hh.members || []) {
+        if (explicitMemberIds.has(m.id)) continue;
         const prof = deriveLifecycleProfile(m, hh, refDate, CONFIG);
         if (prof.watchBanner) {
           const banner = prof.watchBanner;
@@ -3369,7 +2354,11 @@ const CONFIG = {
         }
       }
     }
+    const toneRank = { red: 0, amber: 1, teal: 2 };
     items.sort((a, b) => {
+      const ta = toneRank[a.tone] ?? 3;
+      const tb = toneRank[b.tone] ?? 3;
+      if (ta !== tb) return ta - tb;
       const da = typeof a.banner.daysLeft === "number" ? a.banner.daysLeft : 999;
       const db = typeof b.banner.daysLeft === "number" ? b.banner.daysLeft : 999;
       return da - db;
@@ -3637,7 +2626,12 @@ const CONFIG = {
         if (idx === j) continue;
         poly = clipPolygonHalfPlane(poly, seed.sx, seed.sy, seeds[j].sx, seeds[j].sy);
       }
-      const [lx, ly] = polygonCentroid(poly);
+      // Label at the household cluster's centroid (the seed), which always
+      // lies inside its own cell and sits among the Sahi's houses; the
+      // cell's polygon centroid can land far from them.
+      const [cx, cy] = polygonCentroid(poly);
+      const lx = Number.isFinite(seed.sx) ? seed.sx : cx;
+      const ly = Number.isFinite(seed.sy) ? seed.sy : cy;
       return {
         zone: seed.zone,
         polygon: poly,
@@ -3691,7 +2685,10 @@ const CONFIG = {
       if (!zoneMap.has(zKey)) {
         zoneMap.set(zKey, {
           name: zKey,
-          odia: hh.sahiOdia || (zKey === "Upar Sahi" ? "ଉପର ସାହି" : zKey === "Tala Sahi" ? "ତଳ ସାହି" : "ୱାର୍ଡ ୪"),
+          odia:
+            hh.sahiOdia ||
+            ((getSahiPoints().find((p) => p.name === zKey) || {}).odia) ||
+            "ୱାର୍ଡ ୪",
           households: [],
           gpsPoints: []
         });
@@ -3918,11 +2915,13 @@ const CONFIG = {
   function extractZoneFromTranscript(rawText) {
     const text = String(rawText || "").trim();
     const lower = text.toLowerCase();
-    if (lower.includes("upar sahi") || text.includes("ଉପର ସାହି")) {
-      return { sahi: "Upar Sahi", sahiOdia: "ଉପର ସାହି", code: "UPAR" };
-    }
-    if (lower.includes("tala sahi") || text.includes("ତଳ ସାହି")) {
-      return { sahi: "Tala Sahi", sahiOdia: "ତଳ ସାହି", code: "TALA" };
+    const known = findSpokenSahiPoint(text);
+    if (known) {
+      return {
+        sahi: known.name,
+        sahiOdia: known.odia,
+        code: known.name.split(/\s+/)[0].toUpperCase().slice(0, 4)
+      };
     }
     // Generic 1-2 word phrase preceding Sahi / Pada / Tola / ସାହି / ପଡ଼ା
     const enZone = text.match(/\b([A-Za-z]+(?:\s+[A-Za-z]+)?)\s+(Sahi|Pada|Tola|Basti)\b/i);
@@ -4375,67 +3374,25 @@ const CONFIG = {
     });
   }
 
+  const DEMO_DATA_VERSION_KEY = "kb_demo_data_version";
+
   async function seedDatabaseIfEmpty(forceReset) {
     // Strictly seed ONLY kb_demo — NEVER seed kb_live!
     const dbName = DB_NAMES.demo;
-    const existing = forceReset ? [] : await dbGetAll("households", dbName);
-    if (!forceReset && existing.length >= 12) {
-      const fresh = buildSeedData();
-      const freshMap = new Map(fresh.households.map((fh) => [fh.hhId, fh]));
-      const freshRedVisit = fresh.visits.find((v) => v.id === "seed-011-1");
-      for (const curHh of existing) {
-        const fh = freshMap.get(curHh.hhId);
-        if (!fh) continue;
-        let dirty = false;
-        if (!curHh.coords && fh.coords) {
-          curHh.coords = fh.coords;
-          dirty = true;
-        }
-        if (curHh.headOdia && curHh.headOdia.includes("ବଳିଆ")) {
-          curHh.headOdia = fh.headOdia;
-          curHh.namePair = fh.namePair;
-          curHh.priorityOdia = fh.priorityOdia;
-          curHh.priorityPair = fh.priorityPair;
-          curHh.aliases = fh.aliases;
-          dirty = true;
-        }
-        const curMembers = curHh.members || [];
-        for (const fm of fh.members || []) {
-          const existingM = curMembers.find((m) => m.id === fm.id);
-          if (!existingM) {
-            curMembers.push(fm);
-            dirty = true;
-          } else {
-            const patchFields = [
-              "fullName",
-              "fullOdia",
-              "name",
-              "namePair",
-              "gender",
-              "dob",
-              "lmpDate",
-              "deliveryDate",
-              "mamataStage",
-              "mamataProgress",
-              "motherId"
-            ];
-            for (const fKey of patchFields) {
-              if (fm[fKey] !== undefined && existingM[fKey] === undefined) {
-                existingM[fKey] = fm[fKey];
-                dirty = true;
-              }
-            }
-          }
-        }
-        if (curHh.hhId === "HH-UPAR-011" && dirty && freshRedVisit) {
-          await dbPut("visits", freshRedVisit, dbName);
-        }
-        if (dirty) {
-          curHh.members = curMembers;
-          await dbPut("households", curHh, dbName);
-        }
-      }
-      return;
+    const D = typeof window !== "undefined" ? window.KB_DEMO_DATA : null;
+    const wantVersion = (D && D.version) || "";
+    let haveVersion = "";
+    try {
+      haveVersion = localStorage.getItem(DEMO_DATA_VERSION_KEY) || "";
+    } catch (_e) {}
+    // A different dataset version replaces the demo ward wholesale (the old
+    // in-place patching could not add or rename households).
+    if (!forceReset && wantVersion && haveVersion !== wantVersion) {
+      forceReset = true;
+    }
+    if (!forceReset) {
+      const existing = await dbGetAll("households", dbName);
+      if (existing.length > 0) return;
     }
 
     const { households, visits } = buildSeedData();
@@ -4454,6 +3411,9 @@ const CONFIG = {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
+    try {
+      if (wantVersion) localStorage.setItem(DEMO_DATA_VERSION_KEY, wantVersion);
+    } catch (_e) {}
   }
 
   async function clearLiveDatabase() {
@@ -4622,7 +3582,7 @@ const CONFIG = {
           return;
         }
 
-        const nearest = SAHI_POINTS.reduce((closest, point) => {
+        const nearest = getSahiPoints().reduce((closest, point) => {
           const d = haversineMeters(latitude, longitude, point.lat, point.lng);
           if (!closest || d < closest.dist) return { name: point.name, dist: d };
           return closest;
@@ -5690,6 +4650,7 @@ const CONFIG = {
     state.mapResolvedMode = "dorling";
 
     loadModeScopedFlags();
+    await ensureDemoData();
     await seedDatabaseIfEmpty(false);
     await refreshDataFromDB();
 
@@ -5875,8 +4836,8 @@ const CONFIG = {
     }
     if (subEl) {
       subEl.textContent = isEn
-        ? "ASHA-KHD-042 · Ward 4, Khordha"
-        : "ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା";
+        ? "ASHA-KHD-042 · Keranga Ward 4, Khordha"
+        : "ASHA-KHD-042 · କେରଙ୍ଗ ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା";
     }
   }
 
@@ -6184,8 +5145,8 @@ const CONFIG = {
     setText(
       "ward-list-sub",
       isEn
-        ? `Ward 4, Khordha · ${hhCount} ${hhCount === 1 ? "household" : "households"} stored on this phone`
-        : `ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା · ${toOdiaDigits(hhCount)}ଟି ଘର ଏହି ଫୋନ୍ରେ ଅଛି`
+        ? `Keranga Ward 4, Khordha · ${hhCount} ${hhCount === 1 ? "household" : "households"} stored on this phone`
+        : `କେରଙ୍ଗ ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା · ${toOdiaDigits(hhCount)}ଟି ଘର ଏହି ଫୋନ୍ରେ ଅଛି`
     );
     const wardSearch = el("ward-search");
     if (wardSearch) {
@@ -7427,6 +6388,7 @@ const CONFIG = {
 
   function householdHasPortalTransition(hh, refDate) {
     const now = refDate || Date.now();
+    if ((hh.portalSync || []).some((p) => p.status !== "synced")) return true;
     return (hh.members || []).some((m) => {
       const prof = deriveLifecycleProfile(m, hh, now, CONFIG);
       return Boolean(prof && prof.watchBanner);
@@ -9895,8 +8857,8 @@ const CONFIG = {
     setText(
       "ward-list-sub",
       isEn
-        ? `Ward 4, Khordha · ${hhCount} ${hhCount === 1 ? "household" : "households"} stored on this phone`
-        : `ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା · ${toOdiaDigits(hhCount)}ଟି ଘର ଏହି ଫୋନ୍ରେ ଅଛି`
+        ? `Keranga Ward 4, Khordha · ${hhCount} ${hhCount === 1 ? "household" : "households"} stored on this phone`
+        : `କେରଙ୍ଗ ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା · ${toOdiaDigits(hhCount)}ଟି ଘର ଏହି ଫୋନ୍ରେ ଅଛି`
     );
 
     const evalRes = getSpatialEvaluation();
@@ -10712,17 +9674,19 @@ const CONFIG = {
         const localizedFlag = v.flagLabel
           ? isEn
             ? v.flagLabel
-            : localizeClinicalTextOdia(v.flagLabel)
+            : v.flagLabelOdia || localizeClinicalTextOdia(v.flagLabel)
           : "";
         const badge = localizedFlag
           ? `<span class="status-tag ${sevClass}">${sevIcon}<span lang="${isEn ? "en" : "or"}">${escapeHtml(localizedFlag)}</span></span>`
           : "";
         const displaySummary = isEn
           ? v.summary
-          : localizeVisitSummaryOdia(v, hh);
+          : v.summaryOdia || localizeVisitSummaryOdia(v, hh);
         const displayNote =
           v.note && isEn
             ? v.note
+            : v.noteOdia
+            ? v.noteOdia
             : v.note && /[\u0B00-\u0B7F]/.test(v.note)
             ? v.note
             : "";
@@ -12086,9 +11050,19 @@ const CONFIG = {
     const hhMap = new Map(state.households.map((h) => [h.hhId, h]));
 
     // Live alerts from Sunita's IndexedDB visits (Red or Amber)
-    const liveWard4Alerts = state.visits
-      .filter((v) => v.flagSeverity === "red" || v.flagSeverity === "amber")
-      .slice(0, 8)
+    // One alert per household: its latest red/amber visit in the last 30
+    // days (the same window the map uses). It used to take the first 8
+    // flagged visits, which dropped households once the ward had more.
+    const windowStart = Date.now() - 30 * 86400000;
+    const latestFlagByHh = new Map();
+    for (const v of state.visits) {
+      if (v.flagSeverity !== "red" && v.flagSeverity !== "amber") continue;
+      const ts = resolveVisitTimestamp(v);
+      if (ts < windowStart) continue;
+      const cur = latestFlagByHh.get(v.hhId);
+      if (!cur || ts > resolveVisitTimestamp(cur)) latestFlagByHh.set(v.hhId, v);
+    }
+    const liveWard4Alerts = Array.from(latestFlagByHh.values())
       .map((v) => {
         const hh = hhMap.get(v.hhId) || {};
         return {
@@ -12129,17 +11103,13 @@ const CONFIG = {
       ? state.seededBlock.alerts.map((a) =>
           isEn
             ? Object.assign({}, a, {
-                badgeOdia: a.severity === "red" ? "Refer" : "Check",
-                titleOdia: `${a.householdName} (${a.memberName}) · ${a.detailEn}`,
-                workerName:
-                  (a.workerNamePair && a.workerNamePair.en) ||
-                  (a.ward === "Ward 2"
-                    ? "Minati Das (Ward 2)"
-                    : a.ward === "Ward 5"
-                    ? "Pratima Sahu (Ward 5)"
-                    : a.workerName)
+                badgeOdia: a.badgeEn || (a.severity === "red" ? "Refer" : "Check"),
+                titleOdia: a.titleEn || `${a.householdName} (${a.memberName}) · ${a.detailEn}`,
+                workerName: (a.workerNamePair && a.workerNamePair.en) || a.workerName
               })
-            : a
+            : Object.assign({}, a, {
+                detailEn: a.detailOdia || a.detailEn
+              })
         )
       : [];
     const combined = [...liveWard4Alerts, ...seededLocalized];
@@ -12209,13 +11179,15 @@ const CONFIG = {
 
     const totalVisitsToday = sunitaToday.length + seededVisitsToday;
     const totalEnteredToday = sunitaEntered + seededEnteredToday;
-    const activeWorkersCount = includeSeededBlock ? 3 : 1;
+    const activeWorkersCount = 1 + seededWorkers.length;
 
     // 4 Flat KPI Cards (zero NaN)
     el("sup-kpi-workers").textContent = `${activeWorkersCount} / ${activeWorkersCount}`;
     el("sup-kpi-visits").textContent = String(totalVisitsToday);
     el("sup-kpi-visits-sub").textContent = includeSeededBlock
-      ? `Ward 4 live (${sunitaToday.length}) + ${seededVisitsToday} seeded`
+      ? isEn
+        ? `Ward 4 live (${sunitaToday.length}) + ${seededVisitsToday} across ${seededWorkers.length} GPs`
+        : `ୱାର୍ଡ ୪ ଲାଇଭ୍ (${toOdiaDigits(sunitaToday.length)}) + ${toOdiaDigits(seededVisitsToday)} (${toOdiaDigits(seededWorkers.length)}ଟି GP)`
       : isEn
       ? `Ward 4 live (${sunitaToday.length})`
       : `ୱାର୍ଡ ୪ ଲାଇଭ୍ (${toOdiaDigits(sunitaToday.length)})`;
@@ -12301,6 +11273,7 @@ const CONFIG = {
                     <span class="lifecycle-bucket-tag">${escapeHtml(isEn ? tr.poshanBucketEn : tr.poshanBucketOr)}</span>
                   </div>
                   <span class="sup-transition-banner is-${escapeHtml(tr.tone || "amber")}">${escapeHtml(bannerText)}</span>
+                  ${tr.statusEn ? `<span class="sup-transition-status is-${escapeHtml(tr.tone || "amber")}">${escapeHtml(isEn ? tr.statusEn : tr.statusOr)}</span>` : ""}
                   <span class="sup-transition-meta">${escapeHtml(tr.hhId)} · ${escapeHtml(getZoneLabelLocalized(tr.sahi, tr.sahiOdia, state.lang))}</span>
                 </div>
                 <span aria-hidden="true">→</span>
@@ -12412,35 +11385,21 @@ const CONFIG = {
     const workerRows = [
       {
         name: isEn ? "Sunita Mohanty" : "ସୁନୀତା ମହାନ୍ତି (Sunita Mohanty)",
-        ward: "Ward 4 · Live",
+        ward: isEn ? "Keranga · Ward 4 · Live" : "କେରଙ୍ଗ · ୱାର୍ଡ ୪ · ଲାଇଭ୍",
         visits: sunitaToday.length,
         portal: `${sunitaEntered} / ${sunitaToday.length}`,
         alerts: sunitaOpenAlerts
       }
     ];
-    if (includeSeededBlock && seededWorkers.length >= 2) {
-      const w2Alerts = allAlerts.filter(
-        (a) => a.ward === "Ward 2" && !a.reviewed
-      ).length;
-      const w5Alerts = allAlerts.filter(
-        (a) => a.ward === "Ward 5" && !a.reviewed
-      ).length;
-      workerRows.push(
-        {
-          name: isEn ? "Minati Das" : "ମିନତୀ ଦାସ (Minati Das)",
-          ward: "Ward 2 · Seeded",
-          visits: seededWorkers[0].visitsToday,
-          portal: `${seededWorkers[0].portalEnteredToday} / ${seededWorkers[0].visitsToday}`,
-          alerts: w2Alerts
-        },
-        {
-          name: isEn ? "Pratima Sahu" : "ପ୍ରତିମା ସାହୁ (Pratima Sahu)",
-          ward: "Ward 5 · Seeded",
-          visits: seededWorkers[1].visitsToday,
-          portal: `${seededWorkers[1].portalEnteredToday} / ${seededWorkers[1].visitsToday}`,
-          alerts: w5Alerts
-        }
-      );
+    // One row per seeded GP worker (was hard-coded to two).
+    for (const w of seededWorkers) {
+      workerRows.push({
+        name: isEn ? w.nameEn : `${w.nameOdia} (${w.nameEn})`,
+        ward: isEn ? w.ward : w.wardOdia || w.ward,
+        visits: w.visitsToday,
+        portal: `${w.portalEnteredToday} / ${w.visitsToday}`,
+        alerts: allAlerts.filter((a) => a.workerId === w.id && !a.reviewed).length
+      });
     }
 
     el("sup-workers-tbody").innerHTML = workerRows
@@ -12489,15 +11448,21 @@ const CONFIG = {
 
   function buildConsolidatedBlockRows(mask) {
     const ward4Rows = buildWardRegisterRows(mask);
-    const seededRows = state.seededBlock.alerts.map((a) => ({
+    // Every block case (30), not just the flagged ones.
+    const blockCases = state.seededBlock.cases || state.seededBlock.alerts || [];
+    const seededRows = blockCases.map((a) => ({
       Date: a.dateIso,
+      GP: a.gp || "",
       Ward: a.ward,
       "HH-ID": a.hhId,
       Household: mask ? a.hhId : a.householdName,
       Sahi: a.sahi,
       Member: mask ? `${a.hhId} member` : a.memberName,
-      "Weight (kg)": a.weightKg,
-      "MUAC (cm)": a.muacCm,
+      Programme: a.programme || "",
+      Triage: a.severity || "",
+      "Weight (kg)": a.weightKg === null || a.weightKg === undefined ? "" : a.weightKg,
+      "MUAC (cm)": a.muacCm === null || a.muacCm === undefined ? "" : a.muacCm,
+      "Hb (g/dL)": a.hbGdl === null || a.hbGdl === undefined ? "" : a.hbGdl,
       "Immunisation / ANC": a.immAnc,
       "Flag / Note": a.detailEn
     }));
@@ -12785,6 +11750,7 @@ const CONFIG = {
       // Reset ONLY kb_demo (never touches kb_live)
       state.demoSessionActive = true;
       setDemoSessionStorage(true);
+      await ensureDemoData();
       await seedDatabaseIfEmpty(true);
       state.seededBlock = buildSeededBlockData();
       state.activeDraft = null;
@@ -13346,6 +12312,7 @@ const CONFIG = {
     state.greetingKey = initialGreeting.greetingKey;
 
     if (state.demoSessionActive) {
+      await ensureDemoData();
       await seedDatabaseIfEmpty(false);
     }
     await refreshDataFromDB();

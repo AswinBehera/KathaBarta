@@ -5801,3 +5801,11 @@ select:focus-visible {
 .app-header-shell {
   padding-top: env(safe-area-inset-top, 0px);
 }
+
+/* Sheets scroll as a whole; their children must not shrink. With a long
+   household list the map sheet's flex column was squeezing the map
+   wrapper (overflow: hidden, so min-height 0) down to 2px. */
+.sheet-card > *,
+.modal-card > * {
+  flex-shrink: 0;
+}
