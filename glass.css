@@ -562,3 +562,160 @@ html.kb-lite .modal-card {
     transition: none;
   }
 }
+
+/* =========================================================================
+   Field mechanics: each makes a hidden system state visible where the
+   worker is already looking.
+   ========================================================================= */
+
+/* 1 · GPS settling on the chakra. --gps-lock (0..1) fills a ring around
+   the wheel while recording: amber = rough fix, teal = found. */
+@property --gps-lock {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.konark-gps-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  --ring: rgba(15, 118, 110, 0.9);
+  background: conic-gradient(from -90deg, var(--ring) calc(var(--gps-lock, 0) * 360deg), rgba(20, 20, 20, 0.08) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  transition: --gps-lock 700ms var(--ease-out), opacity 240ms var(--ease);
+}
+.konark-wheel-wrap[data-gps] .konark-gps-ring {
+  opacity: 1;
+}
+.konark-wheel-wrap[data-gps="rough"] .konark-gps-ring,
+.konark-wheel-wrap[data-gps="searching"] .konark-gps-ring {
+  --ring: rgba(217, 119, 6, 0.95);
+}
+.konark-wheel-wrap[data-gps="searching"] .konark-gps-ring {
+  animation: kbGpsSearch 1.4s linear infinite;
+}
+@keyframes kbGpsSearch {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.record-gps-status {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.record-gps-status.is-locked {
+  color: #0b5a53;
+}
+
+/* 2 · Offline slips. A clip saved without signal is a paper slip (ruled
+   lines, slight tilt); on reconnect it shimmers while being written up,
+   then "types itself up" into a printed review row. */
+.kb-slip {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin: 2px 4px 10px;
+  padding: 10px 14px 12px;
+  border-radius: 6px 6px 10px 10px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 21px, rgba(58, 125, 122, 0.16) 21px 22px),
+    #fffdf6;
+  box-shadow: 0 1px 0 rgba(20, 20, 20, 0.04), 0 8px 18px -12px rgba(60, 40, 10, 0.35);
+  transform: rotate(-0.6deg);
+}
+.kb-slip:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+.kb-slip-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.kb-slip-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.kb-slip.is-typing {
+  overflow: hidden;
+}
+.kb-slip.is-typing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(15, 118, 110, 0.14) 45%, transparent 70%);
+  animation: kbSlipShimmer 1.1s var(--ease) infinite;
+}
+@keyframes kbSlipShimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.pending-review-row.is-typed-in {
+  animation: kbTypedIn 520ms var(--ease-out) both;
+}
+.pending-review-preview {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #0b5a53;
+  /* Wipe left to right like a line being printed; clip-path keeps Odia
+     conjuncts intact (a per-letter typewriter would break them). */
+  animation: kbPrintWipe 1100ms steps(18, end) 200ms both;
+}
+@keyframes kbTypedIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) rotate(-0.6deg);
+    background-color: #fffdf6;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kbPrintWipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 3 · Karaoke read-back: numbers light up in order as they are spoken. */
+.kb-k-num {
+  border-radius: 6px;
+  padding: 0 2px;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.is-karaoke .kb-k-num {
+  color: var(--ink-3);
+}
+.is-karaoke .kb-k-num.is-said {
+  color: #0b5a53;
+}
+.is-karaoke .kb-k-num.is-saying {
+  color: #7a3307;
+  background-color: rgba(217, 88, 17, 0.16);
+  box-shadow: 0 0 0 2px rgba(217, 88, 17, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .konark-wheel-wrap[data-gps="searching"] .konark-gps-ring,
+  .kb-slip.is-typing::after,
+  .pending-review-row.is-typed-in,
+  .pending-review-preview {
+    animation: none;
+  }
+}

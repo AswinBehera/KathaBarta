@@ -4671,6 +4671,9 @@ const CONFIG = {
                 accuracy: pos.coords.accuracy
               };
             }
+            if (control && typeof control.onFix === "function") {
+              control.onFix(bestFix.accuracy);
+            }
             if (bestFix.accuracy <= GOOD_FIX_ACCURACY_M) {
               clearTimeout(timer);
               finish();
@@ -4710,11 +4713,57 @@ const CONFIG = {
     return true;
   }
 
+  /**
+   * GPS on the chakra: while recording, a ring around the wheel fills as the
+   * fix tightens (empty = searching, amber = rough, teal = found) and a line
+   * under the button says how close. The worker sees location settle while
+   * she talks, and learns that stepping outside helps, instead of waiting on
+   * an invisible 8-second search afterwards.
+   */
+  function updateRecordingGpsUi(accuracyM) {
+    const wrap = el("konark-wheel-wrap");
+    const status = el("record-gps-status");
+    if (!wrap || !status) return;
+    const isEn = state.lang === "en";
+    if (accuracyM === "off") {
+      wrap.removeAttribute("data-gps");
+      wrap.style.removeProperty("--gps-lock");
+      status.classList.add("hidden");
+      status.textContent = "";
+      return;
+    }
+    status.classList.remove("hidden");
+    status.setAttribute("lang", isEn ? "en" : "or");
+    if (typeof accuracyM !== "number") {
+      wrap.setAttribute("data-gps", "searching");
+      wrap.style.setProperty("--gps-lock", "0.06");
+      status.textContent = isEn ? "Finding location…" : "ଜାଗା ଖୋଜୁଛି…";
+      return;
+    }
+    const acc = Math.round(accuracyM);
+    // 200 m or worse = empty ring, 30 m or better = full ring.
+    const lock = Math.max(0.06, Math.min(1, (200 - acc) / 170));
+    wrap.style.setProperty("--gps-lock", lock.toFixed(3));
+    status.classList.toggle("is-locked", acc <= 50);
+    if (acc <= 50) {
+      wrap.setAttribute("data-gps", "locked");
+      status.textContent = isEn
+        ? `Location found · ±${acc} m`
+        : `ଜାଗା ମିଳିଲା · ±${toOdiaDigits(acc)} ମି.`;
+    } else {
+      wrap.setAttribute("data-gps", "rough");
+      status.textContent = isEn
+        ? `Location rough · ±${acc} m · step outside`
+        : `ଜାଗା ଅସ୍ପଷ୍ଟ · ±${toOdiaDigits(acc)} ମି. · ବାହାରକୁ ଆସନ୍ତୁ`;
+    }
+  }
+
   /** Begin GPS sampling alongside a recording (no-op in simulated-GPS mode). */
   function startRecordingLocationSampling() {
     state.recordingLocation = null;
-    if (state.simMidway) return;
-    const control = {};
+    if (state.simMidway || !navigator.geolocation) return;
+    const control = { onFix: (acc) => updateRecordingGpsUi(acc) };
+    updateRecordingGpsUi(null);
     state.recordingLocation = { control, promise: getLocationHint(control) };
   }
 
@@ -4853,7 +4902,7 @@ const CONFIG = {
     return blob;
   }
 
-  function playSpeechBlob(blob) {
+  function playSpeechBlob(blob, onProgress, onEnd) {
     if (activeSpeechAudio) {
       try {
         activeSpeechAudio.pause();
@@ -4863,11 +4912,108 @@ const CONFIG = {
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     activeSpeechAudio = audio;
-    audio.onended = () => URL.revokeObjectURL(url);
+    let raf = 0;
+    const tick = () => {
+      if (onProgress && audio.duration > 0) onProgress(audio.currentTime / audio.duration);
+      if (!audio.paused && !audio.ended) raf = requestAnimationFrame(tick);
+    };
+    audio.onplay = () => {
+      raf = requestAnimationFrame(tick);
+    };
+    audio.onended = () => {
+      cancelAnimationFrame(raf);
+      URL.revokeObjectURL(url);
+      if (onEnd) onEnd();
+    };
     return audio.play();
   }
 
-  async function speakText(text, lang, noteElId) {
+  // -------------------------------------------------------------------------
+  // KARAOKE READ-BACK: numbers in the on-screen summary light up in order as
+  // the summary is spoken, so a wrong digit is caught by eye as well as ear.
+  // Timing is proportional (position in the text vs. playback progress),
+  // which works for server audio and browser speech alike.
+  // -------------------------------------------------------------------------
+  const KARAOKE_NUM_RE = /[+\-−]?[0-9୦-୯]+(?:[.,][0-9୦-୯]+)?/g;
+
+  function karaokeWrapNumbers(container) {
+    if (!container) return [];
+    if (container.dataset.kText === container.textContent) {
+      return Array.from(container.querySelectorAll(".kb-k-num"));
+    }
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const text = node.textContent;
+      KARAOKE_NUM_RE.lastIndex = 0;
+      if (!KARAOKE_NUM_RE.test(text)) continue;
+      KARAOKE_NUM_RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let m;
+      while ((m = KARAOKE_NUM_RE.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const span = document.createElement("span");
+        span.className = "kb-k-num";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+    container.dataset.kText = container.textContent;
+    return Array.from(container.querySelectorAll(".kb-k-num"));
+  }
+
+  function startKaraoke(container) {
+    const spans = karaokeWrapNumbers(container);
+    const total = Math.max(1, (container && container.textContent.length) || 1);
+    // Where each number sits in the text, 0..1
+    let acc = 0;
+    const marks = [];
+    if (container) {
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        const parent = n.parentElement;
+        if (parent && parent.classList.contains("kb-k-num")) marks.push({ span: parent, at: acc / total });
+        acc += n.textContent.length;
+      }
+    }
+    spans.forEach((sp) => sp.classList.remove("is-said", "is-saying"));
+    if (container) container.classList.add("is-karaoke");
+    let endTimer = null;
+    return {
+      progress(fraction) {
+        const f = Math.max(0, Math.min(1, fraction));
+        let current = null;
+        for (const mk of marks) {
+          if (mk.at <= f) {
+            mk.span.classList.add("is-said");
+            current = mk.span;
+          }
+        }
+        marks.forEach((mk) => mk.span.classList.toggle("is-saying", mk.span === current));
+      },
+      end() {
+        marks.forEach((mk) => {
+          mk.span.classList.add("is-said");
+          mk.span.classList.remove("is-saying");
+        });
+        clearTimeout(endTimer);
+        endTimer = setTimeout(() => {
+          if (container) container.classList.remove("is-karaoke");
+          marks.forEach((mk) => mk.span.classList.remove("is-said"));
+        }, 1600);
+      }
+    };
+  }
+
+  async function speakText(text, lang, noteElId, opts) {
+    const onProgress = (opts && opts.onProgress) || null;
+    const onEnd = (opts && opts.onEnd) || null;
     const noteEl = noteElId ? el(noteElId) : null;
     if (noteEl) {
       noteEl.classList.add("hidden");
@@ -4883,7 +5029,7 @@ const CONFIG = {
       try {
         const blob = await fetchServerSpeech(text);
         if (blob) {
-          await playSpeechBlob(blob);
+          await playSpeechBlob(blob, onProgress, onEnd);
           return;
         }
       } catch (_e) {
@@ -4960,8 +5106,35 @@ const CONFIG = {
         }
       }
 
+      if (onProgress || onEnd) {
+        // Word boundaries give real progress where the voice supports them;
+        // otherwise estimate from length (~75 ms per character).
+        let gotBoundary = false;
+        const estMs = Math.max(1500, (text.length * 75) / (utter.rate || 1));
+        const t0 = performance.now();
+        let raf = 0;
+        const tick = () => {
+          if (!gotBoundary && onProgress) onProgress((performance.now() - t0) / estMs);
+          raf = requestAnimationFrame(tick);
+        };
+        utter.onstart = () => {
+          raf = requestAnimationFrame(tick);
+        };
+        utter.onboundary = (e) => {
+          gotBoundary = true;
+          if (onProgress && typeof e.charIndex === "number") onProgress(e.charIndex / text.length);
+        };
+        const finish = () => {
+          cancelAnimationFrame(raf);
+          if (onEnd) onEnd();
+        };
+        utter.onend = finish;
+        utter.onerror = finish;
+      }
       window.speechSynthesis.speak(utter);
-    } catch (_e) {}
+    } catch (_e) {
+      if (onEnd) onEnd();
+    }
   }
 
   // =========================================================================
@@ -7965,7 +8138,17 @@ const CONFIG = {
     );
     if (queued.length === 0) return 0;
 
-    await transcribeQueuedClips(queued);
+    await transcribeQueuedClips(queued, (_done, _total, item) => {
+      state.slipTypingId = item ? item.id : null;
+      if (state.role === "asha" && state.activeTab === "record") renderPendingReviewTray();
+    });
+    state.slipTypingId = null;
+    state.justTypedIds = new Set(
+      queued.filter((q) => q.transcriptionStatus === "done").map((q) => q.id)
+    );
+    setTimeout(() => {
+      state.justTypedIds = null;
+    }, 2400);
 
     for (const item of queued) {
       item.extractedDraft = buildExtractedDraftForQueueItem(item);
@@ -8011,8 +8194,12 @@ const CONFIG = {
     const readyItems = state.pendingQueue
       .filter((q) => q.status === "pending_review" && !activeIds.has(q.id))
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    // Clips recorded offline show as paper slips until they are written up.
+    const slipItems = state.pendingQueue
+      .filter((q) => q.status === "queued_offline" && q.captureType === "audio")
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    if (readyItems.length === 0) {
+    if (readyItems.length === 0 && slipItems.length === 0) {
       tray.classList.add("hidden");
       listEl.innerHTML = "";
       return;
@@ -8020,11 +8207,39 @@ const CONFIG = {
 
     const isEn = state.lang === "en";
     heading.setAttribute("lang", isEn ? "en" : "or");
+    const trayCount = readyItems.length + slipItems.length;
     heading.textContent = isEn
-      ? `Pending Review (${readyItems.length})`
-      : `ଯାଞ୍ଚ ବାକି ଅଛି (${toOdiaDigits(readyItems.length)})`;
+      ? `Pending Review (${trayCount})`
+      : `ଯାଞ୍ଚ ବାକି ଅଛି (${toOdiaDigits(trayCount)})`;
 
-    listEl.innerHTML = readyItems
+    const slipHtml = slipItems
+      .map((item) => {
+        const typing = state.slipTypingId === item.id;
+        const timeStr = formatQueueCaptureTime(item.createdAt, state.lang);
+        const label = typing
+          ? isEn
+            ? "Writing it up…"
+            : "ଲେଖାଯାଉଛି…"
+          : state.simOffline || !navigator.onLine
+          ? isEn
+            ? "Saved on phone · waits for signal"
+            : "ଫୋନ୍‌ରେ ସେଭ୍ · ସିଗନାଲ୍ ଅପେକ୍ଷା"
+          : isEn
+          ? "Queued to write up"
+          : "ଲେଖିବାକୁ ଧାଡ଼ିରେ";
+        const dur = isEn
+          ? `${item.durationSec || 1}s voice`
+          : `${toOdiaDigits(item.durationSec || 1)} ସେ. ସ୍ୱର`;
+        return `
+          <div class="kb-slip${typing ? " is-typing" : ""}" lang="${isEn ? "en" : "or"}">
+            <span class="kb-slip-time">${escapeHtml(timeStr)} · ${escapeHtml(dur)}</span>
+            <span class="kb-slip-label">${escapeHtml(label)}</span>
+            <span class="kb-slip-lines" aria-hidden="true"></span>
+          </div>`;
+      })
+      .join("");
+
+    listEl.innerHTML = slipHtml + readyItems
       .map((item) => {
         const hhId =
           item.anchoredHouseholdId ||
@@ -8049,11 +8264,17 @@ const CONFIG = {
         const timeStr = formatQueueCaptureTime(item.createdAt, state.lang);
         const meta = timeStr ? `${timeStr} · ${typeLabel}` : typeLabel;
         const btnText = isEn ? "Review" : "ଯାଞ୍ଚ କରନ୍ତୁ";
+        // Just transcribed after reconnecting: the slip "types itself up"
+        // into this printed row once, with the transcript preview revealed.
+        const typedIn = state.justTypedIds && state.justTypedIds.has(item.id);
+        const preview =
+          (item.extractedDraft && item.extractedDraft.summaryPreview) || "";
         return `
-          <div class="pending-review-row">
+          <div class="pending-review-row${typedIn ? " is-typed-in" : ""}">
             <div class="pending-review-info">
               <span class="pending-review-title" lang="${isEn ? "en" : "or"}">${escapeHtml(title)}</span>
               <span class="pending-review-meta" lang="${isEn ? "en" : "or"}">${escapeHtml(meta)}</span>
+              ${typedIn && preview ? `<span class="pending-review-preview" lang="or">${escapeHtml(preview)}</span>` : ""}
             </div>
             <button
               type="button"
@@ -8929,6 +9150,7 @@ const CONFIG = {
     const wave = el("waveform");
     recBtn.classList.toggle("is-recording", active);
     document.body.classList.toggle("kb-recording", Boolean(active));
+    if (!active) updateRecordingGpsUi("off");
     recBtn.setAttribute("aria-pressed", String(active));
     el("record-icon-mic").classList.toggle("hidden", active);
     el("record-icon-stop").classList.toggle("hidden", !active);
@@ -12832,11 +13054,11 @@ const CONFIG = {
         state.activeDraft.parsed.changes,
         state.lang
       );
-      speakText(
-        summary,
-        state.lang === "en" ? "en-IN" : "or-IN",
-        "confirm-voice-note"
-      );
+      const karaoke = startKaraoke(el("odia-caption-text"));
+      speakText(summary, state.lang === "en" ? "en-IN" : "or-IN", "confirm-voice-note", {
+        onProgress: karaoke.progress,
+        onEnd: karaoke.end
+      });
     });
     el("confirm-reply-chip").addEventListener("click", () => saveActiveDraft(false));
     el("record-again-btn").addEventListener("click", () => {
