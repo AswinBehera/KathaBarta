@@ -98,35 +98,63 @@ async function handleSTT(request, env, url) {
     return json({ error: "Audio clip exceeds 10 MB limit." }, 413);
   }
 
-  // 1. Odia STT -> Sarvam Saaras v4 (od-IN + codemix + keyterms)
-  if (lang !== "en") {
-    const sarvamKey = String(env.SARVAM_API_KEY || "").trim();
-    if (!sarvamKey) return json({ error: "SARVAM_API_KEY not set", fallback: true }, 503);
+  const sarvamKey = String(env.SARVAM_API_KEY || "").trim();
+  const keyterms = JSON.stringify(parseKeyterms(request.headers.get("x-keyterms")));
 
+  async function sarvamSTT(languageCode, mode) {
     const form = new FormData();
     form.append("file", new Blob([audioBuf], { type: mime }), `visit.${extForMime(mime)}`);
     form.append("model", "saaras:v4");
-    form.append("language_code", "od-IN");
-    form.append("mode", "codemix");
-    form.append("keyterms", JSON.stringify(parseKeyterms(request.headers.get("x-keyterms"))));
-
+    form.append("language_code", languageCode);
+    form.append("mode", mode);
+    form.append("keyterms", keyterms);
     const res = await fetch("https://api.sarvam.ai/speech-to-text", {
       method: "POST",
       headers: { "api-subscription-key": sarvamKey },
-      body: form
+      body: form,
+      signal: AbortSignal.timeout(20000)
     });
-
     const data = await res.json().catch(() => ({}));
+    return { res, data };
+  }
+
+  // 1. Odia STT -> Sarvam Saaras v4 (od-IN + codemix + keyterms)
+  if (lang !== "en") {
+    if (!sarvamKey) return json({ error: "SARVAM_API_KEY not set", fallback: true }, 503);
+    const { res, data } = await sarvamSTT("od-IN", "codemix");
     if (!res.ok) {
       return json({ error: "Sarvam STT failed", status: res.status, detail: data }, res.status);
     }
-
     return json({
       transcript: String(data.transcript || "").trim(),
       language_code: data.language_code || "od-IN",
       request_id: data.request_id || null,
       provider: "sarvam:saaras:v4"
     });
+  }
+
+  // 2. English STT -> Sarvam first when its key is set (2-3 s, handles
+  //    Indian-English code-mixing and the ward keyterms). Gemini below is the
+  //    fallback; on Vercel it ran past the 30 s function limit.
+  let sarvamEnNote = null;
+  if (sarvamKey) {
+    try {
+      const { res, data } = await sarvamSTT("en-IN", "transcribe");
+      if (!res.ok) {
+        // Keep Sarvam's own error text (never the key) for the response.
+        sarvamEnNote = { status: res.status, message: (data && (data.error?.message || data.message || data.detail)) || null };
+      }
+      if (res.ok && String(data.transcript || "").trim()) {
+        return json({
+          transcript: String(data.transcript).trim(),
+          language_code: data.language_code || "en-IN",
+          request_id: data.request_id || null,
+          provider: "sarvam:saaras:v4"
+        });
+      }
+    } catch (e) {
+      sarvamEnNote = { status: 0, message: String(e && e.name) };
+    }
   }
 
   // 2. English STT -> Gemini 3.8 Flash (with 429/503 failover to Gemini 3.5 Flash-Lite)
@@ -154,9 +182,14 @@ async function handleSTT(request, env, url) {
   let lastDetail = null;
 
   for (const target of sttTargets) {
-    const res = await fetch(
+    // Each model gets 12 s, so a slow one fails over instead of hitting the
+    // host's function time limit.
+    let res;
+    try {
+      res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${target.model}:generateContent`,
       {
+        signal: AbortSignal.timeout(12000),
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -168,7 +201,7 @@ async function handleSTT(request, env, url) {
             parts: [
               { inlineData: { mimeType: mime, data: b64 } },
               {
-                text: "Transcribe this short rural maternal/child health doorstep visit verbatim in English. Preserve Indian personal names, hamlet names (Upar Sahi, Tala Sahi), decimals, weights (kg), MUAC (cm), and Hb values accurately. Output only the raw transcript with no markdown, quotes, or commentary."
+                text: "Transcribe this short rural maternal/child health doorstep visit verbatim in English. Preserve Indian personal names, hamlet names (Upar Sahi, Tala Sahi, Bhoi Sahi), decimals, weights (kg), MUAC (cm), and Hb values accurately. Output only the raw transcript with no markdown, quotes, or commentary."
               }
             ]
           }],
@@ -176,6 +209,11 @@ async function handleSTT(request, env, url) {
         })
       }
     );
+    } catch (_timeoutOrNetwork) {
+      lastStatus = 504;
+      lastDetail = { error: `${target.model} timed out` };
+      continue;
+    }
 
     const data = await res.json().catch(() => ({}));
     if (res.status === 429 || res.status === 503) {
@@ -197,7 +235,8 @@ async function handleSTT(request, env, url) {
     return json({
       transcript,
       language_code: "en-IN",
-      provider: target.model
+      provider: target.model,
+      ...(sarvamEnNote ? { sarvam_fallback_reason: sarvamEnNote } : {})
     });
   }
 

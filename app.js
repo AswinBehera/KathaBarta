@@ -8544,6 +8544,8 @@ const CONFIG = {
           locationHint: locHint
         });
         if (res && res.transcript) {
+          // Replace "Writing it down…" with what was actually heard.
+          setHeardBoxState("transcript", { raw: res.transcript });
           pqRecord.rawTranscript = res.transcript;
           await dbPut("pendingQueue", pqRecord).catch(() => {});
           await processTranscriptToReview(res.transcript, queueId, locHint);
