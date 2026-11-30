@@ -19,7 +19,7 @@ const MATRIX = [
   ["android-small-320", chromium, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
   ["android-landscape-640", chromium, { viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
   ["android-largetext-360", chromium, { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, _zoom: 1.3 }],
-  ["iphone-se-375", webkit, { ...devices["iPhone SE"] }],
+  ["iphone-se-320", webkit, { ...devices["iPhone SE"] }],
   ["iphone-15-393", webkit, { ...devices["iPhone 15"] }],
   ["ipad-mini-768", webkit, { ...devices["iPad Mini"] }],
   ["firefox-android-360", firefox, { viewport: { width: 360, height: 640 } }],

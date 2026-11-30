@@ -3,8 +3,8 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 const files = fs.readdirSync("out").filter(f => f.endsWith(".png") && !f.includes("full"));
 const sheets = {
-  phones_home: ["android-small-320__02-home-en", "android-budget-360__01-home-or", "iphone-se-375__01-home-or", "android-largetext-360__01-home-or", "firefox-android-360__01-home-or"],
-  phones_ward_export: ["android-small-320__03-ward", "android-small-320__04-export", "android-largetext-360__03-ward", "iphone-se-375__04-export", "android-budget-360__07-supervisor"],
+  phones_home: ["android-small-320__02-home-en", "android-budget-360__01-home-or", "iphone-se-320__01-home-or", "android-largetext-360__01-home-or", "firefox-android-360__01-home-or"],
+  phones_ward_export: ["android-small-320__03-ward", "android-small-320__04-export", "android-largetext-360__03-ward", "iphone-se-320__04-export", "android-budget-360__07-supervisor"],
   wide: ["android-landscape-640__01-home-or", "ipad-mini-768__01-home-or", "desktop-chrome-1440__02-home-en", "desktop-chrome-1440__07-supervisor"],
   drawer_offline: ["android-budget-360__05a-demo-first-tap", "android-budget-360__05-demo-drawer", "android-small-320__05-demo-drawer", "android-budget-360__10-offline-reload", "cdn-blocked__home", "insecure-lan__after-mic-tap"]
 };

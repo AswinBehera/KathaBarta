@@ -5726,7 +5726,10 @@ select:focus-visible {
 }
 
 /* --- Large text / narrow phones: the wordmark gives way, controls never
-       overlap it (at 130% text the language pill covered "KathaBarta"). - */
+       overlap it (at 130% text the language pill covered "KathaBarta").
+       It still fits at 320px with normal text; below 300px of header it
+       is visually hidden (kept for screen readers as the page <h1>). Container
+       width is the content box: a 320px header measures 296px. -------- */
 .app-header-row {
   container-type: inline-size;
   container-name: kbheader;
@@ -5736,7 +5739,7 @@ select:focus-visible {
   min-width: 0;
   overflow: hidden;
 }
-@container kbheader (max-width: 330px) {
+@container kbheader (max-width: 270px) {
   /* Visually hidden, not display:none: .brand-block holds the page <h1>. */
   .brand-block {
     position: absolute !important;
