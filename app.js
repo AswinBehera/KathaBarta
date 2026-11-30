@@ -7428,6 +7428,8 @@ const CONFIG = {
 
     const isEn = state.lang === "en";
     const isOfflineNow = state.simOffline || !navigator.onLine;
+    // Neo-glass theme: the glass fogs while offline and clears on reconnect.
+    document.documentElement.classList.toggle("kb-offline", isOfflineNow);
     const queuedItems = state.pendingQueue.filter(
       (q) => q.status === "queued_offline"
     );
@@ -12330,6 +12332,11 @@ const CONFIG = {
     // Fetch SheetJS once the app is idle, so it never delays first paint
     // but is ready (and SW-cached) before anyone needs an export.
     window.addEventListener("load", () => {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(loadDisplayFonts, { timeout: 2500 });
+      } else {
+        setTimeout(loadDisplayFonts, 800);
+      }
       const warm = () => navigator.onLine && ensureXLSX();
       if ("requestIdleCallback" in window) {
         requestIdleCallback(warm, { timeout: 8000 });
@@ -13087,7 +13094,28 @@ const CONFIG = {
     });
   }
 
+  // Budget phones (<= 2 GB RAM, Device Memory API on Chromium) get solid
+  // surfaces instead of live backdrop blur. See glass.css.
+  // Display fonts (serif headings, mono labels) load after the app is
+  // interactive; the body fonts in fonts.css are enough for first paint.
+  function loadDisplayFonts() {
+    if (document.getElementById("kb-display-fonts")) return;
+    const link = document.createElement("link");
+    link.id = "kb-display-fonts";
+    link.rel = "stylesheet";
+    link.href = "./fonts/fonts-display.css";
+    document.head.appendChild(link);
+  }
+
+  function applyDeviceTier() {
+    const mem = typeof navigator !== "undefined" ? navigator.deviceMemory : undefined;
+    if (typeof mem === "number" && mem <= 2) {
+      document.documentElement.classList.add("kb-lite");
+    }
+  }
+
   async function init() {
+    applyDeviceTier();
     // Hydrate Demo session flag first so mode-scoped localStorage & DB target match immediately
     state.demoSessionActive = loadDemoSessionFlag();
     loadFlags();

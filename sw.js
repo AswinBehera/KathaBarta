@@ -1,10 +1,19 @@
-const CACHE_NAME = 'kathabarta-v3.6';
+const CACHE_NAME = 'kathabarta-v3.7';
 const FONT_CACHE_NAME = 'kathabarta-fonts-v3.5';
 
 const APP_SHELL_FILES = [
   './',
   './index.html',
   './styles.css',
+  './glass.css',
+  './fonts/fonts.css',
+  './fonts/fonts-display.css',
+  './fonts/noto-sans-oriya-oriya.woff2',
+  './fonts/noto-serif-oriya-oriya.woff2',
+  './fonts/figtree-latin.woff2',
+  './fonts/figtree-latin-ext.woff2',
+  './fonts/instrument-serif-latin.woff2',
+  './fonts/geist-mono-latin.woff2',
   './app.js',
   './manifest.json',
   './sw.js',
@@ -84,10 +93,8 @@ self.addEventListener('install', (event) => {
     (async () => {
       const appCache = await caches.open(CACHE_NAME);
       await precacheAppShell(appCache);
-      await Promise.allSettled([
-        precacheExternal(appCache, SHEETJS_URL),
-        precacheGoogleFonts()
-      ]);
+      // Fonts are self-hosted in APP_SHELL_FILES now; no Google Fonts fetch.
+      await Promise.allSettled([precacheExternal(appCache, SHEETJS_URL)]);
       await self.skipWaiting();
     })()
   );

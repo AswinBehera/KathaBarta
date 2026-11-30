@@ -1,0 +1,564 @@
+/* =========================================================================
+   KathaBarta · Neo-glass theme
+   "Glass over the khata": frosted panes resting on a warm register page,
+   lit by river teal and sun ochre. Visual language follows Sarvam's system
+   (near-white neutral surfaces, #141414 ink, blur(14px) saturate(1.25)
+   glass, soft radial halos over a 1px dot grid, 16-24px radii, serif
+   display + grotesk body + mono labels) using open fonts and KathaBarta's
+   own teal/orange brand.
+
+   Field constraints this theme is built around:
+   - Sunlight on budget Android: content cards are near-opaque "fake glass"
+     (sheen + inner highlight, no blur), so text contrast stays AA and the
+     GPU only blurs three fixed layers (header, dock, open sheet).
+   - Solid fallbacks: prefers-reduced-transparency, prefers-contrast: more,
+     browsers without backdrop-filter, and html.kb-lite (<= 2 GB RAM).
+   - Offline: html.kb-offline fogs the glass; reconnecting clears it.
+   Loaded after styles.css; tokens first, then components.
+   ========================================================================= */
+
+:root {
+  /* Neutral surfaces + ink (Sarvam-style greys) */
+  --ink: #141414;
+  --ink-2: #3d3d3d;
+  --ink-3: #525252;
+  --sf: #fcfcfc;
+  --sf-2: #f5f5f5;
+  --sf-3: #f0f0f0;
+  --sf-4: #e6e6e6;
+  --paper: #f6f4ef;
+
+  /* Map the old tokens onto the new system */
+  --bg-page: var(--paper);
+  --bg-card: #ffffff;
+  --bg-subtle: rgba(20, 20, 20, 0.045);
+  --text-main: var(--ink);
+  --text-secondary: var(--ink-3);
+  --border: rgba(20, 20, 20, 0.09);
+  --border-rule: rgba(20, 20, 20, 0.07);
+  --radius: 18px;
+  --radius-sm: 12px;
+
+  /* Type: serif display, grotesk body, mono labels. Odia glyphs come from
+     Noto (subset to Odia only), Latin glyphs fall through to the Latin
+     face, so mixed Odia/English lines render in matched pairs. */
+  --font-odia: "Noto Sans Oriya", "Figtree", system-ui, sans-serif;
+  --font-latin: "Figtree", "Noto Sans Oriya", system-ui, sans-serif;
+  /* Display faces arrive after first paint (fonts-display.css); until then
+     the sans faces stand in, so headings never fall back to a system Odia. */
+  --font-display: "Instrument Serif", "Noto Serif Oriya", "Figtree", Georgia, serif;
+  --font-display-odia: "Noto Serif Oriya", "Noto Sans Oriya", "Instrument Serif", "Figtree", serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Glass */
+  --glass-tint: rgba(252, 252, 252, 0.64);
+  --glass-edge: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(14px) saturate(1.25);
+  --pane: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.86) 100%);
+  --pane-edge: rgba(255, 255, 255, 0.95);
+  --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --hairline: 0 0 0 1px rgba(20, 20, 20, 0.055);
+  --lift-1: 0 1px 2px rgba(20, 20, 20, 0.04), 0 10px 28px -14px rgba(20, 40, 38, 0.16);
+  --lift-2: 0 2px 6px rgba(20, 20, 20, 0.05), 0 28px 56px -26px rgba(15, 70, 64, 0.32);
+
+  /* Light */
+  --halo-teal: rgba(15, 118, 110, 0.2);
+  --halo-sun: rgba(233, 108, 47, 0.16);
+  --halo-indigo: rgba(106, 136, 226, 0.12);
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Atmosphere: one fixed layer behind the app (aurora, dot grid, fog)
+   --------------------------------------------------------------------------- */
+html {
+  background-color: var(--paper);
+}
+body {
+  background: transparent;
+  font-family: var(--font-latin);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.app-shell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.kb-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.kb-atmosphere > span {
+  position: absolute;
+  inset: 0;
+}
+.kb-aurora {
+  background:
+    radial-gradient(60% 45% at 8% 4%, var(--halo-teal), transparent 70%),
+    radial-gradient(55% 40% at 100% 18%, var(--halo-sun), transparent 72%),
+    radial-gradient(70% 50% at 50% 108%, var(--halo-indigo), transparent 70%);
+  transition: filter 700ms var(--ease), opacity 700ms var(--ease);
+}
+.kb-dots {
+  background-image: radial-gradient(circle, rgba(20, 20, 20, 0.075) 1px, transparent 1.25px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 60%, transparent 100%);
+}
+/* Condensation: soft cool haze + fine grain, only visible while offline. */
+.kb-fog {
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(226, 232, 236, 0.62), rgba(232, 236, 238, 0.4)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.6  0 0 0 0 0.64  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  transition: opacity 900ms var(--ease);
+}
+
+/* ---------------------------------------------------------------------------
+   Type
+   --------------------------------------------------------------------------- */
+.heading-odia,
+.greeting-worker-name,
+.sheet-header h2,
+.modal-card h2 {
+  font-family: var(--font-display-odia);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+:lang(en).heading-odia,
+:lang(en).greeting-worker-name,
+.sheet-header h2:lang(en) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.greeting-worker-name {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.greeting-worker-name:lang(or) {
+  font-size: 26px;
+  line-height: 1.45;
+}
+.heading-odia {
+  font-size: 22px;
+}
+:lang(en).heading-odia {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.subtitle-en,
+.greeting-sub,
+.field-kicker {
+  color: var(--ink-3);
+}
+.greeting-eyebrow,
+.drawer-section-label,
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.greeting-eyebrow:lang(or),
+.drawer-section-label:lang(or),
+.kpi-label:lang(or) {
+  font-family: var(--font-odia);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 13px;
+}
+.hh-id-code,
+.sup-transition-meta,
+.map-hh-row-copy span {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Chrome: header + floating dock (real glass)
+   --------------------------------------------------------------------------- */
+.app-header-row,
+.bottom-nav,
+.sheet-card,
+.modal-card {
+  transition:
+    background-color 700ms var(--ease),
+    -webkit-backdrop-filter 700ms var(--ease),
+    backdrop-filter 700ms var(--ease);
+}
+.app-header-row {
+  background-color: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 rgba(20, 20, 20, 0.06), var(--sheen);
+}
+.header-glass-pill,
+.lang-pill {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(20, 20, 20, 0.08);
+  box-shadow: var(--sheen), 0 1px 2px rgba(20, 20, 20, 0.05);
+}
+.lang-pill-thumb {
+  background: linear-gradient(180deg, #14857c, #0f766e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 10px -4px rgba(15, 118, 110, 0.55);
+}
+
+/* The bottom nav becomes a floating glass dock. */
+.bottom-nav {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px;
+  padding: 6px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 26px;
+  background-color: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--sheen), var(--hairline), var(--lift-2);
+}
+.bottom-nav-btn {
+  border-radius: 20px;
+  color: var(--ink-3);
+  transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 120ms var(--ease);
+}
+.bottom-nav-btn.active {
+  color: #0b5a53;
+}
+/* The sliding indicator becomes a small pane of tinted glass. */
+.bottom-nav-bubble {
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(236, 247, 245, 0.85));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(15, 118, 110, 0.14),
+    0 6px 16px -8px rgba(15, 118, 110, 0.45);
+}
+.bottom-nav-bubble::before {
+  display: none;
+}
+.bottom-nav-btn:active {
+  transform: scale(0.97);
+}
+.app-main {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------------------------------------------------------------------------
+   Panes: cards are near-opaque glass (no blur; legible in sun, cheap)
+   --------------------------------------------------------------------------- */
+.card,
+.kpi-card,
+.register-list-card {
+  background: var(--pane);
+  border: 1px solid var(--pane-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--sheen), var(--hairline), var(--lift-1);
+}
+.card .card,
+.card .kpi-card {
+  box-shadow: var(--sheen), var(--hairline);
+}
+.register-row-btn {
+  background: transparent;
+}
+.register-row-btn:hover {
+  background-color: rgba(20, 20, 20, 0.03);
+}
+
+/* Tinted plates keep their tone but gain the glass edge. */
+.offline-anchor-card,
+.next-offline-card,
+.queue-done-card,
+.live-onboarding-card {
+  background: linear-gradient(180deg, rgba(236, 247, 245, 0.97), rgba(236, 247, 245, 0.88));
+}
+.pending-review-card {
+  background: linear-gradient(180deg, rgba(255, 251, 235, 0.98), rgba(255, 251, 235, 0.9));
+}
+.post-save-referral-card {
+  background: linear-gradient(180deg, rgba(254, 242, 242, 0.98), rgba(254, 242, 242, 0.9));
+}
+
+/* Inputs and wells sit *into* the glass. */
+.transcript-box,
+.search-input,
+textarea,
+.select-input {
+  background-color: rgba(246, 244, 239, 0.85);
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(20, 20, 20, 0.06);
+}
+.search-input:focus,
+textarea:focus,
+.select-input:focus {
+  outline: none;
+  border-color: rgba(15, 118, 110, 0.55);
+  box-shadow: inset 0 1px 2px rgba(20, 20, 20, 0.04), 0 0 0 4px rgba(15, 118, 110, 0.14);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons and chips
+   --------------------------------------------------------------------------- */
+.btn-primary,
+.btn-secondary,
+.btn-compact,
+.btn-pager,
+.btn-chip,
+.s2-chip,
+.map-hh-row,
+.sup-transition-row {
+  transition:
+    transform 120ms var(--ease),
+    box-shadow 180ms var(--ease),
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+.btn-primary {
+  border-radius: 9999px;
+  border-color: transparent;
+  background: linear-gradient(180deg, #14857c 0%, #0f766e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(15, 118, 110, 0.3),
+    0 10px 22px -12px rgba(15, 118, 110, 0.75);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg, #11786f 0%, #0b5a53 100%);
+}
+.btn-secondary,
+.btn-pager {
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(20, 20, 20, 0.1);
+  box-shadow: var(--sheen), 0 1px 2px rgba(20, 20, 20, 0.05);
+}
+.btn-primary:active,
+.btn-secondary:active,
+.btn-compact:active,
+.btn-chip:active,
+.s2-chip:active,
+.map-hh-row:active,
+.sup-transition-row:active {
+  transform: scale(0.98);
+}
+.s2-chip,
+.btn-chip {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(20, 20, 20, 0.1);
+  box-shadow: var(--sheen);
+}
+.s2-chip.active,
+.btn-chip.map-verify-btn {
+  background: linear-gradient(180deg, #14857c, #0f766e);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 14px -8px rgba(15, 118, 110, 0.7);
+}
+.map-hh-row,
+.sup-transition-row {
+  background: var(--pane);
+  border-color: var(--pane-edge);
+  border-radius: 16px;
+  box-shadow: var(--sheen), var(--hairline);
+}
+@media (hover: hover) {
+  .map-hh-row:hover,
+  .sup-transition-row:hover,
+  .card.is-interactive:hover {
+    box-shadow: var(--sheen), var(--hairline), var(--lift-1);
+    transform: translateY(-1px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Record hero: a glass lens on the chakra
+   --------------------------------------------------------------------------- */
+.konark-wheel-wrap {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.95), rgba(236, 247, 245, 0.7) 62%, rgba(236, 247, 245, 0.35) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -10px 24px -14px rgba(15, 118, 110, 0.25),
+    0 18px 40px -22px rgba(15, 118, 110, 0.45);
+}
+.record-circle-btn {
+  border: 0;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.38), transparent 46%),
+    linear-gradient(160deg, #17958b 0%, #0f766e 55%, #0b5a53 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -6px 14px rgba(5, 40, 37, 0.35),
+    0 0 0 7px rgba(15, 118, 110, 0.1),
+    0 16px 30px -12px rgba(15, 118, 110, 0.65);
+  transition: box-shadow 300ms var(--ease), background 300ms var(--ease), transform 140ms var(--ease);
+}
+.record-circle-btn:active {
+  transform: scale(0.97);
+}
+/* Recording: the lens warms to sun-orange and breathes. */
+.konark-halo {
+  background-color: transparent;
+}
+.konark-wheel-wrap.is-recording {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.95), rgba(253, 243, 236, 0.75) 62%, rgba(253, 243, 236, 0.35) 100%);
+}
+.record-circle-btn.is-recording {
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.36), transparent 46%),
+    linear-gradient(160deg, #ee7944 0%, #d95811 55%, #a5460f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -6px 14px rgba(70, 25, 5, 0.35),
+    0 0 0 8px rgba(217, 88, 17, 0.14),
+    0 18px 34px -12px rgba(217, 88, 17, 0.7);
+  animation: kbBreathe 1.8s var(--ease) infinite;
+}
+@keyframes kbBreathe {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -6px 14px rgba(70, 25, 5, 0.35),
+      0 0 0 8px rgba(217, 88, 17, 0.14),
+      0 18px 34px -12px rgba(217, 88, 17, 0.7);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -6px 14px rgba(70, 25, 5, 0.35),
+      0 0 0 14px rgba(217, 88, 17, 0.08),
+      0 18px 34px -12px rgba(217, 88, 17, 0.7);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sheets and modals: the one place content gets real blur behind it
+   --------------------------------------------------------------------------- */
+.sheet-backdrop,
+.demo-backdrop {
+  background-color: rgba(20, 20, 20, 0.28);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.sheet-card,
+.modal-card {
+  background-color: rgba(252, 252, 252, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid var(--glass-edge);
+  border-radius: 26px;
+  box-shadow: var(--sheen), var(--hairline), 0 30px 70px -30px rgba(20, 20, 20, 0.45);
+}
+
+/* Status tags become hairline pills */
+.status-tag {
+  border-radius: 9999px;
+}
+
+/* ---------------------------------------------------------------------------
+   Offline: the glass fogs (and clears when the phone reconnects)
+   --------------------------------------------------------------------------- */
+html.kb-offline .kb-fog {
+  opacity: 1;
+}
+html.kb-offline .kb-aurora {
+  filter: saturate(0.25) brightness(1.04);
+}
+html.kb-offline .app-header-row,
+html.kb-offline .bottom-nav {
+  background-color: rgba(232, 237, 240, 0.76);
+  -webkit-backdrop-filter: blur(24px) saturate(0.7);
+  backdrop-filter: blur(24px) saturate(0.7);
+}
+
+/* ---------------------------------------------------------------------------
+   Fallbacks: solid surfaces where glass would hurt
+   --------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header-row,
+  .bottom-nav,
+  .sheet-card,
+  .modal-card {
+    background-color: rgba(252, 252, 252, 0.97);
+  }
+}
+html.kb-lite .app-header-row,
+html.kb-lite .bottom-nav,
+html.kb-lite .sheet-card,
+html.kb-lite .modal-card,
+html.kb-lite .sheet-backdrop,
+html.kb-lite .demo-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.kb-lite .app-header-row,
+html.kb-lite .bottom-nav,
+html.kb-lite .sheet-card,
+html.kb-lite .modal-card {
+  background-color: rgba(252, 252, 252, 0.97);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kb-atmosphere {
+    display: none;
+  }
+  .app-header-row,
+  .bottom-nav,
+  .sheet-card,
+  .modal-card,
+  .card,
+  .kpi-card {
+    background: var(--sf);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(20, 20, 20, 0.28);
+    --ink-3: #333333;
+  }
+  .kb-atmosphere {
+    display: none;
+  }
+  .card,
+  .kpi-card,
+  .map-hh-row,
+  .sup-transition-row {
+    background: #ffffff;
+    border-color: rgba(20, 20, 20, 0.28);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-circle-btn.is-recording {
+    animation: none;
+  }
+  .kb-aurora,
+  .kb-fog {
+    transition: none;
+  }
+}

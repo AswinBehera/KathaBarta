@@ -17,7 +17,7 @@ export default defineConfig(() => {
           if (!fs.existsSync(distDir)) {
             return;
           }
-          for (const file of ['app.js', 'sw.js', 'manifest.json', 'styles.css']) {
+          for (const file of ['app.js', 'sw.js', 'manifest.json', 'styles.css', 'glass.css']) {
             const srcFile = path.resolve(__dirname, file);
             const destFile = path.resolve(distDir, file);
             if (fs.existsSync(srcFile)) {

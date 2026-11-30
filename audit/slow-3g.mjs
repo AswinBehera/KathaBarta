@@ -18,6 +18,7 @@ async function cold() {
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await p.click("#demo-drawer-btn"); await p.waitForTimeout(800);
+  await p.click("#demo-close-btn").catch(() => {}); await p.waitForTimeout(400);
   await p.click("#mamata-sheet-open-btn").catch(() => {}); await p.waitForTimeout(800);
   let dl = null;
   try { const [d] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }), p.click("#mamata-export-btn")]); dl = d.suggestedFilename(); } catch (e) { dl = "NO DOWNLOAD: " + e.message.slice(0, 80); }

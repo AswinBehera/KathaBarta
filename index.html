@@ -14,24 +14,28 @@
       content="Offline-first voice companion for ASHA and Anganwadi health workers in Ward 4, Khordha, Odisha."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0F766E" />
+    <meta name="theme-color" content="#F6F4EF" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="KathaBarta" />
     <link rel="icon" type="image/svg+xml" href="./kathabarta-glass-mark.svg" />
     <link rel="manifest" href="./manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Self-hosted (OFL) fonts: no CDN round trip, identical offline. -->
+    <link rel="stylesheet" href="./fonts/fonts.css" />
     <link rel="stylesheet" href="./styles.css" />
+    <!-- Neo-glass theme layer (tokens + component skins). -->
+    <link rel="stylesheet" href="./glass.css" />
     <!-- SheetJS loads on demand when an Excel export is tapped (see ensureXLSX in app.js). -->
     <script src="./app.js" defer></script>
   </head>
   <body>
+    <!-- Fixed atmosphere behind the app: light, dot grid, offline fog. -->
+    <div class="kb-atmosphere" aria-hidden="true">
+      <span class="kb-aurora"></span>
+      <span class="kb-dots"></span>
+      <span class="kb-fog"></span>
+    </div>
     <div class="app-shell">
       <!-- Unified Sticky Glass Header Shell + Conditional Slim Amber Offline Dock -->
       <header class="app-header-shell" id="app-header-shell">
