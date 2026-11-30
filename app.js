@@ -11183,6 +11183,16 @@ const CONFIG = {
 
     // 4 Flat KPI Cards (zero NaN)
     el("sup-kpi-workers").textContent = `${activeWorkersCount} / ${activeWorkersCount}`;
+    const workersSub = el("sup-kpi-workers-sub");
+    if (workersSub) {
+      workersSub.textContent = seededWorkers.length
+        ? isEn
+          ? `Keranga Ward 4 + ${seededWorkers.length} GPs`
+          : `କେରଙ୍ଗ ୱାର୍ଡ ୪ + ${toOdiaDigits(seededWorkers.length)}ଟି GP`
+        : isEn
+        ? "Keranga Ward 4"
+        : "କେରଙ୍ଗ ୱାର୍ଡ ୪";
+    }
     el("sup-kpi-visits").textContent = String(totalVisitsToday);
     el("sup-kpi-visits-sub").textContent = includeSeededBlock
       ? isEn
@@ -12194,8 +12204,8 @@ const CONFIG = {
     el("preview-block-register-btn").addEventListener("click", () => {
       const rows = buildConsolidatedBlockRows(state.blockMaskNames);
       const subtitle = state.blockMaskNames
-        ? `Khordha Block (Wards 2, 4, 5) · ${rows.length} rows · Names masked as HH-ID`
-        : `Khordha Block (Wards 2, 4, 5) · ${rows.length} rows · Household names included`;
+        ? `Khordha Block (Keranga Ward 4 + 5 GPs) · ${rows.length} rows · Names masked as HH-ID`
+        : `Khordha Block (Keranga Ward 4 + 5 GPs) · ${rows.length} rows · Household names included`;
       openRegisterPreviewModal(
         rows,
         state.lang === "en" ? "Khordha Block Register" : "ଖୋର୍ଦ୍ଧା ବ୍ଲକ୍ ରେଜିଷ୍ଟର",
