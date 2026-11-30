@@ -191,15 +191,21 @@
               aria-label="Demo & Role Drawer"
             >
               <span id="demo-active-dot" class="demo-active-dot hidden" aria-hidden="true"></span>
-              <svg class="icon demo-pill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h16" />
-                <path d="M4 12h16" />
-                <path d="M4 17h10" />
-              </svg>
-              <span id="demo-btn-label-full" class="demo-label-full" lang="or"
-                >ଡେମୋ</span
+              <span id="demo-text-wrap" class="demo-text-wrap">
+                <span id="demo-btn-label-full" class="demo-label-full" lang="or"
+                  >ଡେମୋ</span
+                >
+                <span id="demo-btn-label-short" class="demo-label-short" lang="en">Demo</span>
+              </span>
+              <svg
+                id="demo-gear-icon"
+                class="icon demo-gear-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-              <span id="demo-btn-label-short" class="demo-label-short" lang="en">Demo</span>
+                <circle cx="12" cy="12" r="3.2" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
             </button>
 
             <button
@@ -257,17 +263,36 @@
           role="tabpanel"
           aria-labelledby="nav-record"
         >
-          <!-- Time-Aware Stacked Worker Greeting (Option G2: Apple Health Style) -->
-          <div class="worker-greeting">
-            <p id="worker-greeting-eyebrow" class="greeting-eyebrow" lang="or">
-              ସୁପ୍ରଭାତ,
-            </p>
-            <h2 id="worker-greeting-title" class="greeting-worker-name" lang="or">
-              ସୁନୀତା ମହାନ୍ତି
-            </h2>
-            <p id="worker-greeting-sub" class="greeting-sub">
-              ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା
-            </p>
+          <!-- Time-Aware Stacked Worker Greeting + Right-Aligned Page-1 Map Pulse Squircle -->
+          <div class="greeting-header-row">
+            <div class="worker-greeting">
+              <p id="worker-greeting-eyebrow" class="greeting-eyebrow" lang="or">
+                ସୁପ୍ରଭାତ,
+              </p>
+              <h2 id="worker-greeting-title" class="greeting-worker-name" lang="or">
+                ସୁନୀତା ମହାନ୍ତି
+              </h2>
+              <p id="worker-greeting-sub" class="greeting-sub">
+                ASHA-KHD-042 · ୱାର୍ଡ ୪, ଖୋର୍ଦ୍ଧା
+              </p>
+            </div>
+            <button
+              type="button"
+              id="open-map-sheet-btn"
+              class="map-pulse-squircle severity-clear"
+              aria-haspopup="dialog"
+              aria-controls="map-sheet"
+              aria-label="ୱାର୍ଡ ମାନଚିତ୍ର · Ward Spatial Map"
+              title="ୱାର୍ଡ ମାନଚିତ୍ର · Ward Spatial Map"
+            >
+              <span class="map-pulse-ring" aria-hidden="true"></span>
+              <svg class="icon map-squircle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5V6.5z" />
+                <path d="M9 4v13.5" />
+                <path d="M15 6.5V20" />
+              </svg>
+              <span id="map-squircle-badge" class="map-squircle-badge hidden" aria-hidden="true">0</span>
+            </button>
           </div>
 
           <!-- Offline / Ready Queue Banner (only shown when relevant) -->
@@ -601,6 +626,43 @@
             </div>
           </div>
 
+          <!-- Pillar 1: Blank-Slate Dual-Pathway Onboarding Card (Live Mode when 0 households) -->
+          <section
+            id="live-onboarding-card"
+            class="card live-onboarding-card hidden"
+            aria-labelledby="onboard-title"
+          >
+            <div class="onboard-copy">
+              <h3 id="onboard-title" class="heading-odia" lang="or">
+                ପ୍ରଥମ ଭେଟ ରେକର୍ଡ କରିବାକୁ ପ୍ରସ୍ତୁତ
+              </h3>
+              <p id="onboard-hint" class="onboard-hint" lang="or">
+                ଉଦାହରଣ: “ଉପର ସାହି, ଅନିତା ଦାସ, ଝିଅ ରିୟା ୮ ମାସ, ଓଜନ ୬.୨ କିଲୋ”
+              </p>
+            </div>
+            <div class="onboard-cta-grid">
+              <button
+                type="button"
+                id="onboard-speak-btn"
+                class="onboard-pill-btn onboard-pill-primary"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0" />
+                  <path d="M12 18v3" />
+                </svg>
+                <span id="onboard-speak-label" lang="or">ପ୍ରଥମ ଭେଟ କୁହନ୍ତୁ</span>
+              </button>
+              <button
+                type="button"
+                id="onboard-demo-btn"
+                class="onboard-pill-btn onboard-pill-secondary"
+              >
+                <span id="onboard-demo-label" lang="or">▶ ନମୁନା ୱାର୍ଡରେ ଶିଖନ୍ତୁ</span>
+              </button>
+            </div>
+          </section>
+
           <!-- Module B2: Offline Household Anchor & Instant Local Doorstep Snapshot -->
           <section
             id="offline-anchor-card"
@@ -638,6 +700,13 @@
                 placeholder="ଘର ବା ସାହି ଖୋଜନ୍ତୁ..."
               />
             </div>
+
+            <div
+              id="offline-anchor-s2-chips"
+              class="s2-chip-strip"
+              role="group"
+              aria-label="Filter offline anchor households"
+            ></div>
 
             <div id="offline-anchor-pills" class="anchor-pills-grid"></div>
 
@@ -804,25 +873,12 @@
                 />
               </div>
 
-              <div class="filter-row" role="group" aria-label="Filter by Sahi">
-                <button type="button" class="filter-btn active" data-sahi="all">
-                  ସବୁ (12)
-                </button>
-                <button
-                  type="button"
-                  class="filter-btn"
-                  data-sahi="Upar Sahi"
-                >
-                  ଉପର ସାହି
-                </button>
-                <button
-                  type="button"
-                  class="filter-btn"
-                  data-sahi="Tala Sahi"
-                >
-                  ତଳ ସାହି
-                </button>
-              </div>
+              <div
+                id="ward-s2-chips"
+                class="s2-chip-strip"
+                role="group"
+                aria-label="Filter by zone and clinical status"
+              ></div>
             </div>
 
             <div class="card register-list-card">
@@ -1177,6 +1233,9 @@
                     class="voice-note hidden"
                     role="status"
                   ></p>
+
+                  <!-- Pillar 1: New Household / New Member Dynamic Creation Pill -->
+                  <div id="draft-creation-badge" class="draft-creation-badge hidden"></div>
 
                   <!-- Summary Caption -->
                   <div id="odia-caption-box" class="caption-inline-box">
@@ -1543,13 +1602,110 @@
           </div>
         </section>
 
+        <!-- Calm Empty State when Live Mode has 0 households -->
+        <section id="sup-empty-state" class="card sup-empty-card hidden">
+          <p id="sup-empty-text" class="odia-body" lang="or">
+            ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଭେଟ ରେକର୍ଡ ହୋଇନାହିଁ। ASHA ଭ୍ୟୁରେ ପ୍ରଥମ ଭେଟ ରେକର୍ଡ କରନ୍ତୁ କିମ୍ବା ନମୁନା ୱାର୍ଡ ଦେଖନ୍ତୁ।
+          </p>
+        </section>
+
+        <!-- Pillar 3 & 4: Expanded A3 Spatial Cluster Map + S1/S2 2-Way Synced Filters -->
+        <section
+          id="sup-map-card"
+          class="card sup-section sup-map-card"
+          aria-labelledby="sup-map-title"
+        >
+          <div class="spatial-map-card-head">
+            <div>
+              <h3 id="sup-map-title" class="heading-odia" lang="or">
+                ୱାର୍ଡ ୪ ସ୍ଥାନୀୟ ମାନଚିତ୍ର
+              </h3>
+              <p id="sup-map-sub" class="subtitle-en" lang="or">
+                ସାହି ଅନୁସାରେ ସ୍ୱାସ୍ଥ୍ୟ ସଙ୍କଟ ଓ ତଥ୍ୟ ଯାଞ୍ଚ
+              </p>
+            </div>
+            <div
+              id="sup-map-mode-toggle"
+              class="map-mode-pill"
+              data-mode="clinical"
+              role="tablist"
+              aria-label="Map overlay mode"
+            >
+              <span class="map-mode-thumb" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="map-mode-btn active"
+                data-map-mode="clinical"
+                role="tab"
+                aria-selected="true"
+                lang="or"
+              >
+                ସ୍ୱାସ୍ଥ୍ୟ ସଙ୍କଟ
+              </button>
+              <button
+                type="button"
+                class="map-mode-btn"
+                data-map-mode="discrepancies"
+                role="tab"
+                aria-selected="false"
+                lang="or"
+              >
+                ତଥ୍ୟ ଯାଞ୍ଚ
+              </button>
+            </div>
+          </div>
+
+          <div id="sup-spatial-map-wrap" class="spatial-map-frame"></div>
+          <div id="sup-zone-summary" class="zone-summary-strip hidden"></div>
+
+          <div class="sup-filter-controls">
+            <div class="search-input-wrap">
+              <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <label for="sup-search-input" class="sr-only">Search households or alerts</label>
+              <input
+                type="search"
+                id="sup-search-input"
+                class="search-input"
+                placeholder="ନାମ, ସାହି, ଶିଶୁ ବା HH-ID ଖୋଜନ୍ତୁ..."
+              />
+            </div>
+            <div
+              id="sup-s2-chips"
+              class="s2-chip-strip"
+              role="group"
+              aria-label="Supervisor zone and risk filters"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Pillar 5: F2 Portal Transitions Summary Strip -->
+        <section
+          id="sup-transitions-section"
+          class="card sup-section hidden"
+          aria-labelledby="sup-transitions-title"
+        >
+          <div class="card-section-head">
+            <h3 id="sup-transitions-title" class="heading-odia" lang="or">
+              ପୋର୍ଟାଲ୍ ପରିବର୍ତ୍ତନ ଓ MAMATA ଯାଞ୍ଚ
+            </h3>
+            <p id="sup-transitions-sub" class="subtitle-en" lang="en">
+              Upcoming POSHAN bucket transitions, 24m height switch &amp; MAMATA–PMMVY installments
+            </p>
+          </div>
+          <div id="sup-transitions-summary" class="zone-summary-strip"></div>
+          <div id="sup-transitions-list" class="register-list"></div>
+        </section>
+
         <!-- Priority Referral & Alert Queue -->
         <section class="card sup-section" aria-labelledby="sup-alerts-title">
           <div class="card-section-head">
             <h3 id="sup-alerts-title" class="heading-odia" lang="or">
               ଜରୁରୀ ଧ୍ୟାନ ଦିଅନ୍ତୁ
             </h3>
-            <p class="subtitle-en" lang="en">
+            <p id="sup-alerts-sub" class="subtitle-en" lang="en">
               Needs Follow-up · Live Red &amp; Amber alerts across 3 workers
             </p>
           </div>
@@ -1943,6 +2099,22 @@
         <p id="privacy-mohfw-note" class="privacy-disclaimer" lang="or">
           ସ୍କ୍ରିନିଂ ସୂଚନା MoHFW ନିର୍ଦ୍ଦେଶିକା ଅନୁସାରେ — ଏହା ANM କିମ୍ବା ଡାକ୍ତରଙ୍କ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।
         </p>
+
+        <!-- Pillar 1: Live-Mode Only 2-Tap Clear Live Data Control -->
+        <div id="privacy-clear-live-wrap" class="privacy-clear-live-wrap hidden">
+          <button
+            type="button"
+            id="clear-live-data-btn"
+            class="clear-live-pill-btn"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M6 6l1 14h10l1-14" />
+            </svg>
+            <span id="clear-live-data-label" lang="or">ଲାଇଭ୍ ଡାଟା ଲିଭାନ୍ତୁ</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -2239,6 +2411,72 @@
             <tbody id="mamata-sheet-tbody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Pillar 3: Interactive Spatial Cluster Map Bottom Sheet (Page-1 ASHA Access) -->
+    <div
+      id="map-sheet"
+      class="sheet-backdrop demo-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="map-sheet-title"
+    >
+      <div class="sheet-card modal-card map-sheet-card">
+        <div class="sheet-header">
+          <div>
+            <h2 id="map-sheet-title" class="heading-odia" lang="or">
+              ୱାର୍ଡ ୪ ସ୍ଥାନୀୟ ମାନଚିତ୍ର
+            </h2>
+            <p id="map-sheet-subtitle" class="subtitle-en" lang="or">
+              ସାହି ଅନୁସାରେ ପରିବାର ଓ ସତର୍କତା
+            </p>
+          </div>
+          <button
+            type="button"
+            id="map-sheet-close-btn"
+            class="btn-secondary btn-compact"
+            aria-label="Close spatial map"
+          >
+            <span id="map-sheet-close-label" lang="or">× ବନ୍ଦ</span>
+          </button>
+        </div>
+
+        <div class="map-sheet-controls">
+          <div
+            id="sheet-map-mode-toggle"
+            class="map-mode-pill"
+            data-mode="clinical"
+            role="tablist"
+            aria-label="Map overlay mode"
+          >
+            <span class="map-mode-thumb" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="map-mode-btn active"
+              data-map-mode="clinical"
+              role="tab"
+              aria-selected="true"
+              lang="or"
+            >
+              ସ୍ୱାସ୍ଥ୍ୟ ସଙ୍କଟ
+            </button>
+            <button
+              type="button"
+              class="map-mode-btn"
+              data-map-mode="discrepancies"
+              role="tab"
+              aria-selected="false"
+              lang="or"
+            >
+              ତଥ୍ୟ ଯାଞ୍ଚ
+            </button>
+          </div>
+        </div>
+
+        <div id="sheet-spatial-map-wrap" class="spatial-map-frame"></div>
+        <div id="sheet-zone-summary" class="zone-summary-strip hidden"></div>
+        <div id="sheet-zone-households" class="sheet-zone-households"></div>
       </div>
     </div>
 
