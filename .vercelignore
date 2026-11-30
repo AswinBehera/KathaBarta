@@ -1,0 +1,11 @@
+audit/
+docs/
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+Dockerfile
+docker-compose.yml
+server.js

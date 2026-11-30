@@ -742,3 +742,107 @@ html.kb-lite .modal-card {
 .sup-transition-status.is-red {
   color: #b91c1c;
 }
+
+/* =========================================================================
+   Interaction states
+   ========================================================================= */
+
+/* Discard is two-tap. The armed state has to be unmistakable on a phone:
+   solid red, "Tap again to discard", and a bar that runs down with the
+   4-second window before it disarms. */
+.confirm-tile-btn {
+  position: relative;
+  overflow: hidden;
+}
+.tile-rose.is-confirming {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+.tile-rose.is-confirming::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.75);
+  transform-origin: left center;
+  animation: kbArmCountdown 4s linear forwards;
+}
+@keyframes kbArmCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Listen buttons read "Stop" while speaking; tap again to stop. */
+.is-speaking {
+  background: rgba(217, 88, 17, 0.12) !important;
+  border-color: rgba(217, 88, 17, 0.45) !important;
+  color: #8a3a08 !important;
+}
+.is-speaking::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #d95811;
+  animation: kbSpeakPulse 1s var(--ease) infinite;
+}
+@keyframes kbSpeakPulse {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-rose.is-confirming::after,
+  .is-speaking::before {
+    animation: none;
+  }
+}
+
+/* Voice server status (Privacy sheet) */
+.voice-status {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(20, 20, 20, 0.04);
+}
+.voice-status-title {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.voice-status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.voice-status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.voice-status-row.is-ok strong {
+  color: #0b5a53;
+}
+.voice-status-row.is-missing strong {
+  color: #92400e;
+}
+.voice-status-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}

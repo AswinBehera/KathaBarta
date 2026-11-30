@@ -4,7 +4,7 @@ const CONFIG = {
   // to force browser-only speech (scripted demo + Web Speech API).
   VOICE_API_BASE: "/api",
   STATE_PROFILE: "OD",
-  HACKATHON_COBRAND: true,
+  HACKATHON_COBRAND: false, // no Wispr lockup beside the KathaBarta mark
   SUB_UNIT_LABEL: { or: "ସାହି", en: "Sahi" }
 };
 
@@ -3983,6 +3983,85 @@ const CONFIG = {
     };
   }
 
+  // -------------------------------------------------------------------------
+  // SPEECH CONTROLLER: one voice at a time. Every Listen button goes through
+  // toggleSpeechFor(); tapping the button that is speaking stops it, and the
+  // button reads "Stop" while it plays. stopSpeech() also covers server TTS
+  // audio, which speechSynthesis.cancel() alone never stopped.
+  // -------------------------------------------------------------------------
+  let speechOwner = null; // { btn, onStop }
+
+  function speechLabelEl(btn) {
+    return (
+      btn.querySelector("[id$='-label']") ||
+      Array.from(btn.querySelectorAll("span")).pop() ||
+      null
+    );
+  }
+
+  function setSpeakingUI(btn, on) {
+    if (!btn) return;
+    const isEn = state.lang === "en";
+    btn.classList.toggle("is-speaking", on);
+    btn.setAttribute("aria-pressed", String(on));
+    const lbl = speechLabelEl(btn);
+    if (!lbl) return;
+    if (on) {
+      if (!btn.dataset.idleLabel) btn.dataset.idleLabel = lbl.textContent;
+      lbl.textContent = isEn ? "Stop" : "ବନ୍ଦ କରନ୍ତୁ";
+    } else if (btn.dataset.idleLabel) {
+      lbl.textContent = btn.dataset.idleLabel;
+      delete btn.dataset.idleLabel;
+    }
+  }
+
+  function stopSpeech() {
+    if (activeSpeechAudio) {
+      try {
+        activeSpeechAudio.pause();
+      } catch (_e) {}
+      activeSpeechAudio = null;
+    }
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_e) {}
+    }
+    if (speechOwner) {
+      const o = speechOwner;
+      speechOwner = null;
+      setSpeakingUI(o.btn, false);
+      if (typeof o.onStop === "function") o.onStop();
+    }
+  }
+
+  /**
+   * Start speech owned by `btn`, or stop it if `btn` is already speaking.
+   * `run(done)` must pass `done` to speakText as { onEnd } so the button resets.
+   */
+  function toggleSpeechFor(btn, run, onStop) {
+    if (speechOwner && speechOwner.btn === btn) {
+      stopSpeech();
+      return;
+    }
+    startSpeechFor(btn, run, onStop);
+  }
+
+  function startSpeechFor(btn, run, onStop) {
+    stopSpeech();
+    const owner = { btn, onStop };
+    speechOwner = owner;
+    setSpeakingUI(btn, true);
+    const done = () => {
+      if (speechOwner === owner) {
+        speechOwner = null;
+        setSpeakingUI(btn, false);
+        if (typeof onStop === "function") onStop();
+      }
+    };
+    Promise.resolve(run(done)).catch(done);
+  }
+
   async function speakText(text, lang, noteElId, opts) {
     const onProgress = (opts && opts.onProgress) || null;
     const onEnd = (opts && opts.onEnd) || null;
@@ -4001,7 +4080,12 @@ const CONFIG = {
       try {
         const blob = await fetchServerSpeech(text);
         if (blob) {
-          await playSpeechBlob(blob, onProgress, onEnd);
+          try {
+            await playSpeechBlob(blob, onProgress, onEnd);
+          } catch (_playErr) {
+            // Autoplay blocked or decode error: nothing is playing.
+            if (onEnd) onEnd();
+          }
           return;
         }
       } catch (_e) {
@@ -4021,6 +4105,7 @@ const CONFIG = {
               : "ଏହି ବ୍ରାଉଜରରେ ଶୁଣିବା ସୁବିଧା ଉପଲବ୍ଧ ନାହିଁ।";
           noteEl.classList.remove("hidden");
         }
+        if (onEnd) onEnd();
         return;
       }
 
@@ -4374,6 +4459,7 @@ const CONFIG = {
   }
 
   function cleanupDraftAudio() {
+    stopSpeech();
     if (activeDraftAudio.simTimerId) {
       clearInterval(activeDraftAudio.simTimerId);
       activeDraftAudio.simTimerId = null;
@@ -4474,9 +4560,48 @@ const CONFIG = {
     }, durationMs || 3800);
   }
 
+  /**
+   * "Voice server" status in the Privacy sheet: whether Odia STT (Sarvam) and
+   * read-back voice (Gemini) are configured. Without keys the app still works
+   * on browser speech; this says so plainly ("key not set").
+   */
+  async function renderVoiceStatus() {
+    const box = el("voice-status");
+    if (!box) return;
+    const isEn = state.lang === "en";
+    box.setAttribute("lang", isEn ? "en" : "or");
+    box.textContent = isEn ? "Voice server: checking…" : "ଭଏସ୍ ସର୍ଭର: ଯାଞ୍ଚ ହେଉଛି…";
+    await refreshVoiceApiHealth(true);
+    const row = (labelEn, labelOr, ok) =>
+      `<li class="voice-status-row ${ok ? "is-ok" : "is-missing"}"><span>${escapeHtml(isEn ? labelEn : labelOr)}</span><strong>${escapeHtml(
+        ok ? (isEn ? "ready" : "ପ୍ରସ୍ତୁତ") : isEn ? "key not set" : "key ସେଟ୍ ହୋଇନାହିଁ"
+      )}</strong></li>`;
+    const reachable = voiceApi.reachable && isOnlineNow();
+    box.innerHTML = `
+      <p class="voice-status-title">${escapeHtml(isEn ? "Voice server" : "ଭଏସ୍ ସର୍ଭର")}</p>
+      ${
+        reachable
+          ? `<ul class="voice-status-list">
+              ${row("Odia speech-to-text (Sarvam)", "ଓଡ଼ିଆ କଥା → ଲେଖା (Sarvam)", voiceApi.sarvam)}
+              ${row("Read-back voice (Gemini)", "ପଢ଼ି ଶୁଣାଇବା (Gemini)", voiceApi.gemini)}
+            </ul>`
+          : `<p class="voice-status-note">${escapeHtml(isEn ? "Offline or server unreachable" : "ଅଫ୍ଲାଇନ୍ ବା ସର୍ଭର ମିଳୁନି")}</p>`
+      }
+      ${
+        !reachable || !voiceApi.sarvam || !voiceApi.gemini
+          ? `<p class="voice-status-note">${escapeHtml(
+              isEn
+                ? "Without a key the app uses this phone's own speech and voice."
+                : "Key ନଥିଲେ ଏହି ଫୋନ୍‌ର ନିଜ କଥା ଓ ସ୍ୱର ବ୍ୟବହାର ହୁଏ।"
+            )}</p>`
+          : ""
+      }`;
+  }
+
   function openPrivacySheet() {
     resetClearLiveConfirm();
     renderPrivacySheet();
+    renderVoiceStatus();
     const sheet = el("privacy-sheet");
     const btn = el("privacy-btn");
     if (sheet) sheet.classList.remove("hidden");
@@ -6513,6 +6638,7 @@ const CONFIG = {
   }
 
   function switchTab(tabName) {
+    if (state.activeTab !== tabName) stopSpeech();
     if (state.activeTab !== tabName) {
       cleanupDraftAudio();
       resetDiscardConfirm();
@@ -7401,11 +7527,7 @@ const CONFIG = {
         clearInterval(activeDraftAudio.simTimerId);
         activeDraftAudio.simTimerId = null;
       }
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (_e) {}
-      }
+      stopSpeech(); // also stops server TTS audio, not just speechSynthesis
       activeDraftAudio.isPlaying = false;
       syncDraftAudioUI();
       return;
@@ -7526,7 +7648,7 @@ const CONFIG = {
       if (btn) btn.classList.add("is-confirming");
       if (lbl) {
         lbl.textContent =
-          state.lang === "en" ? "Tap to Confirm" : "ନିଶ୍ଚିତ ବାତିଲ୍?";
+          state.lang === "en" ? "Tap again to discard" : "ବାତିଲ୍ ପାଇଁ ପୁଣି ଦବାନ୍ତୁ";
         lbl.setAttribute("lang", state.lang === "en" ? "en" : "or");
       }
       if (state.discardConfirmTimerId) {
@@ -7999,7 +8121,7 @@ const CONFIG = {
     });
   }
 
-  function speakPriorityMorningBrief() {
+  function speakPriorityMorningBrief(onEnd) {
     const isEn = state.lang === "en";
     const priorities = getPriorityHouseholds();
     if (isEn) {
@@ -8012,7 +8134,8 @@ const CONFIG = {
       speakText(
         `Sunita didi, today's priority visits: ${lines.join(". ")}.`,
         "en-IN",
-        "priority-voice-note"
+        "priority-voice-note",
+        { onEnd }
       );
       return;
     }
@@ -8023,7 +8146,7 @@ const CONFIG = {
       return `${toOdiaDigits(idx + 1)}. ${label}`;
     });
     const brief = `ସୁନୀତା ଦିଦି, ଆଜିର ଜରୁରୀ ଭେଟ: ${lines.join("। ")}।`;
-    speakText(brief, "or-IN", "priority-voice-note");
+    return speakText(brief, "or-IN", "priority-voice-note", { onEnd });
   }
 
   function openFallbackCard(mode, reasonKey) {
@@ -8818,11 +8941,18 @@ const CONFIG = {
       parsed.changes,
       state.lang
     );
-    speakText(
-      spokenSummary,
-      state.lang === "en" ? "en-IN" : "or-IN",
-      "confirm-voice-note"
-    );
+    {
+      const karaoke = startKaraoke(el("odia-caption-text"));
+      startSpeechFor(
+        el("replay-confirm-speech-btn"),
+        (done) =>
+          speakText(spokenSummary, state.lang === "en" ? "en-IN" : "or-IN", "confirm-voice-note", {
+            onProgress: karaoke.progress,
+            onEnd: done
+          }),
+        karaoke.end
+      );
+    }
   }
 
   async function handleOfflineToggleChange(isOffline) {
@@ -9452,7 +9582,9 @@ const CONFIG = {
     if (replyChip) replyChip.disabled = hasImplausible;
     if (saveAnywayConfirm) saveAnywayConfirm.classList.add("hidden");
 
-    const showDiscardTile = Boolean(draft.fromOfflineQueue);
+    // Every draft with a saved capture can be discarded, not only ones
+    // reopened from the offline queue (a live recording had no way out).
+    const showDiscardTile = Boolean(draft.queueId || draft.photoQueueId);
     if (secondaryGrid) {
       secondaryGrid.classList.toggle("is-draft-mode", showDiscardTile);
     }
@@ -10936,10 +11068,13 @@ const CONFIG = {
     });
   }
 
-  function speakMamataSheetList() {
+  function speakMamataSheetList(onEnd) {
     const isEn = state.lang === "en";
     const rows = buildMamataDueRows(state.mamataFilter);
-    if (rows.length === 0) return;
+    if (rows.length === 0) {
+      if (onEnd) onEnd();
+      return;
+    }
 
     const bySahi = new Map();
     for (const r of rows) {
@@ -10962,7 +11097,7 @@ const CONFIG = {
       ? "Please remind every family to bring their MCP card."
       : "ସମସ୍ତଙ୍କୁ ନିଜର MCP କାର୍ଡ ଆଣିବାକୁ ମନେପକାଇ ଦିଅନ୍ତୁ।";
     const fullText = `${segments.join(isEn ? ". " : "। ")}${isEn ? ". " : "। "}${closing}`;
-    speakText(fullText, isEn ? "en-IN" : "or-IN", "mamata-voice-note");
+    return speakText(fullText, isEn ? "en-IN" : "or-IN", "mamata-voice-note", { onEnd });
   }
 
   function buildMamataExportRows(mask) {
@@ -11747,7 +11882,11 @@ const CONFIG = {
       });
     }
     const mamataListenBtn = el("mamata-listen-btn");
-    if (mamataListenBtn) mamataListenBtn.addEventListener("click", speakMamataSheetList);
+    if (mamataListenBtn) {
+      mamataListenBtn.addEventListener("click", () => {
+        toggleSpeechFor(mamataListenBtn, (done) => speakMamataSheetList(done));
+      });
+    }
     const mamataExportBtn = el("mamata-export-btn");
     if (mamataExportBtn) mamataExportBtn.addEventListener("click", exportMamataSheetXlsx);
 
@@ -11841,7 +11980,9 @@ const CONFIG = {
     el("record-btn").addEventListener("click", handleMainRecordToggle);
 
     // Priority visits Listen button
-    el("listen-priority-btn").addEventListener("click", speakPriorityMorningBrief);
+    el("listen-priority-btn").addEventListener("click", () => {
+      toggleSpeechFor(el("listen-priority-btn"), (done) => speakPriorityMorningBrief(done));
+    });
 
     // Dual Fallback Card (Text + Paper Note Photo)
     el("open-fallback-btn").addEventListener("click", () => {
@@ -11988,11 +12129,14 @@ const CONFIG = {
     el("queue-review-btn").addEventListener("click", reviewNextQueuedVisit);
     el("disambig-replay-btn").addEventListener("click", () => {
       if (state.pendingDisambig) {
-        speakText(
-          state.lang === "en"
-            ? state.pendingDisambig.promptEn
-            : state.pendingDisambig.promptOdia,
-          state.lang === "en" ? "en-IN" : "or-IN"
+        const d = state.pendingDisambig;
+        toggleSpeechFor(el("disambig-replay-btn"), (done) =>
+          speakText(
+            state.lang === "en" ? d.promptEn : d.promptOdia,
+            state.lang === "en" ? "en-IN" : "or-IN",
+            null,
+            { onEnd: done }
+          )
         );
       }
     });
@@ -12063,11 +12207,17 @@ const CONFIG = {
         state.activeDraft.parsed.changes,
         state.lang
       );
+      const btn = el("replay-confirm-speech-btn");
       const karaoke = startKaraoke(el("odia-caption-text"));
-      speakText(summary, state.lang === "en" ? "en-IN" : "or-IN", "confirm-voice-note", {
-        onProgress: karaoke.progress,
-        onEnd: karaoke.end
-      });
+      toggleSpeechFor(
+        btn,
+        (done) =>
+          speakText(summary, state.lang === "en" ? "en-IN" : "or-IN", "confirm-voice-note", {
+            onProgress: karaoke.progress,
+            onEnd: done
+          }),
+        karaoke.end
+      );
     });
     el("confirm-reply-chip").addEventListener("click", () => saveActiveDraft(false));
     el("record-again-btn").addEventListener("click", () => {
