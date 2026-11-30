@@ -3990,6 +3990,10 @@ const CONFIG = {
   // audio, which speechSynthesis.cancel() alone never stopped.
   // -------------------------------------------------------------------------
   let speechOwner = null; // { btn, onStop }
+  // Bumped by stopSpeech(). Server TTS takes ~3 s; audio that arrives for an
+  // older generation (she already picked the household, saved or moved on)
+  // is dropped instead of reading out a question that no longer applies.
+  let speechGeneration = 0;
 
   function speechLabelEl(btn) {
     return (
@@ -4016,6 +4020,7 @@ const CONFIG = {
   }
 
   function stopSpeech() {
+    speechGeneration++;
     if (activeSpeechAudio) {
       try {
         activeSpeechAudio.pause();
@@ -4065,6 +4070,7 @@ const CONFIG = {
   async function speakText(text, lang, noteElId, opts) {
     const onProgress = (opts && opts.onProgress) || null;
     const onEnd = (opts && opts.onEnd) || null;
+    const generation = speechGeneration;
     const noteEl = noteElId ? el(noteElId) : null;
     if (noteEl) {
       noteEl.classList.add("hidden");
@@ -4079,6 +4085,11 @@ const CONFIG = {
     if (canServerSpeak()) {
       try {
         const blob = await fetchServerSpeech(text);
+        if (generation !== speechGeneration) {
+          // Stale: the screen this was for is gone.
+          if (onEnd) onEnd();
+          return;
+        }
         if (blob) {
           try {
             await playSpeechBlob(blob, onProgress, onEnd);
@@ -4441,7 +4452,9 @@ const CONFIG = {
       btnLabel.setAttribute("lang", isEn ? "en" : "or");
     }
     if (timeEl) {
-      timeEl.textContent = `${formatClockSec(activeDraftAudio.elapsedSec)} / ${formatClockSec(activeDraftAudio.durationSec)}`;
+      // Never show "0:07 / 0:01": the total is at least what has played.
+      const shownTotal = Math.max(activeDraftAudio.durationSec || 0, activeDraftAudio.elapsedSec || 0);
+      timeEl.textContent = `${formatClockSec(activeDraftAudio.elapsedSec)} / ${formatClockSec(shownTotal)}`;
     }
     if (barFill) {
       const pct =
@@ -8213,6 +8226,7 @@ const CONFIG = {
   function startKonarkCountdown(autoStopOnZero) {
     stopKonarkCountdown();
     state.recordSecondsLeft = MAX_RECORD_SECONDS;
+    state.recordStartedAt = Date.now();
     updateKonarkChakra(state.recordSecondsLeft, true);
 
     state.recordTimerId = setInterval(() => {
@@ -8477,9 +8491,15 @@ const CONFIG = {
       state.activeMediaStream = null;
     }
 
+    // Measured from the recording's start time. (It used to read the
+    // countdown after stopKonarkCountdown() had already reset it, so every
+    // clip was saved as 1 s and the player showed "0:07 / 0:01".)
     const capturedDurationSec = Math.max(
       1,
-      MAX_RECORD_SECONDS - state.recordSecondsLeft
+      Math.min(
+        MAX_RECORD_SECONDS,
+        Math.round((Date.now() - (state.recordStartedAt || Date.now())) / 1000)
+      )
     );
     playCue("stop");
     await releaseWakeLock();
@@ -8800,6 +8820,7 @@ const CONFIG = {
   }
 
   function resolveDisambiguation(hhId) {
+    stopSpeech(); // the "which household?" question is answered
     if (!state.pendingDisambig) return;
     const hh = state.households.find((h) => h.hhId === hhId);
     if (!hh) return;
@@ -9876,6 +9897,7 @@ const CONFIG = {
   // =========================================================================
 
   async function saveActiveDraft(forceOverride) {
+    stopSpeech();
     const draft = state.activeDraft;
     if (!draft) return;
 
@@ -11979,7 +12001,10 @@ const CONFIG = {
     });
 
     // Hero 96px Record button
-    el("record-btn").addEventListener("click", handleMainRecordToggle);
+    el("record-btn").addEventListener("click", () => {
+      stopSpeech(); // never talk over a new recording
+      handleMainRecordToggle();
+    });
 
     // Priority visits Listen button
     el("listen-priority-btn").addEventListener("click", () => {
@@ -12477,6 +12502,58 @@ const CONFIG = {
     });
   }
 
+  // -------------------------------------------------------------------------
+  // ANDROID / BROWSER BACK. The app never added history entries, so in the
+  // installed app the system back button closed KathaBarta from any screen.
+  // A single guard entry turns back into "close the top layer"; at the Record
+  // home screen, a second back within 2 s exits.
+  // -------------------------------------------------------------------------
+  function isOpen(id) {
+    const e = el(id);
+    return Boolean(e && !e.classList.contains("hidden"));
+  }
+
+  /** Close the top-most layer. Returns false when already at the home screen. */
+  function handleAppBack() {
+    if (isOpen("keypad-sheet")) { closeKeypad(); return true; }
+    if (isOpen("register-modal")) { el("register-modal").classList.add("hidden"); return true; }
+    if (isOpen("anm-sheet")) { closeAnmHandoverSheet(); return true; }
+    if (isOpen("map-sheet")) { closeMapSheet(); return true; }
+    if (isOpen("mamata-sheet")) { closeMamataSheet(); return true; }
+    if (isOpen("privacy-sheet")) { closePrivacySheet(); return true; }
+    if (isOpen("demo-sheet") && el("demo-sheet").classList.contains("is-open")) { closeDemoDrawer(); return true; }
+    if (isOpen("fallback-card")) { el("fallback-close-btn").click(); return true; }
+    if (state.role === "supervisor") { el("return-to-asha-btn").click(); return true; }
+    if (state.activeTab === "ward" && state.selectedHhId) { el("back-to-ward-btn").click(); return true; }
+    if (state.activeTab !== "record") { switchTab("record"); return true; }
+    return false;
+  }
+
+  function initBackGuard() {
+    if (!(window.history && typeof history.pushState === "function")) return;
+    history.replaceState({ kb: "root" }, "");
+    history.pushState({ kb: "guard" }, "");
+    let lastRootBack = 0;
+    window.addEventListener("popstate", () => {
+      stopSpeech();
+      if (handleAppBack()) {
+        history.pushState({ kb: "guard" }, "");
+        return;
+      }
+      const now = Date.now();
+      if (now - lastRootBack < 2000) {
+        history.back(); // second back at home: leave the app
+        return;
+      }
+      lastRootBack = now;
+      history.pushState({ kb: "guard" }, "");
+      showAppToast(
+        state.lang === "en" ? "Press back again to exit" : "ବାହାରିବାକୁ ପୁଣି ଥରେ Back ଦବାନ୍ତୁ",
+        2000
+      );
+    });
+  }
+
   // Budget phones (<= 2 GB RAM, Device Memory API on Chromium) get solid
   // surfaces instead of live backdrop blur. See glass.css.
   // Display fonts (serif headings, mono labels) load after the app is
@@ -12512,6 +12589,7 @@ const CONFIG = {
     }
     await refreshDataFromDB();
     bindEvents();
+    initBackGuard();
     bindVisibilityPersistence();
     initPWA();
     // Learn which server voices are configured; also picks up clips that

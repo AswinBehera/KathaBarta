@@ -9,7 +9,7 @@
 # shares the app container's network, so localhost:8080 is the app and
 # counts as a secure context. Output lands in audit/out/.
 set -e
-CONTAINER="${KB_CONTAINER:-kathabarta}"
+CONTAINER="${KB_CONTAINER:-$(cd "$(dirname "$0")/.." && docker compose ps -q app)}"
 SCRIPTS="${1:-matrix safari-private stop-latency slow-3g contact-sheets}"
 cd "$(dirname "$0")"
 mkdir -p out
