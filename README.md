@@ -33,6 +33,8 @@ To use the real voice models, copy `.env.example` to `.env`, add keys, and resta
 |---|---|---|
 | `SARVAM_API_KEY` | Odia speech-to-text (Sarvam Saaras v4) at `/api/stt?lang=od` | browser speech recognition, if the browser has it |
 | `GEMINI_API_KEY` | English speech-to-text and all read-back voice (Gemini) at `/api/stt?lang=en`, `/api/tts` | browser voice; many phones have no Odia voice |
+| `OPENROUTER_API_KEY` | the "brain": an LLM (default Claude Haiku 5.5) reads each transcript and calls one app function: record a visit, ask which household, create a household, open a screen, read out | rule-based parser only |
+| `OPENROUTER_MODEL` | optional model override | `anthropic/claude-haiku-5.5` |
 | `KB_PORT` | host port for docker compose (default 8080) | 8080 |
 
 **Testing on a real phone:** the microphone and offline mode need https. `docker compose --profile tunnel up --build` also starts a Cloudflare quick tunnel and prints a public `https://…trycloudflare.com` URL for the phone.

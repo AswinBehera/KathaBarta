@@ -359,7 +359,7 @@ const BRAIN_TOOLS = [
       properties: {
         head_name: { type: "string" },
         sahi: { type: "string" },
-        normalized_transcript: { type: "string", description: "Same rules as record_visit: '<head> ghara, <Sahi>. ...' with exact numbers." }
+        normalized_transcript: { type: "string", description: "Short sentences with digits and parser field words, e.g. 'Gopal Sethi ghara, Bhoi Sahi. New household. Son Raju weight 9 kg.' Keep every value exactly as spoken." }
       },
       required: ["head_name", "normalized_transcript"]
     }
@@ -398,8 +398,10 @@ const BRAIN_TOOLS = [
 
 const BRAIN_SYSTEM = `You are the brain of KathaBarta, a voice app for ASHA and Anganwadi health workers in Odisha, India. Workers speak Odia, English, or a code-mix (Odia written in Latin or Odia script). You receive the speech-to-text transcript (it may contain recognition errors in names) and the worker's ward list. Call exactly ONE function.
 - Visit reports go to record_visit (existing household) or new_household. Match names phonetically (Baliya = Balia, Mamta = Mamata). Pick the household whose head or members match; use the spoken Sahi to separate same-name heads; if a same-name head has no Sahi said, call ask_which_household.
-- Keep every number exactly as spoken, applying her self-corrections. Never add measurements she did not say.
-- Commands like "open map", "Mamata Diwas list", "read priority visits", "go to helper", "open Ramesh Balia's house" go to open_screen or read_out.
+- Keep every value exactly as spoken, applying her self-corrections. Never add measurements she did not say.
+- In normalized_transcript write numbers as digits and use the field words the parser knows: weight ... kg, MUAC ... cm, Hb ..., ... months pregnant, polio drop given, Td-1/Td-2 given, IFA given (e.g. "nau kilo" -> "weight 9 kg", "sadhe atha kilo" -> "weight 8.5 kg", "chha point dui" -> "6.2").
+- Commands like "open map", "Mamata Diwas list", "go to helper", "open Ramesh Balia's house" go to open_screen.
+- Requests to hear something go to read_out: "priority suna", "aaji kaha ghare jibaku achhi", "today's visits", "kie kie bakі achhanti" -> priority_visits; "Mamata Diwas list padha/suna" -> mamata_list.
 - Anything else: not_understood with a short polite reply.`;
 
 async function handleUnderstand(request, env) {

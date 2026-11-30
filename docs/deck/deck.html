@@ -258,7 +258,7 @@
 <!-- 7 · Dependencies -->
 <section class="slide">
   <p class="eyebrow"><span class="n">06</span> Third-party dependencies</p>
-  <h2>Two paid voice services; everything that understands the visit runs free on the phone.</h2>
+  <h2>Two voice services and one small language model; the phone's own parser still checks every value.</h2>
   <div class="pane grow" style="margin-top:22px; padding:16px 20px;">
     <table style="font-size:14px">
       <tr><th style="width:17%">Job</th><th style="width:19%">Provider</th><th style="width:21%">Cost</th><th>Availability risk → what happens</th></tr>
@@ -266,7 +266,8 @@
       <tr><td><strong>Read-back voice</strong></td><td>Google Gemini text-to-speech</td><td>Google's per-use price; repeated read-backs are cached</td><td>Quotas and model names change. If unavailable: the phone's own voice reads it; the change card is always on screen.</td></tr>
       <tr><td><strong>Backup speech-to-text</strong></td><td>Google Gemini</td><td>Google's per-use price; used only when Sarvam fails</td><td>Can be slow: one model took over 30 s in our tests, so each attempt is cut off at 12 s and the next model is tried.</td></tr>
       <tr><td><strong>Last-resort speech fallback</strong></td><td>The phone's browser (Chrome)</td><td>Free</td><td>Needs network, and Odia support varies by phone, so typing and a paper-note photo stay one tap away.</td></tr>
-      <tr><td><strong>Understanding the visit</strong></td><td>Our on-device parser</td><td>Free</td><td>No third party: numbers, units, self-corrections and household matching work offline.</td></tr>
+      <tr><td><strong>Understanding intent (the "brain")</strong></td><td>Claude Haiku 5.5 via OpenRouter</td><td>$0.10 / $0.50 per million tokens, ≈ ₹0.03 per visit</td><td>Picks the app function (record visit, which household, open a screen, read out) and cleans up code-mixed speech. If down: the rule-based parser runs as before. Model is one setting.</td></tr>
+      <tr><td><strong>Checking the values</strong></td><td>Our on-device parser</td><td>Free</td><td>No third party: numbers, units, self-corrections and household matching work offline. Nothing is saved without her confirmation.</td></tr>
       <tr><td><strong>Hosting</strong></td><td>Vercel (also runs on Cloudflare or Docker)</td><td>Free tier today; small at scale</td><td>Low lock-in: the same backend file runs on all three.</td></tr>
     </table>
   </div>
@@ -290,7 +291,7 @@
       <div class="pane tint-teal">
         <div class="label">Speech-to-text cost per worker</div>
         <div class="big" style="margin:8px 0 4px">≈ ₹125 <small>/ month</small></div>
-        <p>at Sarvam's list price of ₹30 per hour of audio: about 10 minutes of speech a day (20 visits × 30 s) over 25 working days. A 50-worker pilot is about ₹6,250 a month.</p>
+        <p>at Sarvam's list price of ₹30 per hour of audio: about 10 minutes of speech a day (20 visits × 30 s) over 25 working days. The language model adds about ₹15 a month. A 50-worker pilot is about ₹7,000 a month.</p>
       </div>
       <div class="pane">
         <h3>If prices rise: an open-source exit</h3>
