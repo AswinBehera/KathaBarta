@@ -3344,12 +3344,27 @@ const CONFIG = {
       for (const m of hh.members || []) {
         const prof = deriveLifecycleProfile(m, hh, refDate, CONFIG);
         if (prof.watchBanner) {
+          const banner = prof.watchBanner;
           items.push({
             hhId: hh.hhId,
             household: hh,
             member: m,
             profile: prof,
-            banner: prof.watchBanner
+            banner,
+            // Flat view-model for the supervisor list. It used to read these
+            // names off the item while the collector only returned the nested
+            // objects above, so every row rendered "undefined (undefined)".
+            headName: hh.headName || "",
+            headOdia: hh.headOdia || hh.headName || "",
+            memberName: m.shortName || m.name || "",
+            memberOdia: m.odia || m.shortName || m.name || "",
+            sahi: hh.sahi || "Ward 4",
+            sahiOdia: hh.sahiOdia || "",
+            poshanBucketEn: prof.poshanBucketEn || "",
+            poshanBucketOr: prof.poshanBucketOr || prof.poshanBucketEn || "",
+            bannerEn: banner.textEn || "",
+            bannerOr: banner.textOr || banner.textEn || "",
+            tone: banner.tone || "amber"
           });
         }
       }
@@ -6687,19 +6702,26 @@ const CONFIG = {
     return evalRes.resolvedMode;
   }
 
+  // The markup and CSS say "clinical" / "discrepancies"; state uses "risk" /
+  // "discrepancy". The mismatch meant the Discrepancies button never switched
+  // the map, both buttons got the same label and the thumb never moved.
+  function normalizeMapMode(value) {
+    return /^discrep/.test(String(value || "")) ? "discrepancy" : "risk";
+  }
+
   function syncMapModeToggles() {
     const isEn = state.lang === "en";
-    const mode = state.mapOverlayMode === "discrepancy" ? "discrepancy" : "risk";
+    const mode = normalizeMapMode(state.mapOverlayMode);
     for (const toggleId of ["sup-map-mode-toggle", "sheet-map-mode-toggle"]) {
       const wrap = el(toggleId);
       if (!wrap) continue;
-      wrap.setAttribute("data-mode", mode);
+      wrap.setAttribute("data-mode", mode === "discrepancy" ? "discrepancies" : "clinical");
       const btns = wrap.querySelectorAll(".map-mode-btn");
       btns.forEach((btn) => {
-        const bm = btn.getAttribute("data-map-mode");
+        const bm = normalizeMapMode(btn.getAttribute("data-map-mode"));
         const active = bm === mode;
         btn.classList.toggle("active", active);
-        btn.setAttribute("aria-checked", String(active));
+        btn.setAttribute("aria-selected", String(active));
         btn.setAttribute("lang", isEn ? "en" : "or");
         if (bm === "risk") {
           btn.textContent = isEn ? "Clinical Risk" : "ସ୍ୱାସ୍ଥ୍ୟ ସଙ୍କଟ";
@@ -6711,7 +6733,7 @@ const CONFIG = {
   }
 
   function setMapOverlayMode(nextMode) {
-    const normalized = nextMode === "discrepancy" ? "discrepancy" : "risk";
+    const normalized = normalizeMapMode(nextMode);
     if (state.mapOverlayMode === normalized) return;
     state.mapOverlayMode = normalized;
     syncMapModeToggles();
@@ -6807,6 +6829,7 @@ const CONFIG = {
     let shapesSvg = "";
     let dotsSvg = "";
     let landmarksSvg = "";
+    let labelsSvg = "";
 
     if (geomMode === "voronoi" && evalRes.zAnchored >= 2) {
       const { cells, projectPoint } = computeBoundedVoronoi(zones, bounds);
@@ -6825,6 +6848,10 @@ const CONFIG = {
 
         shapesSvg += `<g class="map-zone-group${isSel ? " is-selected" : ""}" data-map-zone="${escapeHtml(z.name)}" role="button" tabindex="0" aria-label="${escapeHtml(zLbl)}">
           <polygon points="${ptsAttr}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="${isSel ? "2.4" : "1.5"}" stroke-dasharray="${isSel ? "none" : "5 3"}" />
+        </g>`;
+        // Labels go in their own layer, painted after dots and landmarks, so
+        // a household dot can never sit on top of a Sahi name.
+        labelsSvg += `<g class="map-zone-label" aria-hidden="true">
           <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY - 3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${pal.text}">${escapeHtml(zLbl)}</text>
           <text x="${cell.labelX.toFixed(1)}" y="${(cell.labelY + 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#524D43">${escapeHtml(hhStr)}</text>
         </g>`;
@@ -6941,6 +6968,7 @@ const CONFIG = {
         ${shapesSvg}
         ${dotsSvg}
         ${landmarksSvg}
+        ${labelsSvg}
         ${gpsCornerBadge}
         ${chcBadge}
         ${northAndScale}
@@ -8898,6 +8926,7 @@ const CONFIG = {
     const recBtn = el("record-btn");
     const wave = el("waveform");
     recBtn.classList.toggle("is-recording", active);
+    document.body.classList.toggle("kb-recording", Boolean(active));
     recBtn.setAttribute("aria-pressed", String(active));
     el("record-icon-mic").classList.toggle("hidden", active);
     el("record-icon-stop").classList.toggle("hidden", !active);
@@ -10420,14 +10449,14 @@ const CONFIG = {
         const lifecycle = deriveLifecycleProfile(m, hh, Date.now(), CONFIG);
         const lcPillHtml = lifecycle
           ? `<div class="lifecycle-row">
-              <span class="lifecycle-pill" lang="${isEn ? "en" : "or"}">${escapeHtml(isEn ? lifecycle.stateLabelEn : lifecycle.stateLabelOr)}</span>
-              ${lifecycle.poshanBucket ? `<span class="lifecycle-bucket-tag">${escapeHtml(lifecycle.poshanBucket)}</span>` : ""}
+              <span class="lifecycle-pill" lang="${isEn ? "en" : "or"}">${escapeHtml(isEn ? lifecycle.pillLabelEn : lifecycle.pillLabelOr)}</span>
+              ${(isEn ? lifecycle.poshanBucketEn : lifecycle.poshanBucketOr) ? `<span class="lifecycle-bucket-tag" lang="${isEn ? "en" : "or"}">${escapeHtml(isEn ? lifecycle.poshanBucketEn : lifecycle.poshanBucketOr)}</span>` : ""}
             </div>`
           : "";
         const lcWatchHtml =
           lifecycle && lifecycle.watchBanner
             ? `<div class="lifecycle-watch-banner is-${escapeHtml(lifecycle.watchBanner.tone || "amber")}" lang="${isEn ? "en" : "or"}">
-                ${escapeHtml(isEn ? lifecycle.watchBanner.en : lifecycle.watchBanner.or)}
+                ${escapeHtml(isEn ? lifecycle.watchBanner.textEn : lifecycle.watchBanner.textOr)}
               </div>`
             : "";
 
@@ -12014,7 +12043,7 @@ const CONFIG = {
           return false;
         }
         if (!qRaw) return true;
-        const hay = `${tr.hhId} ${tr.headName} ${tr.memberName} ${tr.sahi} ${tr.poshanBucket} ${tr.bannerEn}`;
+        const hay = `${tr.hhId} ${tr.headName} ${tr.headOdia} ${tr.memberName} ${tr.memberOdia} ${tr.sahi} ${tr.poshanBucketEn} ${tr.bannerEn}`;
         return hay.toLowerCase().includes(qRaw) || phoneticMatch(qRaw, hay);
       });
 
@@ -12045,7 +12074,7 @@ const CONFIG = {
                 <div class="sup-transition-main" lang="${isEn ? "en" : "or"}">
                   <div class="sup-transition-top">
                     <strong>${escapeHtml(titleText)}</strong>
-                    <span class="lifecycle-bucket-tag">${escapeHtml(tr.poshanBucket)}</span>
+                    <span class="lifecycle-bucket-tag">${escapeHtml(isEn ? tr.poshanBucketEn : tr.poshanBucketOr)}</span>
                   </div>
                   <span class="sup-transition-banner is-${escapeHtml(tr.tone || "amber")}">${escapeHtml(bannerText)}</span>
                   <span class="sup-transition-meta">${escapeHtml(tr.hhId)} · ${escapeHtml(getZoneLabelLocalized(tr.sahi, tr.sahiOdia, state.lang))}</span>

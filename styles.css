@@ -304,7 +304,7 @@ body {
 
 .brand-en {
   font-family: var(--font-latin);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.1;
@@ -756,7 +756,7 @@ body {
     min-width: 34px;
     height: 26px;
     padding: 0 4px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .app-header-shell.is-demo-cobrand .header-privacy-pill {
@@ -770,7 +770,7 @@ body {
     height: 30px;
     padding: 0 7px;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -791,7 +791,7 @@ body {
   }
 
   .brand-en {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .lang-pill {
@@ -848,7 +848,7 @@ body {
   .app-header-shell.is-demo-cobrand .lang-pill-btn {
     min-width: 36px;
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .app-header-shell.is-demo-cobrand .header-actions {
@@ -864,7 +864,7 @@ body {
   .app-header-shell.is-demo-cobrand .header-demo-pill {
     padding: 0 8px;
     gap: 4px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -916,7 +916,7 @@ body {
   }
 
   .app-header-shell.is-demo-cobrand .brand-en {
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .app-header-shell.is-demo-cobrand .cobrand-cross {
@@ -931,7 +931,7 @@ body {
   .app-header-shell.is-demo-cobrand .lang-pill-btn {
     min-width: 40px;
     padding: 0 6px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .app-header-shell.is-demo-cobrand .header-actions {
@@ -984,7 +984,7 @@ body {
   }
 
   .app-header-shell.is-demo-cobrand .brand-en {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .app-header-shell.is-demo-cobrand .lang-pill {
@@ -1083,7 +1083,7 @@ body {
   background-color: rgba(255, 255, 255, 0.88);
   color: #92400e;
   font-family: var(--font-odia);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -1101,7 +1101,7 @@ body {
 }
 
 .offline-dock-saved-note {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.88;
   white-space: nowrap;
@@ -3227,7 +3227,7 @@ select:focus-visible {
 }
 
 .nav-en {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -3509,7 +3509,7 @@ select:focus-visible {
   }
 
   .brand-en {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .header-actions {
@@ -3519,7 +3519,7 @@ select:focus-visible {
   .lang-pill-btn {
     min-width: 30px;
     padding: 4px 5px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .btn-demo-pill {
@@ -3548,7 +3548,7 @@ select:focus-visible {
   }
 
   .brand-en {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .header-actions {
@@ -3563,14 +3563,14 @@ select:focus-visible {
   .lang-pill-btn {
     min-width: 38px;
     padding: 0 5px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .header-glass-pill {
     height: 30px;
     min-width: 32px;
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -3657,7 +3657,6 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-left: 4px solid var(--primary);
 }
 
 .offline-anchor-head {
@@ -3788,7 +3787,6 @@ select:focus-visible {
   flex-direction: column;
   gap: 10px;
   background-color: #ffffff;
-  border-left: 4px solid #b45309;
 }
 
 .pending-review-head {
@@ -3881,7 +3879,7 @@ select:focus-visible {
 
 .draft-audio-sim-note {
   font-family: var(--font-odia);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -3990,7 +3988,6 @@ select:focus-visible {
   flex-direction: column;
   gap: 10px;
   border-color: var(--red-border);
-  border-left: 4px solid #b91c1c;
 }
 
 .post-save-referral-body {
@@ -4171,7 +4168,6 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-left: 4px solid var(--primary);
 }
 
 .next-offline-heading {
@@ -4200,7 +4196,6 @@ select:focus-visible {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  border-left: 4px solid var(--primary);
   background-color: #ffffff;
 }
 
@@ -4653,7 +4648,7 @@ select:focus-visible {
   background-color: #0f766e;
   color: #ffffff;
   font-family: var(--font-latin);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -4676,7 +4671,6 @@ select:focus-visible {
   gap: 12px;
   background-color: #ffffff;
   border: 1px solid #d5cfc2;
-  border-left: 4px solid #0f766e;
 }
 
 .onboard-copy {
@@ -5014,7 +5008,7 @@ select:focus-visible {
   border: 1px solid #d5cfc2;
   color: #4a4a4a;
   font-family: var(--font-odia);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   pointer-events: none;
 }
@@ -5203,7 +5197,7 @@ select:focus-visible {
   padding: 2px 9px;
   border-radius: 9999px;
   font-family: var(--font-odia);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -5283,7 +5277,7 @@ select:focus-visible {
 
 @media (max-width: 340px) {
   .confirm-tile-btn {
-    font-size: 11.5px;
+    font-size: 12px;
     padding: 7px 4px;
   }
 }
@@ -5365,4 +5359,436 @@ select:focus-visible {
   #live-transcript {
     transition: none;
   }
+}
+
+/* =========================================================================
+   AUDIT FIXES · fix/ui-polish
+   Components whose class names were emitted by app.js but never styled,
+   plus touch targets, contrast, large text, landscape and desktop layout.
+   ========================================================================= */
+
+/* --- Filter chips (Ward + Supervisor). app.js emits .s2-chip / .active,
+       the stylesheet only had .s2-chip-btn / .is-active, so the chips
+       rendered as bare 21px browser buttons. ------------------------------ */
+.s2-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid #d5cfc2;
+  background-color: #ffffff;
+  color: var(--text-main);
+  font-family: var(--font-odia);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.s2-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0; /* 48px touch height */
+  border-radius: 9999px;
+}
+.s2-chip.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.s2-chip.s2-chip-red.active {
+  background-color: var(--red-text);
+  border-color: var(--red-text);
+}
+.s2-chip.s2-chip-amber.active {
+  background-color: #b45309;
+  border-color: #b45309;
+}
+.s2-chip:focus-visible,
+.btn-chip:focus-visible,
+.map-hh-row:focus-visible,
+.sup-transition-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.s2-divider {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 1px;
+  margin: 6px 2px;
+  background-color: var(--border);
+}
+
+/* --- Empty states -------------------------------------------------------- */
+.empty-state-quiet {
+  padding: 18px 16px;
+  border-radius: 12px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* --- Small action chips (map zone summary) -------------------------------- */
+.btn-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.btn-chip.map-verify-btn {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* --- Ward map ------------------------------------------------------------- */
+.spatial-map-stage {
+  position: relative;
+}
+.map-zone-group {
+  cursor: pointer;
+  outline: none;
+}
+.map-zone-group:focus-visible polygon {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.map-zone-label {
+  pointer-events: none;
+}
+/* Paper-coloured halo so labels stay legible over zone edges and dots. */
+.spatial-map-svg text {
+  paint-order: stroke;
+  stroke: #faf7f0;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.map-demo-sw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+.map-demo-sw-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.map-zone-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--bg-subtle);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.map-zone-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.map-zone-summary-copy strong {
+  font-family: var(--font-odia);
+  font-size: 14px;
+}
+.map-zone-summary-actions {
+  display: flex;
+  gap: 8px;
+}
+.map-summary-hint {
+  color: var(--text-secondary);
+}
+
+/* Household rows under the map (were default grey bevelled buttons). */
+.map-hh-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.map-hh-row + .map-hh-row {
+  margin-top: 8px;
+}
+.map-hh-row-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--primary);
+}
+.map-hh-row-dot.is-red {
+  background-color: #dc2626;
+}
+.map-hh-row-dot.is-amber {
+  background-color: #d97706;
+}
+.map-hh-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.map-hh-row-copy strong {
+  font-family: var(--font-odia);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.map-hh-row-copy span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.map-hh-row-arrow {
+  color: var(--text-secondary);
+}
+
+/* --- Supervisor: portal transitions list (was unstyled + "undefined") --- */
+#sup-transitions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sup-transition-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sup-transition-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sup-transition-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.sup-transition-top strong {
+  font-family: var(--font-odia);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.lifecycle-bucket-tag,
+.priority-metric-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sup-transition-banner {
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.sup-transition-banner.is-amber {
+  background-color: var(--amber-bg);
+  color: var(--amber-text);
+}
+.sup-transition-banner.is-teal {
+  background-color: var(--primary-soft);
+  color: var(--primary-hover);
+}
+.sup-transition-banner.is-red {
+  background-color: var(--red-bg);
+  color: var(--red-text);
+}
+.sup-transition-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Household card, priority list, Mamata table ------------------------- */
+.lifecycle-row,
+.priority-recheck-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.priority-recheck-badge {
+  margin-top: 6px;
+}
+.due-sub-cell {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.reminded-cell {
+  text-align: center;
+}
+.offline-queue-progress {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.toggle-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* --- Touch targets (44px minimum) ---------------------------------------- */
+.btn-pager {
+  min-height: 44px;
+  min-width: 44px;
+}
+.map-mode-btn {
+  height: 36px; /* + 6px hit area above and below = 48px */
+}
+
+/* --- Accent stripes removed: tone now lives in the plate ----------------- */
+.offline-anchor-card,
+.next-offline-card,
+.queue-done-card,
+.live-onboarding-card {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+.pending-review-card {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+.post-save-referral-card {
+  background-color: var(--red-bg);
+  border-color: var(--red-border);
+}
+
+/* --- Contrast: orange wordmark text was 3.9:1 on white ------------------- */
+.brand-orange {
+  color: var(--brand-orange-ink); /* #b5450a, 5.4:1 */
+}
+
+/* --- Large text / narrow phones: the wordmark gives way, controls never
+       overlap it (at 130% text the language pill covered "KathaBarta"). - */
+.app-header-row {
+  container-type: inline-size;
+  container-name: kbheader;
+}
+.brand-block {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+@container kbheader (max-width: 330px) {
+  .brand-block,
+  .brand-cobrand {
+    display: none !important;
+  }
+}
+
+/* --- Landscape phones: give the record hero the height back -------------- */
+@media (orientation: landscape) and (max-height: 480px) {
+  .app-header-row {
+    min-height: 46px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .bottom-nav {
+    transition: transform 200ms ease;
+  }
+  body.kb-recording .bottom-nav {
+    transform: translateY(110%);
+  }
+}
+
+/* --- Desktop: the supervisor dashboard uses the width ---------------------- */
+@media (min-width: 1024px) {
+  .app-shell {
+    max-width: 1200px;
+  }
+  .bottom-nav {
+    max-width: 1200px;
+  }
+  #asha-workspace {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .supervisor-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
+    gap: 16px;
+  }
+  .supervisor-main > .sup-header-card,
+  .supervisor-main > .kpi-grid,
+  .supervisor-main > #sup-empty-state {
+    grid-column: 1 / -1;
+  }
+  .supervisor-main > .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- Safe areas (viewport-fit=cover is now set) --------------------------- */
+.app-header-shell {
+  padding-top: env(safe-area-inset-top, 0px);
 }
